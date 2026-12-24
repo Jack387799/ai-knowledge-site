@@ -7,7 +7,7 @@ export default defineConfig({
   lastUpdated: true,
   cleanUrls: true,
   sitemap: {
-    hostname: 'https://example.com'
+    hostname: 'https://xpstudioai.bond'
   },
   head: [
     ['meta', { name: 'theme-color', content: '#3b82f6' }],
