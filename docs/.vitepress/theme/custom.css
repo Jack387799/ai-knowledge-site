@@ -1,0 +1,107 @@
+:root {
+  --vp-c-brand-1: #2563eb;
+  --vp-c-brand-2: #1d4ed8;
+  --vp-c-brand-3: #3b82f6;
+  --vp-c-brand-soft: rgba(37, 99, 235, 0.12);
+}
+
+.dark {
+  --vp-c-brand-1: #60a5fa;
+  --vp-c-brand-2: #93c5fd;
+  --vp-c-brand-3: #3b82f6;
+  --vp-c-brand-soft: rgba(96, 165, 250, 0.16);
+}
+
+.vp-doc .tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 16px 0 28px;
+}
+
+.vp-doc .tool-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  text-decoration: none !important;
+  color: inherit !important;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.vp-doc .tool-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--vp-c-brand-1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.dark .vp-doc .tool-card:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.vp-doc .tool-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.vp-doc .tool-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .tool-card-tag {
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.vp-doc .tool-card-tag.free {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.dark .vp-doc .tool-card-tag.free {
+  color: #34d399;
+}
+
+.vp-doc .tool-card-tag.freemium {
+  background: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
+}
+
+.dark .vp-doc .tool-card-tag.freemium {
+  color: #60a5fa;
+}
+
+.vp-doc .tool-card-tag.paid {
+  background: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+}
+
+.dark .vp-doc .tool-card-tag.paid {
+  color: #fbbf24;
+}
+
+.vp-doc .tool-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc .tool-card-link {
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vp-c-brand-1);
+}
