@@ -21,6 +21,9 @@ export interface ToolItem {
   quickStart: string
   verifiedAt: string
   url: string
+  logo: string
+  /** 原图自带较宽的留白，展示时减少容器内边距。 */
+  logoPadded?: boolean
   color: string
 }
 
@@ -28,6 +31,7 @@ export const toolsData: ToolItem[] = [
   // 1. 综合 AI 助手 (6)
   {
     name: 'DeepSeek',
+    logo: 'deepseek.webp',
     company: '深度求索',
     category: '综合 AI 助手',
     desc: '兼具通用对话与深度逻辑推理能力的国产大模型，中文表达自然、数学与代码表现突出。',
@@ -44,6 +48,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Kimi',
+    logo: 'kimi.webp',
     company: '月之暗面',
     category: '综合 AI 助手',
     desc: '擅长超长中文文档解析、网页总结与多轮资料检索的国产 AI 助手。',
@@ -60,6 +65,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: '通义千问',
+    logo: 'qianwen.webp',
     company: '阿里巴巴',
     category: '综合 AI 助手',
     desc: '面向中文办公、文档写作、音视频转写与多模态理解的综合助手。',
@@ -76,6 +82,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: '豆包',
+    logo: 'doubao.webp',
     company: '字节跳动',
     category: '综合 AI 助手',
     desc: '响应迅速的国民级对话助手，支持语音通话、文档阅读与轻量图像生成。',
@@ -92,6 +99,8 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'ChatGPT',
+    logo: 'chatgpt.webp',
+    logoPadded: true,
     company: 'OpenAI',
     category: '综合 AI 助手',
     desc: '综合能力均衡的通用 AI 助手，集成了多模态对话、语音交互、数据分析与 Codex 生态。',
@@ -108,6 +117,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Claude',
+    logo: 'claude.svg',
     company: 'Anthropic',
     category: '综合 AI 助手',
     desc: '以长文本理解、自然细腻的写作质感及工程代码能力著称的 AI 助手。',
@@ -126,6 +136,7 @@ export const toolsData: ToolItem[] = [
   // 2. AI 搜索与研究 (6)
   {
     name: 'Gemini',
+    logo: 'gemini.webp',
     company: 'Google',
     category: 'AI 搜索与研究',
     desc: '深度融合 Google 搜索与 Workspace 的原生多模态大模型，擅长跨语种实时检索与长上下文分析。',
@@ -142,6 +153,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: '秘塔 AI 搜索',
+    logo: 'metaso.webp',
     company: '秘塔科技',
     category: 'AI 搜索与研究',
     desc: '无广告的结构化 AI 搜索引擎，自动整理大纲、思维导图并标注信息出处。',
@@ -158,6 +170,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Perplexity',
+    logo: 'perplexity.webp',
     company: 'Perplexity AI',
     category: 'AI 搜索与研究',
     desc: '主打“带精准引用来源的实时答案引擎”，适合英文前沿技术与海外资讯检索。',
@@ -174,6 +187,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'NotebookLM',
+    logo: 'notebooklm.svg',
     company: 'Google',
     category: 'AI 搜索与研究',
     desc: '严格基于你上传的 PDF、网页或视频资料回答问题的“开卷考”研究助手。',
@@ -190,6 +204,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Consensus',
+    logo: 'consensus.svg',
     company: 'Consensus',
     category: 'AI 搜索与研究',
     desc: '专注于同行评审学术论文检索的 AI 搜索引擎，直接提炼论文结论与共识度。',
@@ -206,6 +221,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Elicit',
+    logo: 'elicit.webp',
     company: 'Ought / Elicit',
     category: 'AI 搜索与研究',
     desc: '面向文献综述的 AI 研究助手，能批量提取多篇论文的研究方法、样本量与结论成表。',
@@ -224,6 +240,7 @@ export const toolsData: ToolItem[] = [
   // 3. AI 编程与建站 (7)
   {
     name: 'TRAE',
+    logo: 'trae.webp',
     company: '字节跳动',
     category: 'AI 编程与建站',
     desc: '融合传统 IDE 编辑与 SOLO 全自动智能体模式的 AI 原生开发平台，国内版支持中文与直连。',
@@ -240,6 +257,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Cursor',
+    logo: 'cursor.svg',
     company: 'Cursor',
     category: 'AI 编程与建站',
     desc: '基于 VS Code 的主流 AI 原生编辑器，以 Tab 智能补全与多文件 Agent 重构闻名。',
@@ -256,6 +274,8 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'OpenAI Codex',
+    logo: 'codex.webp',
+    logoPadded: true,
     company: 'OpenAI',
     category: 'AI 编程与建站',
     desc: '集成于 ChatGPT 订阅中的软件工程智能体，支持 Web 云端任务、CLI 命令行与代码审查。',
@@ -272,6 +292,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Claude Code',
+    logo: 'claude-code.webp',
     company: 'Anthropic',
     category: 'AI 编程与建站',
     desc: '运行在终端与 IDE 中的自主编程 Agent，擅长复杂仓库理解、规划与测试闭环。',
@@ -288,6 +309,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'GitHub Copilot',
+    logo: 'github-copilot.svg',
     company: 'GitHub / Microsoft',
     category: 'AI 编程与建站',
     desc: '老牌编辑器 AI 编程助手，支持 VS Code、JetBrains 等主流 IDE 的行内补全与对话。',
@@ -304,6 +326,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'v0 by Vercel',
+    logo: 'v0.svg',
     company: 'Vercel',
     category: 'AI 编程与建站',
     desc: '专注于通过自然语言生成现代网页 UI 与 React/Tailwind 前端的原型平台。',
@@ -320,6 +343,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Cloudflare Pages',
+    logo: 'cloudflare-pages.webp',
     company: 'Cloudflare',
     category: 'AI 编程与建站',
     desc: '绑定 GitHub 仓库即可自动打包并免费发布静态网站的全球托管平台（XP Studio AI 同款）。',
@@ -338,6 +362,7 @@ export const toolsData: ToolItem[] = [
   // 4. AI 图片生成 (5)
   {
     name: '即梦 AI',
+    logo: 'jimeng.webp',
     company: '字节跳动',
     category: 'AI 图片生成',
     desc: '国内直连的中文图像与视频创作平台，中文语义理解好，支持汉字海报与智能画布。',
@@ -354,6 +379,8 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Midjourney',
+    logo: 'midjourney.webp',
+    logoPadded: true,
     company: 'Midjourney',
     category: 'AI 图片生成',
     desc: '艺术审美、光影质感与构图表现领先的 AI 绘画平台，现已支持独立网页版创作。',
@@ -370,6 +397,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Canva 可画',
+    logo: 'canva.webp',
     company: 'Canva',
     category: 'AI 图片生成',
     desc: '海量模板的在线平面设计平台，集成 AI 抠图、消除、生图与排版改字能力。',
@@ -386,6 +414,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Ideogram',
+    logo: 'ideogram.svg',
     company: 'Ideogram',
     category: 'AI 图片生成',
     desc: '擅长在图片中准确渲染英文文字排版、Logo 与创意海报的 AI 生图工具。',
@@ -402,6 +431,8 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Flux (Black Forest Labs)',
+    logo: 'flux.svg',
+    logoPadded: true,
     company: 'Black Forest Labs',
     category: 'AI 图片生成',
     desc: '开源与商用生态极广的新一代图像生成模型系列，支持本地部署与多家云平台调用。',
@@ -420,6 +451,7 @@ export const toolsData: ToolItem[] = [
   // 5. AI 视频生成 (5)
   {
     name: '可灵 AI',
+    logo: 'kling.webp',
     company: '快手',
     category: 'AI 视频生成',
     desc: '国产领先的 AI 视频生成平台，支持文生视频、图生视频与细腻的镜头运镜控制。',
@@ -436,6 +468,8 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: '海螺 AI',
+    logo: 'hailuo.webp',
+    logoPadded: true,
     company: 'MiniMax',
     category: 'AI 视频生成',
     desc: 'MiniMax 推出的多模态平台，其视频生成模型在人物表情与流畅度上口碑突出。',
@@ -452,6 +486,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Runway',
+    logo: 'runway.webp',
     company: 'Runway',
     category: 'AI 视频生成',
     desc: '海外专业级 AI 视频创作平台，提供 Gen 系列视频模型、运动笔刷与视频重绘等丰富控制。',
@@ -468,6 +503,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Sora',
+    logo: 'sora.webp',
     company: 'OpenAI',
     category: 'AI 视频生成',
     desc: 'OpenAI 推出的文生视频与分镜工具，集成于 ChatGPT Plus/Pro 订阅体系中。',
@@ -484,6 +520,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: '剪映',
+    logo: 'jianying.webp',
     company: '字节跳动',
     category: 'AI 视频生成',
     desc: '国民级视频剪辑软件，内置 AI 自动字幕、智能抠像、数字人播报与文案成片功能。',
@@ -502,6 +539,7 @@ export const toolsData: ToolItem[] = [
   // 6. AI 办公与文档 (6)
   {
     name: 'WPS AI',
+    logo: 'wps-ai.webp',
     company: '金山办公',
     category: 'AI 办公与文档',
     desc: '直接嵌入 WPS 文字、表格与 PPT 中的办公助手，适合写公式、排版 PPT 与文档润色。',
@@ -518,6 +556,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: '飞书妙记 / 飞书知识问答',
+    logo: 'feishu.webp',
     company: '字节跳动',
     category: 'AI 办公与文档',
     desc: '将会议音视频自动转写为文字、提炼纪要待办，并支持针对团队飞书文档提问。',
@@ -534,6 +573,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Gamma',
+    logo: 'gamma.webp',
     company: 'Gamma',
     category: 'AI 办公与文档',
     desc: '输入主题或大纲即可快速生成排版美观的演示文稿、网页或文档，支持导出 PPTX/PDF。',
@@ -550,6 +590,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: '通义听悟',
+    logo: 'tingwu.webp',
     company: '阿里巴巴',
     category: 'AI 办公与文档',
     desc: '专注于音视频实时转写、多语种翻译、章节速览与发言人总结的效率工具。',
@@ -566,6 +607,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Napkin AI',
+    logo: 'napkin.webp',
     company: 'Napkin',
     category: 'AI 办公与文档',
     desc: '把一段枯燥的文字描述自动转成各种流程图、对比图、漏斗图等可编辑信息图。',
@@ -582,6 +624,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Microsoft 365 Copilot',
+    logo: 'microsoft-365-copilot.webp',
     company: 'Microsoft',
     category: 'AI 办公与文档',
     desc: '微软官方集成于 Word、Excel、PowerPoint、Outlook 与 Teams 的企业级 AI 助手。',
@@ -600,6 +643,7 @@ export const toolsData: ToolItem[] = [
   // 7. AI 教育与学习 (5)
   {
     name: '沉浸式翻译',
+    logo: 'immersive-translate.webp',
     company: 'Immersive Translate',
     category: 'AI 教育与学习',
     desc: '浏览器双语对照翻译插件，支持外文网页、PDF 学术论文双语排版与视频双语字幕。',
@@ -616,6 +660,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'GeoGebra',
+    logo: 'geogebra.webp',
     company: 'GeoGebra',
     category: 'AI 教育与学习',
     desc: '全球经典的动态数学教学与交互可视化软件，涵盖函数图像、几何变换、微积分与概率。',
@@ -632,6 +677,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Desmos',
+    logo: 'desmos.webp',
     company: 'Desmos Studio',
     category: 'AI 教育与学习',
     desc: '界面极简流畅的在线图形计算器，输入函数与不等式即可实时交互缩放。',
@@ -648,6 +694,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Khanmigo (可汗学院 AI)',
+    logo: 'khanmigo.webp',
     company: 'Khan Academy',
     category: 'AI 教育与学习',
     desc: '可汗学院推出的教育专用 AI 导师，不直接给答案，而是用启发式追问引导理解。',
@@ -664,6 +711,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: '豆包爱学 / 作业帮等 AI 伴学',
+    logo: 'doubao-aixue.webp',
     company: '字节跳动',
     category: 'AI 教育与学习',
     desc: '面向国内教材体系的 AI 拍照答疑、作文批改与知识点讲解应用。',
@@ -682,6 +730,7 @@ export const toolsData: ToolItem[] = [
   // 8. AI Agent 与自动化 (5)
   {
     name: 'Coze（扣子）',
+    logo: 'coze.webp',
     company: '字节跳动',
     category: 'AI Agent 与自动化',
     desc: '零代码可视化 AI 智能体与工作流搭建平台，可拖曳连线并一键发布到飞书、微信等渠道。',
@@ -698,6 +747,8 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Dify',
+    logo: 'dify.svg',
+    logoPadded: true,
     company: 'LangGenius',
     category: 'AI Agent 与自动化',
     desc: '开源的大模型应用开发与工作流编排平台，支持可视化搭建 RAG 知识库与 Agent。',
@@ -714,6 +765,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'n8n',
+    logo: 'n8n.webp',
     company: 'n8n',
     category: 'AI Agent 与自动化',
     desc: '强大的开源节点式自动化工作流工具，能把邮件、表格、RSS、Webhook 与大模型连起来。',
@@ -730,6 +782,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'OpenClaw',
+    logo: 'openclaw.svg',
     company: 'OpenClaw 开源社区',
     category: 'AI Agent 与自动化',
     desc: '开源个人 AI 助手框架，支持连接聊天软件、挂载 MCP 工具与 Agent Skills 执行实际任务。',
@@ -746,6 +799,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Ollama',
+    logo: 'ollama.webp',
     company: 'Ollama',
     category: 'AI Agent 与自动化',
     desc: '让你一行命令在自己 Mac/Windows 电脑本地下载并运行开源大模型的轻量工具。',
@@ -764,6 +818,7 @@ export const toolsData: ToolItem[] = [
   // 9. AI 知识库管理 (5)
   {
     name: 'ima.copilot',
+    logo: 'ima.svg',
     company: '腾讯',
     category: 'AI 知识库管理',
     desc: '腾讯推出的个人与共享 AI 知识库工作台，可沉淀微信公众号文章、本地文档并建立专属问答库。',
@@ -780,6 +835,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Notion AI',
+    logo: 'notion.svg',
     company: 'Notion',
     category: 'AI 知识库管理',
     desc: '深度嵌入 Notion 笔记与多维表格的 AI 助手，支持全库知识问答、自动填表与写作总结。',
@@ -796,6 +852,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Obsidian',
+    logo: 'obsidian.svg',
     company: 'Obsidian',
     category: 'AI 知识库管理',
     desc: '纯本地 Markdown 双链笔记软件，配合社区 Copilot / Smart Connections 插件可接本地或云端 AI。',
@@ -812,6 +869,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'Cherry Studio',
+    logo: 'cherry-studio.webp',
     company: 'CherryHQ',
     category: 'AI 知识库管理',
     desc: '开源跨平台桌面 AI 客户端，支持聚合多个模型 API、内置本地 RAG 知识库与 MCP 管理。',
@@ -828,6 +886,7 @@ export const toolsData: ToolItem[] = [
   },
   {
     name: 'VitePress',
+    logo: 'vitepress.svg',
     company: 'Evan You / Vite 团队',
     category: 'AI 知识库管理',
     desc: '基于 Vite 与 Vue 的轻量级静态文档站框架，写 Markdown 即可生成极速美观的公开知识库（本站框架）。',

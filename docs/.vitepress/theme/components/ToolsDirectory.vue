@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import type { ToolItem } from '../../data/tools'
+import type { ToolItem } from '../../../data/tools'
+import ToolLogo from './ToolLogo.vue'
 
 const props = defineProps<{
   tools: ToolItem[]
@@ -90,10 +91,6 @@ function priceClass(price: ToolItem['price']) {
   if (price === '免费') return 'free'
   if (price === '付费') return 'paid'
   return 'freemium'
-}
-
-function getInitial(name: string) {
-  return name.slice(0, 1).toUpperCase()
 }
 
 async function openDrawer(item: ToolItem, event: Event) {
@@ -202,9 +199,7 @@ onUnmounted(() => {
         <article v-for="item in group.items" :key="item.name" class="xp-tool-card">
           <div class="xp-tool-main">
             <div class="xp-tool-head">
-              <div class="xp-tool-avatar" :style="{ color: item.color }">
-                {{ getInitial(item.name) }}
-              </div>
+              <ToolLogo :tool="item" />
               <div class="xp-tool-titles">
                 <h3 class="xp-tool-name">{{ item.name }}</h3>
                 <span class="xp-tool-company">{{ item.company }}</span>
@@ -252,14 +247,18 @@ onUnmounted(() => {
       <div class="xp-drawer">
         <div class="xp-drawer-head">
           <div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+            <div class="xp-tool-head">
+              <ToolLogo :tool="activeTool" />
+              <div class="xp-tool-titles">
+                <h3 class="xp-tool-name">{{ activeTool.name }}</h3>
+                <span class="xp-tool-company">{{ activeTool.company }}</span>
+              </div>
+            </div>
+            <div class="xp-tool-tags">
               <span class="xp-badge" :class="priceClass(activeTool.price)">{{ activeTool.price }}</span>
               <span class="xp-badge neutral">{{ activeTool.direct ? '国内直连' : '需网络工具' }}</span>
               <span class="xp-badge neutral">{{ activeTool.category }}</span>
             </div>
-            <h3 style="margin: 0; font-size: 20px; color: var(--xp-text-1);">
-              {{ activeTool.name }} · {{ activeTool.company }}
-            </h3>
           </div>
           <button
             ref="closeBtnRef"
@@ -362,30 +361,20 @@ onUnmounted(() => {
   margin-bottom: 10px;
 }
 
-.xp-tool-avatar {
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 700;
-  background: var(--xp-bg);
-  border: 1px solid var(--xp-border);
-}
-
 .xp-tool-titles {
   min-width: 0;
 }
 
-.xp-tool-name {
-  margin: 0 !important;
-  font-size: 16px !important;
+.xp-tool-head .xp-tool-name {
+  margin: 0;
+  font-size: 16px;
   font-weight: 600;
   color: var(--xp-text-1);
-  line-height: 1.3 !important;
+  line-height: 1.3;
+}
+
+.xp-drawer-head .xp-tool-name {
+  font-size: 20px;
 }
 
 .xp-tool-company {
