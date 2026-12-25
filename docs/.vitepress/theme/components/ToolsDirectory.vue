@@ -135,7 +135,7 @@ onUnmounted(() => {
           class="xp-search-input"
           type="search"
           aria-label="搜索 AI 工具"
-          placeholder="搜索工具名称、用途、公司或价格（如：免费、论文、数学）"
+          placeholder="搜索工具、公司或价格"
         />
         <span class="xp-count-meta">
           共收录 {{ tools.length }} 款 · 当前显示 {{ filteredTools.length }} 款
@@ -324,9 +324,15 @@ onUnmounted(() => {
   margin-top: 28px;
 }
 
+.xp-tool-section:first-of-type h2 {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 16px;
+}
+
 .xp-tool-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 16px;
   margin-top: 14px;
 }

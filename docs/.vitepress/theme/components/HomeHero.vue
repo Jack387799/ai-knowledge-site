@@ -73,10 +73,7 @@ onUnmounted(() => {
     <div class="xp-hero-ambient" aria-hidden="true"></div>
     <div class="xp-hero-inner">
       <div class="xp-hero-left">
-        <div class="xp-hero-eyebrow">
-          <span class="xp-eyebrow-dot" aria-hidden="true"></span>
-          XP STUDIO AI · AI 学习与实践
-        </div>
+        <div class="xp-hero-eyebrow">XP STUDIO AI · 中文学习与实践平台</div>
         <h1 class="xp-hero-title">
           从认识 AI，<br />
           <span class="xp-hero-accent">到做出第一个作品。</span>
@@ -234,25 +231,12 @@ onUnmounted(() => {
 }
 
 .xp-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: inline-block;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.07em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: var(--xp-brand);
-  background: var(--xp-brand-soft);
-  border: 1px solid rgba(37, 99, 235, 0.16);
-  padding: 5px 12px;
-  border-radius: 999px;
-  margin-bottom: 18px;
-}
-
-.xp-eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--xp-brand);
+  margin-bottom: 14px;
 }
 
 .xp-hero-title {
@@ -274,6 +258,7 @@ onUnmounted(() => {
   line-height: 1.72;
   color: var(--xp-text-2);
   max-width: 500px;
+  text-wrap: pretty;
 }
 
 .xp-hero-actions {

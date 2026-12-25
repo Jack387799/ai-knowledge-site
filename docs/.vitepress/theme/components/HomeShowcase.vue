@@ -314,7 +314,7 @@ const quickEntries = [
           </div>
         </div>
         <div class="xp-footer-note">
-          本站工具价格与访问条件均参考各自官方公开资料整理；内容遵循各开源项目协议与规范引用，欢迎通过「关于」页反馈纠错。
+          © 2026 XP Studio AI 知识库 · 本站工具价格与访问条件均参考各自官方公开资料整理；内容遵循各开源项目协议与规范引用，欢迎通过「关于」页反馈纠错。
         </div>
       </div>
     </footer>
@@ -450,6 +450,7 @@ const quickEntries = [
   margin: 6px 0 0;
   font-size: 14.5px;
   color: var(--xp-text-2);
+  text-wrap: pretty;
 }
 
 .xp-sec-link {
@@ -529,6 +530,7 @@ const quickEntries = [
   font-size: 14px;
   line-height: 1.65;
   color: var(--xp-text-2);
+  text-wrap: pretty;
 }
 
 .xp-track-steps {
@@ -649,6 +651,7 @@ const quickEntries = [
   font-size: 14.5px;
   line-height: 1.7;
   color: var(--xp-text-2);
+  text-wrap: pretty;
 }
 
 .xp-case-meta {
@@ -880,6 +883,7 @@ const quickEntries = [
   font-size: 15px;
   line-height: 1.72;
   color: #cbd5e1;
+  text-wrap: pretty;
 }
 
 .xp-edu-list {

@@ -11,9 +11,9 @@
   --xp-surface: #ffffff;
   --xp-surface-2: #f1f5f9;
   --xp-border: #e2e8f0;
-  --xp-text-1: #172033;
-  --xp-text-2: #475569;
-  --xp-text-3: #64748b;
+  --xp-text-1: #0f172a;
+  --xp-text-2: #334155;
+  --xp-text-3: #475569;
 
   /* Typography */
   --xp-font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
@@ -55,7 +55,7 @@
   --xp-border: #1e293b;
   --xp-text-1: #f1f5f9;
   --xp-text-2: #cbd5e1;
-  --xp-text-3: #94a3b8;
+  --xp-text-3: #a8b8cd;
   --xp-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
   --xp-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
 

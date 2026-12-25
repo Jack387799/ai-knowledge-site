@@ -408,18 +408,21 @@ const probPath = computed(() => {
 }
 
 .xp-preset-btn {
-  padding: 5px 10px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
   border: 1px solid var(--xp-border);
-  background: var(--xp-bg);
-  color: var(--xp-text-2);
-  font-size: 12px;
+  background: var(--xp-surface);
+  color: var(--xp-text-1);
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
+  transition: all var(--xp-transition);
 }
 
 .xp-preset-btn:hover {
   border-color: var(--xp-brand);
   color: var(--xp-brand);
+  background: var(--xp-brand-soft);
 }
 
 .xp-math-canvas-wrap {

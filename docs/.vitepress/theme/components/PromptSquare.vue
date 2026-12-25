@@ -184,7 +184,7 @@ async function copyText(text: string, id: string) {
           class="xp-search-input"
           type="search"
           aria-label="搜索提示词"
-          placeholder="搜索提示词名称、场景或关键词（如：高数、去AI味）"
+          placeholder="搜索提示词、场景或关键词"
         />
         <span class="xp-count-meta">
           共收录 {{ items.length }} 条 · 当前显示 {{ filteredItems.length }} 条 · 已收藏 {{ favoriteIds.size }} 条
@@ -237,7 +237,8 @@ async function copyText(text: string, id: string) {
       <article v-for="item in filteredItems" :key="item.id" class="xp-prompt-card">
         <div>
           <div class="xp-prompt-head">
-            <span class="xp-badge freemium">{{ item.category }}</span>
+            <span v-if="selectedCategory === '全部'" class="xp-badge freemium">{{ item.category }}</span>
+            <span v-else class="xp-prompt-model-hint">{{ item.models }}</span>
             <button
               type="button"
               class="xp-fav-btn"
@@ -438,11 +439,23 @@ async function copyText(text: string, id: string) {
   color: var(--xp-text-1);
 }
 
+.xp-prompt-model-hint {
+  font-size: 12px;
+  color: var(--xp-text-3);
+  font-weight: 500;
+}
+
 .xp-prompt-desc {
   margin: 0 0 10px !important;
   font-size: 13.5px !important;
   line-height: 1.55 !important;
   color: var(--xp-text-2);
+  min-height: 42px;
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .xp-prompt-preview-box {
