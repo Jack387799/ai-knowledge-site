@@ -135,7 +135,7 @@ onUnmounted(() => {
           class="xp-search-input"
           type="search"
           aria-label="搜索 AI 工具"
-          placeholder="搜索工具名称、用途、公司或价格类型（如：免费、论文、数学、DeepSeek）"
+          placeholder="搜索工具名称、用途、公司或价格（如：免费、论文、数学）"
         />
         <span class="xp-count-meta">
           共收录 {{ tools.length }} 款 · 当前显示 {{ filteredTools.length }} 款
@@ -202,7 +202,7 @@ onUnmounted(() => {
         <article v-for="item in group.items" :key="item.name" class="xp-tool-card">
           <div class="xp-tool-main">
             <div class="xp-tool-head">
-              <div class="xp-tool-avatar" :style="{ background: item.color }">
+              <div class="xp-tool-avatar" :style="{ color: item.color }">
                 {{ getInitial(item.name) }}
               </div>
               <div class="xp-tool-titles">
@@ -364,9 +364,10 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
-  color: #ffffff;
+  background: var(--xp-bg);
+  border: 1px solid var(--xp-border);
 }
 
 .xp-tool-titles {

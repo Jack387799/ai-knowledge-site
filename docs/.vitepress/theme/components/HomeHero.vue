@@ -70,11 +70,16 @@ onUnmounted(() => {
 <template>
   <section class="xp-hero">
     <div class="xp-hero-grid-bg" aria-hidden="true"></div>
+    <div class="xp-hero-ambient" aria-hidden="true"></div>
     <div class="xp-hero-inner">
       <div class="xp-hero-left">
-        <div class="xp-hero-eyebrow">XP STUDIO AI · AI 学习与实践</div>
+        <div class="xp-hero-eyebrow">
+          <span class="xp-eyebrow-dot" aria-hidden="true"></span>
+          XP STUDIO AI · AI 学习与实践
+        </div>
         <h1 class="xp-hero-title">
-          从认识 AI，<br />到做出第一个作品。
+          从认识 AI，<br />
+          <span class="xp-hero-accent">到做出第一个作品。</span>
         </h1>
         <p class="xp-hero-subtitle">
           从工具选择、提示词和 AI 编程，到学习提效与教师备课。通过真实案例和动手实践，一步步掌握 AI。
@@ -89,8 +94,11 @@ onUnmounted(() => {
       <div class="xp-hero-right">
         <div class="xp-demo-card">
           <div class="xp-demo-head">
-            <div>
-              <span class="xp-demo-label">站内可交互作品示例</span>
+            <div class="xp-demo-title-wrap">
+              <div class="xp-demo-label-row">
+                <span class="xp-status-dot" :class="{ active: running }" aria-hidden="true"></span>
+                <span class="xp-demo-label">站内可交互作品示例</span>
+              </div>
               <h2 class="xp-demo-title">专注番茄钟</h2>
             </div>
             <div class="xp-mode-switch" role="group" aria-label="计时模式切换">
@@ -122,7 +130,7 @@ onUnmounted(() => {
                   :r="RADIUS"
                   fill="none"
                   stroke="var(--xp-border)"
-                  stroke-width="7"
+                  stroke-width="6.5"
                 />
                 <circle
                   cx="66"
@@ -130,11 +138,12 @@ onUnmounted(() => {
                   :r="RADIUS"
                   fill="none"
                   :stroke="mode === 'focus' ? 'var(--xp-brand)' : 'var(--xp-teal)'"
-                  stroke-width="7"
+                  stroke-width="6.5"
                   stroke-linecap="round"
                   :stroke-dasharray="CIRCUMFERENCE"
                   :stroke-dashoffset="strokeOffset"
                   transform="rotate(-90 66 66)"
+                  class="xp-ring-progress"
                 />
               </svg>
               <div class="xp-ring-time">
@@ -190,10 +199,26 @@ onUnmounted(() => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(37, 99, 235, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
-  mask-image: radial-gradient(ellipse 80% 70% at 65% 40%, #000 35%, transparent 100%);
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 85% 75% at 62% 38%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+
+.dark .xp-hero-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+.xp-hero-ambient {
+  position: absolute;
+  top: -140px;
+  right: 8%;
+  width: 520px;
+  height: 420px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.07) 0%, rgba(15, 118, 110, 0.03) 45%, transparent 72%);
   pointer-events: none;
 }
 
@@ -201,40 +226,54 @@ onUnmounted(() => {
   position: relative;
   max-width: var(--xp-max-w);
   margin: 0 auto;
-  padding: 48px 24px 52px;
+  padding: 56px 24px 60px;
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
-  gap: 40px;
+  gap: 44px;
   align-items: center;
 }
 
 .xp-hero-eyebrow {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: var(--xp-brand);
   background: var(--xp-brand-soft);
-  padding: 5px 11px;
-  border-radius: 6px;
-  margin-bottom: 16px;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.xp-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--xp-brand);
 }
 
 .xp-hero-title {
-  margin: 0 0 16px;
-  font-size: clamp(32px, 4.2vw, 50px);
+  margin: 0 0 18px;
+  font-size: clamp(32px, 4.1vw, 52px);
   font-weight: 800;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   color: var(--xp-text-1);
 }
 
+.xp-hero-accent {
+  color: var(--xp-brand);
+}
+
 .xp-hero-subtitle {
-  margin: 0 0 28px;
-  font-size: clamp(16px, 1.5vw, 18.5px);
-  line-height: 1.7;
+  margin: 0 0 30px;
+  font-size: clamp(15.5px, 1.45vw, 18px);
+  line-height: 1.72;
   color: var(--xp-text-2);
-  max-width: 520px;
+  max-width: 500px;
 }
 
 .xp-hero-actions {
@@ -252,20 +291,18 @@ onUnmounted(() => {
   padding: 0 22px;
   border-radius: var(--xp-radius-btn);
   background: var(--xp-brand);
-  color: #ffffff !important;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 600;
-  text-decoration: none !important;
-  transition: background var(--xp-transition), transform var(--xp-transition);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  transition: background var(--xp-transition), transform var(--xp-transition), box-shadow var(--xp-transition);
 }
 
 .xp-btn-primary:hover {
   background: var(--xp-brand-dark);
   transform: translateY(-1px);
-}
-
-.dark .xp-btn-primary {
-  color: #0b1120 !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
 }
 
 .xp-btn-secondary {
@@ -277,36 +314,48 @@ onUnmounted(() => {
   border-radius: var(--xp-radius-btn);
   border: 1px solid var(--xp-border);
   background: var(--xp-surface);
-  color: var(--xp-text-1) !important;
+  color: var(--xp-text-1);
   font-size: 15px;
-  font-weight: 500;
-  text-decoration: none !important;
-  transition: border-color var(--xp-transition), color var(--xp-transition);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--xp-transition), background var(--xp-transition), transform var(--xp-transition);
 }
 
 .xp-btn-secondary:hover {
-  border-color: var(--xp-brand);
-  color: var(--xp-brand) !important;
+  border-color: var(--xp-text-3);
+  background: var(--xp-bg);
+  transform: translateY(-1px);
 }
 
 .xp-hero-text-link {
-  font-size: 14.5px;
-  font-weight: 500;
-  color: var(--xp-text-2) !important;
-  text-decoration: none !important;
-  padding: 8px 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--xp-text-2);
+  text-decoration: none;
+  transition: color var(--xp-transition);
 }
 
 .xp-hero-text-link:hover {
-  color: var(--xp-brand) !important;
+  color: var(--xp-brand);
+}
+
+.xp-hero-right {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .xp-demo-card {
-  border-radius: var(--xp-radius-panel);
+  width: 100%;
+  max-width: 416px;
+  background: var(--xp-surface);
   border: 1px solid var(--xp-border);
-  background: var(--xp-bg);
-  padding: 22px;
-  box-shadow: var(--xp-shadow-md);
+  border-radius: var(--xp-radius-panel);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 40px -12px rgba(15, 23, 42, 0.09);
+  padding: 20px 22px;
 }
 
 .xp-demo-head {
@@ -314,7 +363,28 @@ onUnmounted(() => {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--xp-border);
+}
+
+.xp-demo-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xp-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--xp-text-3);
+  opacity: 0.45;
+  transition: background var(--xp-transition), opacity var(--xp-transition);
+}
+
+.xp-status-dot.active {
+  background: var(--xp-teal);
+  opacity: 1;
 }
 
 .xp-demo-label {
@@ -322,58 +392,66 @@ onUnmounted(() => {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--xp-text-3);
-  margin-bottom: 2px;
+  letter-spacing: 0.02em;
 }
 
 .xp-demo-title {
-  margin: 0;
-  font-size: 18px;
+  margin: 4px 0 0;
+  font-size: 17px;
   font-weight: 700;
   color: var(--xp-text-1);
 }
 
 .xp-mode-switch {
   display: inline-flex;
+  background: var(--xp-surface-2);
   padding: 3px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--xp-border);
-  background: var(--xp-surface);
+  gap: 2px;
 }
 
 .xp-mode-btn {
   border: none;
   background: transparent;
   color: var(--xp-text-2);
-  font-size: 12.5px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   padding: 5px 10px;
   border-radius: 6px;
   cursor: pointer;
-  transition: all var(--xp-transition);
+  transition: background var(--xp-transition), color var(--xp-transition), box-shadow var(--xp-transition);
 }
 
 .xp-mode-btn.active {
-  background: var(--xp-brand-soft);
+  background: var(--xp-surface);
   color: var(--xp-brand);
-  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .xp-timer-body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 18px 0 14px;
+  padding: 20px 0 18px;
 }
 
 .xp-ring-wrap {
   position: relative;
-  width: 148px;
-  height: 148px;
+  width: 132px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .xp-ring-svg {
   width: 100%;
   height: 100%;
+}
+
+.xp-ring-progress {
+  transition: stroke-dashoffset 280ms linear;
 }
 
 .xp-ring-time {
@@ -386,27 +464,28 @@ onUnmounted(() => {
 }
 
 .xp-time-digits {
-  font-size: 28px;
+  font-size: 27px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
   color: var(--xp-text-1);
   line-height: 1.1;
 }
 
 .xp-time-status {
-  font-size: 12px;
-  color: var(--xp-text-3);
   margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--xp-text-3);
 }
 
 .xp-timer-controls {
   display: flex;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .xp-ctrl-btn {
-  min-width: 76px;
+  min-width: 82px;
   min-height: 38px;
   padding: 0 16px;
   border-radius: var(--xp-radius-btn);
@@ -416,11 +495,12 @@ onUnmounted(() => {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--xp-transition);
+  transition: border-color var(--xp-transition), background var(--xp-transition);
 }
 
 .xp-ctrl-btn:hover {
-  border-color: var(--xp-brand);
+  border-color: var(--xp-text-3);
+  background: var(--xp-bg);
 }
 
 .xp-ctrl-btn.primary {
@@ -429,20 +509,18 @@ onUnmounted(() => {
   color: #ffffff;
 }
 
-.dark .xp-ctrl-btn.primary {
-  color: #0b1120;
+.xp-ctrl-btn.primary:hover {
+  background: var(--xp-brand-dark);
 }
 
 .xp-demo-foot {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--xp-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 12.5px;
+  gap: 12px;
+  padding-top: 13px;
+  border-top: 1px solid var(--xp-border);
+  font-size: 12px;
   color: var(--xp-text-3);
 }
 
@@ -450,17 +528,71 @@ onUnmounted(() => {
   color: var(--xp-brand);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .xp-demo-foot a:hover {
   text-decoration: underline;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .xp-hero-inner {
     grid-template-columns: 1fr;
-    padding: 32px 20px 36px;
     gap: 28px;
+    padding: 36px 20px 40px;
+  }
+
+  .xp-hero-right {
+    justify-content: flex-start;
+  }
+
+  .xp-demo-card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .xp-hero-inner {
+    padding: 26px 18px 32px;
+    gap: 22px;
+  }
+
+  .xp-hero-eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .xp-hero-title {
+    margin-bottom: 12px;
+    font-size: 30px;
+  }
+
+  .xp-hero-subtitle {
+    margin-bottom: 20px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .xp-demo-card {
+    padding: 16px 16px 14px;
+  }
+
+  .xp-timer-body {
+    padding: 14px 0 12px;
+  }
+
+  .xp-ring-wrap {
+    width: 112px;
+    height: 112px;
+  }
+
+  .xp-time-digits {
+    font-size: 23px;
+  }
+
+  .xp-demo-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 }
 </style>

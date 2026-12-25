@@ -348,31 +348,35 @@ const probPath = computed(() => {
 <style scoped>
 .xp-math-lab {
   margin: 20px 0 28px;
-  padding: 20px;
-  border-radius: var(--xp-radius-panel);
-  border: 1px solid var(--xp-border);
-  background: var(--xp-bg);
+  padding: 0;
+  background: transparent;
 }
 
 .xp-math-tabs {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--xp-border);
 }
 
 .xp-math-grid {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
-  gap: 20px;
-  align-items: start;
+  gap: 0;
+  align-items: stretch;
+  border: 1px solid var(--xp-border);
+  border-radius: var(--xp-radius-panel);
+  background: var(--xp-surface);
+  overflow: hidden;
+  box-shadow: var(--xp-shadow-sm);
 }
 
 .xp-math-controls {
-  padding: 16px;
-  border-radius: var(--xp-radius-card);
-  border: 1px solid var(--xp-border);
-  background: var(--xp-surface);
+  padding: 20px;
+  border-right: 1px solid var(--xp-border);
+  background: var(--xp-bg);
 }
 
 .xp-math-formula {
@@ -419,10 +423,11 @@ const probPath = computed(() => {
 }
 
 .xp-math-canvas-wrap {
-  border-radius: var(--xp-radius-card);
-  border: 1px solid var(--xp-border);
   background: var(--xp-surface);
-  padding: 10px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .xp-math-svg {
@@ -466,6 +471,11 @@ const probPath = computed(() => {
 @media (max-width: 820px) {
   .xp-math-grid {
     grid-template-columns: 1fr;
+  }
+
+  .xp-math-controls {
+    border-right: none;
+    border-bottom: 1px solid var(--xp-border);
   }
 }
 </style>

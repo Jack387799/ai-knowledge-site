@@ -5,12 +5,18 @@ body {
   overflow-x: clip;
 }
 
+.VPNavBar {
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+}
+
 .VPNavBar .title {
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .VPNavBarMenuLink {
+  position: relative;
   font-size: 14px;
   font-weight: 500;
 }
@@ -18,6 +24,17 @@ body {
 .VPNavBarMenuLink.active {
   color: var(--xp-brand);
   font-weight: 600;
+}
+
+.VPNavBarMenuLink.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--xp-brand);
 }
 
 /* Article Reading Experience */
@@ -98,34 +115,52 @@ body {
   margin: 18px 0;
 }
 
-/* Tables */
+/* Tables (Notion / Linear hairline-only style) */
 .vp-doc table {
   display: block;
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border-collapse: collapse;
-  margin: 18px 0;
+  margin: 20px 0;
   font-size: 14.5px;
   scrollbar-width: thin;
 }
 
 .vp-doc th {
   white-space: nowrap;
-}
-
-.vp-doc th {
-  background: var(--xp-surface-2);
+  background: var(--xp-bg);
   color: var(--xp-text-1);
   font-weight: 600;
   text-align: left;
+  border-top: 1px solid var(--xp-border);
+  border-bottom: 1px solid var(--xp-border);
 }
 
 .vp-doc td,
 .vp-doc th {
-  padding: 10px 14px;
+  padding: 11px 14px;
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid var(--xp-border);
+  line-height: 1.62;
+}
+
+.vp-doc tr:hover td {
+  background: rgba(248, 250, 252, 0.7);
+}
+
+.dark .vp-doc tr:hover td {
+  background: rgba(30, 41, 59, 0.45);
+}
+
+.vp-doc :not(pre) > code {
+  background: var(--xp-surface-2);
+  color: var(--xp-text-1);
   border: 1px solid var(--xp-border);
-  line-height: 1.6;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 0.875em;
 }
 
 /* Code Blocks */
@@ -134,16 +169,15 @@ body {
   border: 1px solid var(--xp-border);
 }
 
-/* Shared Interactive Toolbar & Pills */
+/* Shared Interactive Toolbar & Pills (borderless hairline strip) */
 .xp-toolbar {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin: 20px 0 24px;
-  padding: 16px;
-  border-radius: var(--xp-radius-card);
-  border: 1px solid var(--xp-border);
-  background: var(--xp-bg);
+  margin: 20px 0 26px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--xp-border);
+  background: transparent;
 }
 
 .xp-search-row {
