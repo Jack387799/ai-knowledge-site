@@ -35,6 +35,7 @@
 * 办公向：[21 AI + 办公提效全攻略](/kb/office-efficiency)
 * 调研向：[12 AI 搜索与长文档阅读指南](/kb/ai-search-reading)
 * 创作向：[22 AI + 内容创作与去“AI 味”](/kb/content-creation) & [23 AI 图像与视频公式](/kb/image-video-guide)
+* 编程建站：[40 AI 编程与建站实战（6 篇系统专题）](/kb/03-coding-tools)
 * 进阶科普：逛一逛 [MCP & Agent 专区](/agent/)
 
 ---

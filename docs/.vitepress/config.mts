@@ -57,8 +57,19 @@ export default defineConfig({
           text: '30 提问技巧与方法论',
           collapsed: false,
           items: [
-            { text: '31 普通人用好 AI 的 5 步工作法', link: '/kb/04-ai-workflow' },
-            { text: '32 主流 AI 编程工具怎么选', link: '/kb/03-coding-tools' }
+            { text: '31 普通人用好 AI 的 5 步工作法', link: '/kb/04-ai-workflow' }
+          ]
+        },
+        {
+          text: '40 AI 编程与建站实战',
+          collapsed: false,
+          items: [
+            { text: '41 AI 编程基础与工具横向对比', link: '/kb/03-coding-tools' },
+            { text: '42 工具安装、配置与入门教程', link: '/kb/coding-setup' },
+            { text: '43 Vibe Coding 实战与 Prompt', link: '/kb/coding-vibe-workflow' },
+            { text: '44 进阶：四层验证与契约/MCP', link: '/kb/coding-advanced' },
+            { text: '45 网站开发与公网部署实战', link: '/kb/coding-deploy' },
+            { text: '46 典型项目实战与问题排查', link: '/kb/coding-projects-faq' }
           ]
         },
         {

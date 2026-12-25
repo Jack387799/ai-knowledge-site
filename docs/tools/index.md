@@ -22,9 +22,10 @@ const tools = [
   { name: 'Canva 可画', category: '图像与视频创作', desc: '模板丰富的在线设计工具，配合 AI 抠图与文案生成快速做海报封面。', url: 'https://www.canva.cn', price: '免费+付费', direct: true, color: '#06b6d4' },
   { name: 'Midjourney', category: '图像与视频创作', desc: '审美和画面质感领先的 AI 绘画工具，适合高端海报与概念设计。', url: 'https://www.midjourney.com', price: '付费', direct: false, color: '#1e293b' },
 
-  { name: 'TRAE', category: '编程与建站工具', desc: '字节跳动出品的 AI 原生开发平台，融合 IDE 与 SOLO 模式，对中文用户友好。', url: 'https://www.trae.cn', price: '免费+付费', direct: true, color: '#16a34a' },
-  { name: 'Cursor', category: '编程与建站工具', desc: '当下最流行的 AI 代码编辑器，擅长跨文件理解和 Vibe Coding 实战。', url: 'https://www.cursor.com', price: '免费+付费', direct: false, color: '#111827' },
-  { name: 'Claude Code', category: '编程与建站工具', desc: '终端里的 AI 编程助手，擅长自主规划、改代码、跑测试一条龙。', url: 'https://www.anthropic.com/claude-code', price: '付费', direct: false, color: '#b45309' },
+  { name: 'TRAE', category: '编程与建站工具', desc: '字节跳动出品的 AI 原生开发平台，融合 IDE 与 SOLO 模式，国内版（trae.cn）直连、中文体验友好。', url: 'https://www.trae.cn', price: '免费+付费', direct: true, color: '#16a34a' },
+  { name: 'Cursor', category: '编程与建站工具', desc: '当下最流行的 AI 代码编辑器，擅长跨文件理解和 Vibe Coding 实战（Pro 约 $20/月起）。', url: 'https://www.cursor.com', price: '免费+付费', direct: false, color: '#111827' },
+  { name: 'Claude Code', category: '编程与建站工具', desc: 'Anthropic 官方终端/IDE 编程 Agent，擅长自主规划、改代码与跑测试（需 Pro 等付费订阅）。', url: 'https://www.anthropic.com/pricing', price: '付费', direct: false, color: '#b45309' },
+  { name: 'OpenAI Codex', category: '编程与建站工具', desc: '嵌入 ChatGPT 的编程 Agent，支持 Web、CLI、IDE 扩展与云端代码审查（Plus 约 $20/月起）。', url: 'https://openai.com/codex', price: '免费+付费', direct: false, color: '#10a37f' },
   { name: 'Cloudflare Pages', category: '编程与建站工具', desc: '绑定 GitHub 自动构建部署静态网站，个人知识库可 0 服务器成本上线。', url: 'https://pages.cloudflare.com', price: '免费', direct: false, color: '#ea580c' }
 ]
 </script>

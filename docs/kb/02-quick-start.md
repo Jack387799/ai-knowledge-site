@@ -48,5 +48,8 @@
 
 ## 相关推荐
 
-- 上一篇：[01 AI 基础认知与常用术语](/kb/01-basics)
-- 下一篇：[03 主流 AI 编程工具怎么选](/kb/03-coding-tools)
+- 上一篇：[71 从对话到智能体：原理与边界](/kb/01-basics)
+- 专题入口：[41 AI 编程基础与主流工具横向对比](/kb/03-coding-tools)
+- 实战方法：[43 Vibe Coding 实战方法与 Prompt 技巧](/kb/coding-vibe-workflow)
+- 上线部署：[45 网站开发与公网部署实战](/kb/coding-deploy)
+- 完整案例：[46 典型项目实战与常见问题排查](/kb/coding-projects-faq)
