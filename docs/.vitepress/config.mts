@@ -68,7 +68,8 @@ export default defineConfig({
           text: '30 提问技巧与方法论',
           collapsed: false,
           items: [
-            { text: '31 普通人用好 AI 的 5 步工作法', link: '/kb/04-ai-workflow' }
+            { text: '31 人机协作哲学：人做架构师', link: '/kb/04-ai-workflow' },
+            { text: '32 AI 结果验证与把关指南', link: '/kb/ai-verification' }
           ]
         },
         {

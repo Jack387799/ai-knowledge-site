@@ -23,6 +23,8 @@
   { step: '阶段 4', title: '小步迭代 / 推倒重来', desc: '每次只改 1～2 个点；对话太长越改越乱时，新开窗口带清单重来。' }
 ]" />
 
+<AiConceptsLab mode="task-tree" />
+
 ## 4. 典型案例：原型（Prototype）vs 生产系统（Product）
 
 * **非常适合 Vibe Coding**：个人效率小工具（倒计时、记账本）、教学演示网页、个人简历/知识库网站、验证早期产品想法。
@@ -57,4 +59,4 @@
 
 ## 8. 参考来源
 
-* 《TRAE AI 高校通识课》（模块 D2 Vibe Coding 演进与边界参考）｜https://bytedance.larkoffice.com/wiki/Io1Ewq0l0iLsMckBOhBcZPaVn3d ｜核验日期：2026-12-25
+* 《TRAE AI 高校通识课》（模块 C2 需求拆解与模块 D2 Vibe Coding 边界参考）｜https://bytedance.larkoffice.com/wiki/Io1Ewq0l0iLsMckBOhBcZPaVn3d ｜核验日期：2026-12-25

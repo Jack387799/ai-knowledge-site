@@ -2,7 +2,16 @@
 import { computed, ref } from 'vue'
 
 const props = defineProps<{
-  mode: 'timeline' | 'attention' | 'temperature' | 'jagged' | 'control' | 'levels'
+  mode:
+    | 'timeline'
+    | 'attention'
+    | 'temperature'
+    | 'jagged'
+    | 'control'
+    | 'levels'
+    | 'prompt-debug'
+    | 'task-tree'
+    | 'verify-loop'
 }>()
 
 /* 1. Timeline (6 leaps) */
@@ -107,6 +116,54 @@ const levels = [
   }
 ]
 const curLevel = computed(() => levels[activeLevel.value])
+
+/* 7. C1: Prompt Debug 4 Steps */
+const activeDebug = ref(0)
+const debugSteps = [
+  { step: '第 1 步', title: '对照预期找差距', body: '先说清楚到底哪里不对：是方向跑偏、太啰嗦、太泛，还是漏掉了关键约束？' },
+  { step: '第 2 步', title: '定位缺失积木', body: '方向偏 = 缺背景与受众；风格不对 = 缺样本（Few-shot）；太啰嗦 = 缺字数与格式约束。' },
+  { step: '第 3 步', title: '一次只改一处', body: '不要推倒重写 500 字咒语，只补上最缺的那 1 个条件，观察输出变化（少即是多）。' },
+  { step: '第 4 步', title: '跑通即存模板', body: '调试到满意后把稳定指令存进模板库，把可变部分留成【参数】，下次直接复用。' }
+]
+const curDebug = computed(() => debugSteps[activeDebug.value])
+
+/* 8. C2: Task Tree (Exploratory vs Deterministic) */
+const taskMode = ref<'explore' | 'plan'>('plan')
+
+/* 9. C3: Verification Checklist */
+const verifyScene = ref<'article' | 'data' | 'web'>('article')
+const checkedMap = ref<Record<string, boolean>>({})
+const verifyScenes = {
+  article: {
+    label: '写文章 / 报告',
+    items: [
+      '第一层（逻辑自查）：核心结论是否有原文或事实依据，有没有空洞套话？',
+      '第二层（客观核验）：年份、数字、专有名词与外部链接是否逐一打开原文核对？',
+      '第三层（交叉挑刺）：是否新开对话让 AI 扮演“挑剔读者”专门找漏洞？'
+    ]
+  },
+  data: {
+    label: '做表格 / 算数据',
+    items: [
+      '第一层（逻辑自查）：分类口径、单位与时间范围是否前后一致？',
+      '第二层（客观核验）：加总、百分比与公式结果是否用 Excel / 计算器独立验算？',
+      '第三层（边界检查）：是否存在空值、极端值或未标明“待核实”的估算项？'
+    ]
+  },
+  web: {
+    label: '做网页 / 小工具',
+    items: [
+      '第一层（运行检查）：是否在浏览器实际打开并走完核心按钮流程？',
+      '第二层（边界测试）：输入空值、极端数值、刷新页面与 390px 手机端是否正常？',
+      '第三层（安全隐私）：代码中是否混入个人密钥、Token 或未测试的虚假演示链接？'
+    ]
+  }
+}
+const curVerify = computed(() => verifyScenes[verifyScene.value])
+function toggleVerifyItem(idx: number) {
+  const key = `${verifyScene.value}-${idx}`
+  checkedMap.value = { ...checkedMap.value, [key]: !checkedMap.value[key] }
+}
 </script>
 
 <template>
@@ -275,7 +332,7 @@ const curLevel = computed(() => levels[activeLevel.value])
     </div>
 
     <!-- 6. 4 Collaboration Levels -->
-    <div v-else class="xp-levels-wrap">
+    <div v-else-if="mode === 'levels'" class="xp-levels-wrap">
       <div class="xp-lab-head">
         <strong>进阶阶梯 · 人机协作的 4 个层级（Level 1 → Level 4）</strong>
         <span>点击每一级看日常对应场景</span>
@@ -299,6 +356,103 @@ const curLevel = computed(() => levels[activeLevel.value])
         <p><strong>怎么合作：</strong>{{ curLevel.who }}</p>
         <p>{{ curLevel.example }}</p>
         <p class="xp-sample-line">{{ curLevel.note }}</p>
+      </div>
+    </div>
+
+    <!-- 7. C1: Prompt Debug 4 Steps -->
+    <div v-else-if="mode === 'prompt-debug'">
+      <div class="xp-lab-head">
+        <strong>调试图解 · Prompt 第一轮没答好，按 4 步精准修改</strong>
+        <span>少即是多：每次只补最缺的那 1 个条件</span>
+      </div>
+      <div class="xp-seg-row four" role="group" aria-label="Prompt 调试四步">
+        <button
+          v-for="(d, idx) in debugSteps"
+          :key="d.step"
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activeDebug === idx }"
+          @click="activeDebug = idx"
+        >
+          {{ d.step }}
+        </button>
+      </div>
+      <div class="xp-lab-detail">
+        <div class="xp-detail-top">
+          <strong>{{ curDebug.step }} · {{ curDebug.title }}</strong>
+        </div>
+        <p>{{ curDebug.body }}</p>
+      </div>
+    </div>
+
+    <!-- 8. C2: Task Decomposition & Intermediate Artifacts -->
+    <div v-else-if="mode === 'task-tree'">
+      <div class="xp-lab-head">
+        <strong>拆解图解 · 复杂任务别直接要终稿，先确认“中间产物”</strong>
+        <span>每一步先留检查点，返工成本最低</span>
+      </div>
+      <svg viewBox="0 0 460 116" class="xp-svg" role="img" aria-label="任务拆解与中间检查点示意图">
+        <rect x="10" y="34" width="96" height="44" rx="8" fill="var(--xp-surface)" stroke="var(--xp-border)" />
+        <text x="58" y="53" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--xp-text-1)">1. 大目标</text>
+        <text x="58" y="69" text-anchor="middle" font-size="10" fill="var(--xp-text-3)">先说清做给谁</text>
+        <path d="M108 56 H128" stroke="var(--xp-brand)" stroke-width="1.8" />
+        <rect x="130" y="34" width="102" height="44" rx="8" fill="var(--xp-brand-soft)" stroke="var(--xp-brand)" />
+        <text x="181" y="53" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--xp-brand)">2. 中间产物</text>
+        <text x="181" y="69" text-anchor="middle" font-size="10" fill="var(--xp-brand)">大纲 / 草图 / 清单</text>
+        <path d="M234 56 H254" stroke="var(--xp-brand)" stroke-width="1.8" />
+        <rect x="256" y="34" width="90" height="44" rx="8" fill="var(--xp-surface)" stroke="var(--xp-teal)" />
+        <text x="301" y="53" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--xp-teal)">3. 人确认</text>
+        <text x="301" y="69" text-anchor="middle" font-size="10" fill="var(--xp-text-3)">纠偏后再展开</text>
+        <path d="M348 56 H368" stroke="var(--xp-teal)" stroke-width="1.8" />
+        <rect x="370" y="34" width="80" height="44" rx="8" fill="var(--xp-surface)" stroke="var(--xp-border)" />
+        <text x="410" y="53" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--xp-text-1)">4. 终稿</text>
+        <text x="410" y="69" text-anchor="middle" font-size="10" fill="var(--xp-text-3)">逐项验收</text>
+      </svg>
+      <div class="xp-seg-row" style="grid-template-columns: 1fr 1fr; margin-top: 12px;" role="group" aria-label="任务类型切换">
+        <button type="button" class="xp-seg-btn" :class="{ active: taskMode === 'plan' }" @click="taskMode = 'plan'">确定型任务（先定方案再做）</button>
+        <button type="button" class="xp-seg-btn" :class="{ active: taskMode === 'explore' }" @click="taskMode = 'explore'">探索型任务（边做边改）</button>
+      </div>
+      <div class="xp-lab-detail">
+        <p v-if="taskMode === 'plan'">
+          <strong>确定型任务：</strong>目标明确（如写周报、做表格、按模板搭网页），先让 AI 列结构与步骤，确认后再一次生成。
+        </p>
+        <p v-else>
+          <strong>探索型任务：</strong>刚开始方向模糊（如找选题、设计个人作品），先用小原型或 3 个备选方向试探，每轮只改 1–2 个点。
+        </p>
+      </div>
+    </div>
+
+    <!-- 9. C3: Verification Loop Interactive Checklist -->
+    <div v-else-if="mode === 'verify-loop'">
+      <div class="xp-lab-head">
+        <strong>验收交互卡 · 生成只要几秒，把关必须过三关</strong>
+        <span>切换场景并逐项勾选自查</span>
+      </div>
+      <div class="xp-seg-row" role="group" aria-label="验收场景切换">
+        <button
+          v-for="(sc, key) in verifyScenes"
+          :key="key"
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: verifyScene === key }"
+          @click="verifyScene = key as 'article' | 'data' | 'web'"
+        >
+          {{ sc.label }}
+        </button>
+      </div>
+      <div class="xp-lab-detail">
+        <ul class="xp-verify-list">
+          <li v-for="(item, idx) in curVerify.items" :key="item">
+            <label class="xp-verify-item">
+              <input
+                type="checkbox"
+                :checked="!!checkedMap[`${verifyScene}-${idx}`]"
+                @change="toggleVerifyItem(idx)"
+              />
+              <span>{{ item }}</span>
+            </label>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
@@ -521,6 +675,33 @@ const curLevel = computed(() => levels[activeLevel.value])
   text-align: right;
   font-variant-numeric: tabular-nums;
   color: var(--xp-text-3);
+}
+
+.xp-verify-list {
+  list-style: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid;
+  gap: 10px;
+}
+
+.xp-verify-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--xp-text-2);
+  cursor: pointer;
+}
+
+.xp-verify-item input[type='checkbox'] {
+  margin-top: 4px;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--xp-brand);
+  cursor: pointer;
 }
 
 @media (max-width: 720px) {

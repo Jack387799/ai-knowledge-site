@@ -54,11 +54,16 @@ const promptCompare = {
 ### 3. 给具体的“禁忌清单”，而不是只说“写好一点”
 与其写“请写得生动自然”，不如直接写死：**“禁止出现‘在当今时代’‘总而言之’‘赋能’‘闭环’等套话；禁止使用‘首先、其次、最后’排比。”**
 
+### 4. 第一轮没答好怎么改？（少即是多调试法）
+新手写 Prompt 容易越写越长，结果堆了一堆矛盾指令。其实遇到不满意的结果，**不要推倒重写 500 字咒语，而是每次只补最缺的那 1 个条件**：
+
+<AiConceptsLab mode="prompt-debug" />
+
 ---
 
 ## 三、按左侧分类直接找模板
 
-* **[05 AI 提示词广场（交互筛选）](/prompts/square)** —— 15 个高价值原创模板，支持分类筛选与一键复制
+* **[05 AI 提示词广场（交互筛选）](/prompts/square)** —— 100 条精选可填空模板，支持分类筛选、本机收藏与一键复制
 * **[10 写作与去 AI 味模板](/prompts/writing)** —— 含 4 层去 AI 味洗稿、口语化改写、爆款标题与挑剔审校者
 * **[20 办公、Excel 与 PPT 模板](/prompts/office)** —— 会议纪要转待办、大白话求公式、汇报大纲、周报整理
 * **[30 学习、精读与调研模板](/prompts/learning)** —— 含苏格拉底追问、横纵深度研究法、零黑话故事拆解、防胡编精读
@@ -72,3 +77,4 @@ const promptCompare = {
 - Anthropic 官方 Prompt Engineering 指南（XML 标签与结构化输出）｜https://docs.anthropic.com
 - OpenAI 官方 Prompt Engineering 指南｜https://platform.openai.com/docs/guides/prompt-engineering
 - 数字生命卡兹克公开分享的 Prompt 写作与 Skills 方法论｜公开分享梳理
+- 《TRAE AI 高校通识课》（模块 C1：Prompt 工程基础与迭代调试参考）｜https://bytedance.larkoffice.com/wiki/Io1Ewq0l0iLsMckBOhBcZPaVn3d ｜核验日期：2026-12-25
