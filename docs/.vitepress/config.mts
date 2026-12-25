@@ -41,8 +41,10 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: '00 AI 知识库简介', link: '/kb/' },
-            { text: '01 快速上手第一个作品', link: '/kb/02-quick-start' },
-            { text: '02 零基础 AI 学习路线', link: '/kb/roadmap' }
+            { text: '01 AI 是如何进化的', link: '/kb/01-basics' },
+            { text: '02 AI 的能力边界与幻觉', link: '/kb/ai-boundaries' },
+            { text: '03 快速上手第一个作品', link: '/kb/02-quick-start' },
+            { text: '04 零基础 AI 学习路线', link: '/kb/roadmap' }
           ]
         },
         {

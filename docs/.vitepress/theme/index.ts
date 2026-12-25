@@ -9,6 +9,7 @@ import FlowSteps from './components/FlowSteps.vue'
 import PromptSquare from './components/PromptSquare.vue'
 import MathInteractive from './components/MathInteractive.vue'
 import RedirectNotice from './components/RedirectNotice.vue'
+import AiConceptsLab from './components/AiConceptsLab.vue'
 import './tokens.css'
 import './custom.css'
 
@@ -24,5 +25,6 @@ export default {
     app.component('PromptSquare', PromptSquare)
     app.component('MathInteractive', MathInteractive)
     app.component('RedirectNotice', RedirectNotice)
+    app.component('AiConceptsLab', AiConceptsLab)
   }
 } satisfies Theme
