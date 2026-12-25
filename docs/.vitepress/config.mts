@@ -7,7 +7,15 @@ export default defineConfig({
   lastUpdated: true,
   cleanUrls: true,
   sitemap: {
-    hostname: 'https://xpstudioai.bond'
+    hostname: 'https://xpstudioai.bond',
+    transformItems(items) {
+      return items.filter(
+        (item) =>
+          !item.url.startsWith('tutorials/') &&
+          !item.url.startsWith('library/') &&
+          item.url !== 'about'
+      )
+    }
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],

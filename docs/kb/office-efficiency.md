@@ -114,7 +114,7 @@ const excelCompare = {
 
 - 下一篇：[AI + 内容创作与去“AI 味”指南](/kb/content-creation)
 - 场景清单：[AI 在生活与工作中的 5 大高频应用场景](/resources/use-cases)
-- 提示词库：[精选提示词模板（15+ 高频场景）](/prompts/)
+- 提示词库：[精选提示词模板](/prompts/square)
 
 ---
 

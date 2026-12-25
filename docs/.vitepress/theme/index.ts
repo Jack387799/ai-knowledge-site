@@ -7,6 +7,7 @@ import ChatCompare from './components/ChatCompare.vue'
 import FlowSteps from './components/FlowSteps.vue'
 import PromptSquare from './components/PromptSquare.vue'
 import MathInteractive from './components/MathInteractive.vue'
+import RedirectNotice from './components/RedirectNotice.vue'
 import './custom.css'
 
 export default {
@@ -19,5 +20,6 @@ export default {
     app.component('FlowSteps', FlowSteps)
     app.component('PromptSquare', PromptSquare)
     app.component('MathInteractive', MathInteractive)
+    app.component('RedirectNotice', RedirectNotice)
   }
 } satisfies Theme

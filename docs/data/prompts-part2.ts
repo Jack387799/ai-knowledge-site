@@ -632,7 +632,7 @@ export const promptsPart2: PromptItem[] = [
     model: '高性价比 Flash 模型 / DeepSeek-V3',
     prompt: '请评估下面这条资讯是否值得收录进“普通人 AI 实用日报”（满分 10 分，仅输出 JSON：score / reason / one_line_summary）：评分标准：是否真实发布了新功能或开源资源（+4）、普通人或学生能否直接用上（+4）、是否有官方一手链接（+2）。纯营销软文或空洞融资传闻直接给 3 分以下。资讯：【粘贴内容】',
     params: '【粘贴内容】：建议关闭深度思考模式以节省 Token 成本。',
-    example: '在工作流里用低成本模型先过滤掉 80% 的水文。',
+    example: '在工作流里用低成本模型先过滤掉大部分水文。',
     source: 'XP Studio AI（参考开源资讯流水线思路原创编写）',
     license: '公开方法论原创重构'
   },

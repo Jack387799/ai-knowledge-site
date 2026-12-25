@@ -1,3 +1,8 @@
+<script setup lang="ts">
+import { toolsData } from '../../../data/tools'
+import { promptsData } from '../../../data/prompts'
+</script>
+
 <template>
   <div class="home-showcase">
     <section class="showcase-section">
@@ -22,13 +27,13 @@
           </div>
           <span class="roadmap-meta">进入 11 大模型选型 →</span>
         </a>
-        <a class="roadmap-card" href="/kb/office-efficiency">
+        <a class="roadmap-card" href="/kb/coding-intro">
           <div>
-            <span class="roadmap-step">STEP 03 · 场景提效</span>
-            <h3>直接用到办公、写作与学习</h3>
-            <p>把 AI 融入 Excel 公式、PPT 大纲、会议纪要、去 AI 味写作和资料精读里。</p>
+            <span class="roadmap-step">STEP 03 · 实战动手</span>
+            <h3>AI 编程、办公与教育应用</h3>
+            <p>从 Vibe Coding 建站部署、Excel/PPT 提效到交互式数学实验，学完就能用。</p>
           </div>
-          <span class="roadmap-meta">进入 21 办公提效 →</span>
+          <span class="roadmap-meta">进入 41 AI 编程入门 →</span>
         </a>
       </div>
     </section>
@@ -42,22 +47,22 @@
         <a class="pick-card" href="/prompts/square">
           <div>
             <div class="pick-tag">独立专区 · AI 提示词广场</div>
-            <h4>15+ 高价值模板 & 开源宝库</h4>
-            <p>支持按学习、研究、写作、办公、创业分类筛选与一键复制，并收录卡兹克/李继刚等开源入口。</p>
+            <h4>{{ promptsData.length }} 条高价值模板 & 开源宝库</h4>
+            <p>支持 10 类筛选、一键复制、参数示例查看与本地收藏，并收录卡兹克/李继刚等开源入口。</p>
           </div>
         </a>
-        <a class="pick-card" href="/agent/">
+        <a class="pick-card" href="/tools/">
           <div>
-            <div class="pick-tag">独立专区 · MCP & Agent</div>
-            <h4>看懂智能体、MCP 与 OpenClaw</h4>
-            <p>用 USB-C 接口、岗位手册等大白话类比，一页讲透 2026 最火的智能体生态。</p>
+            <div class="pick-tag">独立专区 · AI 工具导航</div>
+            <h4>{{ toolsData.length }} 款精选工具（9 大分类）</h4>
+            <p>核实开发公司、免费额度、国内直连与优缺点，支持关键词检索与快速筛选。</p>
           </div>
         </a>
-        <a class="pick-card" href="/kb/glossary">
+        <a class="pick-card" href="/edu/">
           <div>
-            <div class="pick-tag">速查手册 · 30+ 词</div>
-            <h4>AI 高频名词图解词典</h4>
-            <p>Token、RAG、微调、LoRA、Temperature、Vibe Coding 等常见术语一页速查。</p>
+            <div class="pick-tag">特色专区 · AI + 教育</div>
+            <h4>大学生学习、教师备课与数学实验室</h4>
+            <p>高数双层推导、文献精读、分层作业，以及可在线拖动的二次函数/导数/概率实验。</p>
           </div>
         </a>
       </div>

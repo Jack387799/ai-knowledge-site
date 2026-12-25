@@ -79,7 +79,7 @@ const workflowCompare = {
 ## 相关推荐
 
 - 科普基础：[01 从对话到智能体：看懂 AI 原理与边界](/kb/01-basics)
-- 模板直达：[精选提示词模板（15+ 高频场景）](/prompts/)
+- 模板直达：[精选提示词模板](/prompts/square)
 
 ---
 

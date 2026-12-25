@@ -846,3 +846,17 @@
   margin: 4px 0 !important;
   line-height: 1.55 !important;
 }
+
+
+/* Mobile Table & Media Safety */
+.vp-doc table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vp-doc img {
+  max-width: 100%;
+  height: auto;
+}
