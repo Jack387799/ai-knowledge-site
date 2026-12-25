@@ -107,6 +107,11 @@ body {
   border-collapse: collapse;
   margin: 18px 0;
   font-size: 14.5px;
+  scrollbar-width: thin;
+}
+
+.vp-doc th {
+  white-space: nowrap;
 }
 
 .vp-doc th {

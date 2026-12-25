@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { toolsData } from '../../../data/tools'
 import { promptsData } from '../../../data/prompts'
 
-const featuredTools = computed(() => toolsData.slice(0, 5))
+const featuredTools = computed(() => toolsData.slice(0, 4))
 const featuredPrompts = computed(() => promptsData.slice(0, 4))
 
 const totalTools = computed(() => toolsData.length)
