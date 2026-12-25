@@ -61,15 +61,62 @@ export default defineConfig({
           ]
         },
         {
-          text: '40 AI 编程与建站实战',
+          text: '40 AI 编程：零基础入门',
           collapsed: false,
           items: [
-            { text: '41 AI 编程基础与工具横向对比', link: '/kb/03-coding-tools' },
-            { text: '42 工具安装、配置与入门教程', link: '/kb/coding-setup' },
-            { text: '43 Vibe Coding 实战与 Prompt', link: '/kb/coding-vibe-workflow' },
-            { text: '44 进阶：四层验证与契约/MCP', link: '/kb/coding-advanced' },
-            { text: '45 网站开发与公网部署实战', link: '/kb/coding-deploy' },
-            { text: '46 典型项目实战与问题排查', link: '/kb/coding-projects-faq' }
+            { text: '41 AI 编程是什么', link: '/kb/coding-intro' },
+            { text: '42 Vibe Coding 的核心思想', link: '/kb/coding-vibe-core' },
+            { text: '43 如何选择 AI 编程工具', link: '/kb/03-coding-tools' },
+            { text: '44 用自然语言做第一个网页', link: '/kb/02-quick-start' },
+            { text: '45 AI 编程学习路线', link: '/kb/coding-roadmap' }
+          ]
+        },
+        {
+          text: '45 主流 AI 编程工具教程',
+          collapsed: false,
+          items: [
+            { text: 'TRAE 独立使用教程', link: '/kb/tool-trae' },
+            { text: 'Cursor 独立使用教程', link: '/kb/tool-cursor' },
+            { text: 'OpenAI Codex 独立教程', link: '/kb/tool-codex' },
+            { text: 'Claude Code 独立教程', link: '/kb/tool-claude-code' }
+          ]
+        },
+        {
+          text: '50 核心开发技能（AI 协作）',
+          collapsed: true,
+          items: [
+            { text: 'HTML / CSS / JS 基础认知', link: '/kb/skill-web-basics' },
+            { text: '前端、后端与数据库的区别', link: '/kb/skill-architecture' },
+            { text: 'Git、GitHub 与文件管理', link: '/kb/skill-git-files' },
+            { text: 'PRD、AGENTS.md 与规则', link: '/kb/skill-prd-rules' },
+            { text: '环境变量与 API Key 安全', link: '/kb/skill-security-env' },
+            { text: 'Skills、MCP 与自动化排查', link: '/kb/skill-agent-mcp-test' },
+            { text: 'Vibe Coding 实战与 Prompt', link: '/kb/coding-vibe-workflow' },
+            { text: '进阶：四层验证与多 Agent 契约', link: '/kb/coding-advanced' }
+          ]
+        },
+        {
+          text: '55 网站开发与部署',
+          collapsed: true,
+          items: [
+            { text: '定位、AI 生成与本地预览', link: '/kb/deploy-build-local' },
+            { text: 'GitHub 与 Cloudflare Pages', link: '/kb/deploy-github-cloudflare' },
+            { text: '域名、HTTPS、更新与回滚', link: '/kb/deploy-domain-ops' },
+            { text: '精简部署速查', link: '/kb/coding-deploy' }
+          ]
+        },
+        {
+          text: '60 原创项目实战（10 个项目）',
+          collapsed: true,
+          items: [
+            { text: '项目 1&2：知识库与简历网站', link: '/kb/project-kb-resume' },
+            { text: '项目 3&4：DDL 看板与学习计划', link: '/kb/project-ddl-planner' },
+            { text: '项目 5&6：数学工具与评语生成', link: '/kb/project-edu-tools' },
+            { text: '项目 7：AI 提示词管理工具', link: '/kb/project-prompt-manager' },
+            { text: '项目 8：多人社交推理小游戏', link: '/kb/project-social-game' },
+            { text: '项目 9&10：学习助手与支出工具', link: '/kb/project-assistant-expense' },
+            { text: '工具配置与常见排查', link: '/kb/coding-setup' },
+            { text: '典型实战与 6 大故障排查', link: '/kb/coding-projects-faq' }
           ]
         },
         {

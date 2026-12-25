@@ -1,61 +1,62 @@
-# 41 AI 编程基础与主流工具横向对比
+# 43 如何选择适合自己的 AI 编程工具
 
-**一句话解释：AI 编程不再是“先背半年语法再写第一行代码”，而是你负责“想清楚要做什么并验收（PM + QA）”，AI 负责“搭架构、写代码、修报错（工程师）”。**
+## 1. 学完能做什么
 
-> 本专题共 6 篇，带你按 **“选型对比 → 安装配置 → Vibe Coding 实战 → 进阶工程化 → 部署上线 → 项目实战与排错”** 的顺序，从零把网站和小工具真正做出来。
+* **学习目标**：分清 AI 编程工具的 3 种常见形态，对照官方最新公开信息（功能、价格、国内可用性），选出最适合自己现阶段的 1 款主力工具。
+* **适用人群**：准备开始动手写网页或小工具的新手与进阶用户。
 
----
-
-## 一、AI 编程工具的 3 种常见形态
-
-新手挑工具前，先分清它们长什么样、适合谁：
+## 2. 通俗解释：为什么工具这么多，其实只分 3 类？
 
 <FlowSteps :steps="[
-  { step: '形态 1', title: 'AI 代码编辑器（IDE）', desc: '代表：TRAE、Cursor。像带了 AI 副驾驶的记事本，左边看文件、右边对话改代码，新手最直观。' },
-  { step: '形态 2', title: '智能体自主模式（SOLO / Agent）', desc: '代表：TRAE SOLO、云端任务模式。给一句完整需求，AI 自己拆步骤、建文件、跑预览。' },
-  { step: '形态 3', title: '终端命令行 Agent（CLI）', desc: '代表：Claude Code、Codex CLI。没有花哨界面，直接在黑框命令行里自主改大项目、跑测试。' }
+  { step: '形态 1', title: 'AI 代码编辑器（IDE）', desc: '代表：TRAE、Cursor。左边看文件、右边对话改代码，所见即所得，最适合新手。' },
+  { step: '形态 2', title: '自主智能体模式（SOLO / Agent）', desc: '代表：TRAE SOLO、Cursor Agent。给一个完整目标，AI 自动拆步骤、建文件、跑命令。' },
+  { step: '形态 3', title: '终端命令行 Agent（CLI）', desc: '代表：Claude Code、OpenAI Codex CLI。在黑框终端里运行，擅长大项目自主重构与测试。' }
 ]" />
 
----
+## 3. 实际操作：4 款主流工具官方核实对比表
 
-## 二、4 款主流 AI 编程工具横向对比
-
-| 工具 | 所属团队 | 形态与核心模式 | 国内直连 | 免费与付费参考（以各自官网最新页面为准） | 最适合谁 |
+| 工具 | 开发公司 | 核心形态 | 国内直连 | 免费与付费情况（以各自官网最新页面为准） | 适用人群 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TRAE** | 字节跳动 | 融合 IDE 模式 + SOLO / Agent 模式（支持桌面/Web/移动） | ✅ 国内版直连（`trae.cn`） | 有免费额度；Lite / Pro 等订阅档（国际版约 $3～$20+/月起） | 希望中文界面、国内直连、零基础快速做原型的新手 |
-| **Cursor** | Cursor | AI 原生代码编辑器（VS Code 内核，Tab 补全 + Agent） | ❌ 需网络工具 | Free 版有基础体验额度；Pro 版约 $20/月，Ultra 约 $200/月 | 想系统做网页、全栈项目且习惯可视化编辑器的大多数人 |
-| **Claude Code** | Anthropic | 终端命令行 + IDE 集成的自主编程 Agent | ❌ 需网络工具 | 不含在免费版内；需 Claude Pro（约 $20/月）或 Max 等订阅 | 会用基础命令行、需要处理复杂工程与长代码库的用户 |
-| **OpenAI Codex** | OpenAI | 嵌入 ChatGPT 的编程 Agent（Web / CLI / IDE） | ❌ 需网络工具 | Free/Go 仅轻量试用；Plus（约 $20/月）起可用完整 CLI 与云端任务 | 已有 ChatGPT Plus 会员、希望顺便做代码审查与云端任务的用户 |
+| **TRAE** | 字节跳动 | AI IDE + SOLO 智能体模式（桌面/Web/移动） | ✅ 国内版直连（`trae.cn`） | 有免费额度；国际版提供 Lite / Pro（约 $20/月）等档位 | 零基础新手、希望中文界面与国内直连的用户 |
+| **Cursor** | Cursor | AI 原生编辑器（Tab 补全 + Chat + Agent） | ❌ 需网络工具 | Free 版有基础体验额度；Pro 约 $20/月，Ultra 约 $200/月 | 想系统开发网页/全栈应用的大多数用户 |
+| **OpenAI Codex** | OpenAI | 嵌入 ChatGPT 的编程 Agent（Web / CLI / IDE） | ❌ 需网络工具 | Free/Go 仅轻量试用；Plus（约 $20/月）起可用 CLI 与云端任务 | 已有 ChatGPT Plus 会员、希望兼顾代码审查的用户 |
+| **Claude Code** | Anthropic | 终端命令行 + IDE 集成的自主编程 Agent | ❌ 需网络工具 | 不含在免费版；需 Claude Pro（约 $20/月）或 Max 等订阅 | 熟悉基础终端、处理中大型项目与复杂代码的用户 |
 
-::: warning 关于价格与版本的提醒
-各大工具的套餐名称、免费次数和地区优惠经常调整（例如国内版与国际版权益不同），付费前请务必去各自官网定价页核对。**零基础第一周建议先用免费版跑通 1 个小作品，再决定是否订阅。**
+::: warning 核验提醒
+以上价格与额度说明核验于 **2026-12-25**，各平台可能根据地区或活动调整套餐内容，订阅前请以官网定价页为准。
 :::
 
----
+## 4. 典型案例：不同预算与网络怎么选？
 
-## 三、3 秒选出最适合你的起步工具
+* **场景 A（零基础学生、不想折腾网络与付费）**：选 **TRAE 国内版（`trae.cn`）**，中文界面、安装即用，足以完成课程作业与个人单页工具。
+* **场景 B（有网络条件、打算做完整个人网站或 SaaS 原型）**：选 **Cursor**（免费体验后按需开 Pro），生态成熟、跨文件修改稳健。
+* **场景 C（已有 Claude Pro 或 ChatGPT Plus 订阅）**：直接用配套的 **Claude Code** 或 **OpenAI Codex**，不用重复花钱买第二份会员。
 
-1. **完全零基础、想国内直接用中文上手** → 优先选 **TRAE（国内版 `trae.cn`）**。
-2. **有顺畅网络环境、想做更完整的独立网页/全栈应用** → 选 **Cursor**。
-3. **平时已经开着 Claude Pro 或 ChatGPT Plus 会员、不怕黑框命令行** → 直接用自带的 **Claude Code** 或 **Codex**。
-4. **只想做类似本站的知识库 / 文档站** → 甚至不用重度开发，用 VitePress 写 Markdown 配合任一 AI 调配置就能上线。
+## 5. 可复制提示词（拿去问 AI 帮你做选型复核）
 
----
+```text
+我想用 AI 学做【填写你想做的东西，如：个人知识库网站 / 课程小工具】。
+我的情况是：
+- 编程基础：【完全零基础 / 会一点点】
+- 电脑系统：【Mac / Windows】
+- 预算与网络：【希望先免费国内直连 / 可以付费且有顺畅网络】
+请推荐 1 款最适合我起步的 AI 编程工具，并告诉我装完后第一天只需要学会哪 3 个按钮。
+```
 
-## 四、本专题阅读路线（6 篇联动）
+## 6. 常见错误与解决方法
 
-* **下一篇**：[42 工具安装、配置与入门教程](/kb/coding-setup)
-* **实战方法**：[43 Vibe Coding 实战方法与 Prompt 技巧](/kb/coding-vibe-workflow)
-* **进阶工程**：[44 进阶实战：四层验证、多 Agent 契约与 MCP/Skills](/kb/coding-advanced)
-* **上线指南**：[45 网站开发与公网部署实战](/kb/coding-deploy)
-* **完整案例**：[46 典型项目实战与常见问题排查](/kb/coding-projects-faq)
-* **工具直达**：[AI 工具导航（编程与建站分类）](/tools/)
+1. **错误：同时装五六个 AI 编辑器折腾配置** → 选定 1 款用熟两周，比每天换工具效率高得多。
+2. **错误：以为贵的一定适合新手** → 对零基础来说，直观的中文界面和顺畅的网络连通比高阶命令行更重要。
 
----
+## 7. 下一步学习
 
-## 参考资料
+* 上一篇：[42 Vibe Coding 的核心思想](/kb/coding-vibe-core)
+* 下一篇：[44 使用自然语言制作第一个网页](/kb/02-quick-start)
+* 工具独立教程：[TRAE](/kb/tool-trae) · [Cursor](/kb/tool-cursor) · [OpenAI Codex](/kb/tool-codex) · [Claude Code](/kb/tool-claude-code)
 
-- 《TRAE AI 高校通识课》（模块 B 工具操作与开发流参考）｜作者：未署名个人作者（ByteDance 飞书云文档）｜原文链接：https://bytedance.larkoffice.com/wiki/Io1Ewq0l0iLsMckBOhBcZPaVn3d
-- TRAE 官方文档与定价说明｜https://www.trae.cn / https://www.trae.ai
-- Cursor 官方定价说明｜https://www.cursor.com/pricing
-- Anthropic Claude Code / OpenAI Codex 官方说明｜https://www.anthropic.com/pricing / https://openai.com/codex
+## 8. 参考来源
+
+* TRAE 官网（`trae.cn` / `trae.ai`）｜核验日期：2026-12-25
+* Cursor 官方定价页（`cursor.com/pricing`）｜核验日期：2026-12-25
+* Anthropic 定价页（`anthropic.com/pricing`）｜核验日期：2026-12-25
+* OpenAI Codex 产品说明（`openai.com/codex`）｜核验日期：2026-12-25
