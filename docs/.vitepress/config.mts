@@ -10,10 +10,12 @@ export default defineConfig({
     hostname: 'https://xpstudioai.bond'
   },
   head: [
-    ['meta', { name: 'theme-color', content: '#3b82f6' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+    ['meta', { name: 'theme-color', content: '#2563eb' }],
     ['meta', { name: 'keywords', content: 'AI教程,AI知识库,AI工具导航,提示词模板,Vibe Coding' }]
   ],
   themeConfig: {
+    logo: '/logo.svg',
     siteTitle: 'AI 知识库',
     nav: [
       { text: '首页', link: '/' },

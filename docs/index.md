@@ -3,38 +3,39 @@ layout: home
 
 hero:
   name: AI 知识库
-  text: 结构化的 AI 教程、资料与工具导航
-  tagline: 零基础也能看懂的 AI 学习路线，把零散经验沉淀成随时可查的知识库
+  text: 面向大众的 AI 入门指南
+  tagline: 把复杂的 AI 概念拆成人话，沉淀可复用的教程、提示词模板与亲测好用的工具导航。
+  image:
+    src: /logo.svg
+    alt: AI 知识库
   actions:
     - theme: brand
       text: 从零开始学 →
       link: /tutorials/
     - theme: alt
-      text: 浏览工具导航
+      text: 工具导航（16+）
       link: /tools/
     - theme: alt
-      text: 领提示词模板
+      text: 提示词模板
       link: /library/prompts
 
 features:
-  - icon: 🧭
-    title: 入门教程
-    details: 按学习顺序编排，从基础认知、10 分钟上手第一个作品到 AI 编程工具选择。
+  - title: 结构化入门路线
+    details: 从基础术语、10 分钟做出第一个作品到工具选型，按顺序学不迷路。
     link: /tutorials/
-    linkText: 查看学习路线
-  - icon: 📚
-    title: 资料库
-    details: 沉淀高频使用的提示词模板（支持一键复制）与新手最常踩的避坑 FAQ。
+    linkText: 进入入门教程
+  - title: 高频资料与模板
+    details: 收录写作、办公、学习、建站场景提示词，复制改括号就能用。
     link: /library/
     linkText: 打开资料库
-  - icon: 🧰
-    title: 工具导航
-    details: 按场景精选亲测好用的 AI 工具，标注免费/付费状态，打开即用。
+  - title: 精选工具导航
+    details: 支持按分类、免费额度与国内直连筛选，告别翻找失效链接。
     link: /tools/
-    linkText: 筛选工具
-  - icon: ⚡
-    title: 轻快开放
-    details: 纯静态文档站架构，支持全文搜索、深色模式与手机端自适应阅读。
+    linkText: 筛选好用工具
+  - title: 轻量开源、持续更新
+    details: 支持全文检索、深色模式与手机端阅读，每周持续补充实战案例。
     link: /about
-    linkText: 了解本站
+    linkText: 了解与反馈
 ---
+
+<HomeShowcase />
