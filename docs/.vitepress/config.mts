@@ -44,7 +44,10 @@ export default defineConfig({
             { text: '01 AI 是如何进化的', link: '/kb/01-basics' },
             { text: '02 AI 的能力边界与幻觉', link: '/kb/ai-boundaries' },
             { text: '03 快速上手第一个作品', link: '/kb/02-quick-start' },
-            { text: '04 零基础 AI 学习路线', link: '/kb/roadmap' }
+            { text: '04 零基础 AI 学习路线', link: '/kb/roadmap' },
+            { text: '05 Token 与上下文窗口全解', link: '/kb/ai-tokens-context' },
+            { text: '06 RAG 与个人知识库', link: '/kb/ai-rag-kb' },
+            { text: '07 微调 vs 提示词 vs RAG', link: '/kb/ai-finetune-vs-rag' }
           ]
         },
         {
@@ -81,7 +84,10 @@ export default defineConfig({
             { text: '42 Vibe Coding 的核心思想', link: '/kb/coding-vibe-core' },
             { text: '43 如何选择 AI 编程工具', link: '/kb/03-coding-tools' },
             { text: '44 用自然语言做第一个网页', link: '/kb/02-quick-start' },
-            { text: '45 AI 编程学习路线', link: '/kb/coding-roadmap' }
+            { text: '45 AI 编程学习路线', link: '/kb/coding-roadmap' },
+            { text: '46 上下文与死循环急救指南', link: '/kb/coding-context-debug' },
+            { text: '47 做出不显廉价的高颜值网页', link: '/kb/coding-ui-polish' },
+            { text: '48 AI 编程安全与成本控制', link: '/kb/coding-safety-cost' }
           ]
         },
         {

@@ -18,6 +18,8 @@ const props = defineProps<{
     | 'data-pipeline'
     | 'data-pitfalls'
     | 'app-layers'
+    | 'context-window'
+    | 'rag-flow'
 }>()
 
 /* 1. Timeline (6 leaps) */
@@ -222,6 +224,39 @@ const appLayerMap = {
   }
 }
 const curAppLayer = computed(() => appLayerMap[activeAppLayer.value])
+
+/* 16. Batch 1: Context Window Memory Demo */
+const turnCount = ref(20)
+const windowCapacity = 30
+const isOverflow = computed(() => turnCount.value > windowCapacity - 6)
+const usedPct = computed(() => Math.min(100, Math.round(((turnCount.value + 6) / windowCapacity) * 100)))
+
+/* 17. Batch 1: RAG vs Prompt vs Finetune */
+const activeKnowledgeMode = ref<'prompt' | 'rag' | 'finetune'>('rag')
+const knowledgeModeMap = {
+  prompt: {
+    title: '纯提示词（临时塞进对话框）',
+    badge: '最简单 · 零成本',
+    analogy: '就像进考场前临时背几张小纸条。',
+    fit: '适合单份 30 页以内的合同、简历、课程大纲或单次任务规则。',
+    limit: '超过窗口容量就塞不下了，且每次新开对话都要重新上传。'
+  },
+  rag: {
+    title: 'RAG 知识库（先查资料再作答）',
+    badge: '推荐 · 开卷考试',
+    analogy: '就像开卷考试时，先按目录翻书找到对应那一页，再照着书回答。',
+    fit: '适合几百份课件、公司制度、个人笔记或需要“有出处可查”的问答。',
+    limit: '依赖资料切分和检索质量；如果原文里压根没写，再怎么检也找不到。'
+  },
+  finetune: {
+    title: '模型微调（Fine-tuning）',
+    badge: '重投入 · 改写文风与格式',
+    analogy: '就像脱产集训三个月，把某种固定写法或行业黑话练成肌肉记忆。',
+    fit: '适合有成千上万条标准标注数据、需要稳定输出特定格式或专业术语的团队。',
+    limit: '普通人几乎用不到；而且微调学的是“说话风格”，不适合用来背会实时更新的事实。'
+  }
+}
+const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.value])
 </script>
 
 <template>
@@ -754,6 +789,104 @@ const curAppLayer = computed(() => appLayerMap[activeAppLayer.value])
         </div>
         <p>{{ curAppLayer.detail }}</p>
         <p class="xp-sample-line">{{ curAppLayer.boundary }}</p>
+      </div>
+    </div>
+
+    <!-- 16. Batch 1: Context Window Memory Demo -->
+    <div v-else-if="mode === 'context-window'">
+      <div class="xp-lab-head">
+        <strong>交互演示 · 为什么聊久了 AI 会“忘记开头说过的话”？</strong>
+        <span>拖动滑块模拟对话轮次增长</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+        <label for="xp-turn-slider" style="font-size:13.5px;font-weight:600;color:var(--xp-text-1);">
+          当前对话已进行：{{ turnCount }} 轮（系统规则固定占 6 份空间）
+        </label>
+        <input
+          id="xp-turn-slider"
+          v-model.number="turnCount"
+          type="range"
+          min="4"
+          max="36"
+          step="2"
+          style="flex:1;min-width:160px;accent-color:var(--xp-brand);"
+        />
+      </div>
+      <div class="xp-bar-track" style="height:14px;margin-bottom:10px;">
+        <div
+          class="xp-bar-fill"
+          :style="{
+            width: usedPct + '%',
+            background: isOverflow ? 'var(--xp-amber)' : 'var(--xp-brand)'
+          }"
+        />
+      </div>
+      <div class="xp-lab-detail">
+        <div class="xp-detail-top">
+          <strong>上下文窗口占用率：{{ usedPct }}%</strong>
+          <span class="xp-detail-pill">{{ isOverflow ? '已触发遗忘：早期对话被挤出窗口' : '记忆充裕：开头约定仍清晰可见' }}</span>
+        </div>
+        <p v-if="!isOverflow">
+          AI 每次回答都会把“系统规则 + 前 {{ turnCount }} 轮对话 + 你的新问题”一起打包重读。现在桌子还放得下，你的要求它都记得。
+        </p>
+        <p v-else>
+          桌子已经放不下了！最早的几轮需求、你上传的参考资料会被“挤出窗口”或被强行压缩——这就是为什么改代码改到第 30 轮时，AI 突然开始“失忆”或乱改。<strong>解决办法：把关键结论总结成 5 行，新开一个对话继续。</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- 17. Batch 1: RAG vs Prompt vs Finetune -->
+    <div v-else-if="mode === 'rag-flow'">
+      <div class="xp-lab-head">
+        <strong>原理图解 · RAG（开卷考试）vs 提示词 vs 微调</strong>
+        <span>点击下方三种路线对比适用边界</span>
+      </div>
+      <svg viewBox="0 0 460 98" class="xp-svg" style="margin-bottom: 12px;" role="img" aria-label="RAG 三步工作流：资料切分入库、按问题检索片段、带着原文作答">
+        <rect x="12" y="18" width="126" height="58" rx="10" fill="var(--xp-surface)" stroke="var(--xp-border)" />
+        <text x="75" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--xp-brand)">1. 资料切片建库</text>
+        <text x="75" y="60" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">PDF / 笔记拆成段落</text>
+        <path d="M140 47 H162" stroke="var(--xp-brand)" stroke-width="1.6" />
+        <rect x="164" y="18" width="130" height="58" rx="10" fill="var(--xp-brand-soft)" stroke="var(--xp-brand)" />
+        <text x="229" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--xp-brand)">2. 检索最相关页</text>
+        <text x="229" y="60" text-anchor="middle" font-size="10.5" fill="var(--xp-brand)">只挑与提问相关的片段</text>
+        <path d="M296 47 H318" stroke="var(--xp-teal)" stroke-width="1.6" />
+        <rect x="320" y="18" width="128" height="58" rx="10" fill="var(--xp-surface)" stroke="var(--xp-teal)" />
+        <text x="384" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--xp-teal)">3. 带着原文作答</text>
+        <text x="384" y="60" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">有据可查、大幅减少幻觉</text>
+      </svg>
+      <div class="xp-seg-row" role="group" aria-label="知识增强方案对比">
+        <button
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activeKnowledgeMode === 'prompt' }"
+          @click="activeKnowledgeMode = 'prompt'"
+        >
+          纯提示词
+        </button>
+        <button
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activeKnowledgeMode === 'rag' }"
+          @click="activeKnowledgeMode = 'rag'"
+        >
+          RAG 知识库
+        </button>
+        <button
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activeKnowledgeMode === 'finetune' }"
+          @click="activeKnowledgeMode = 'finetune'"
+        >
+          模型微调
+        </button>
+      </div>
+      <div class="xp-lab-detail">
+        <div class="xp-detail-top">
+          <strong>{{ curKnowledgeMode.title }}</strong>
+          <span class="xp-detail-pill">{{ curKnowledgeMode.badge }}</span>
+        </div>
+        <p>{{ curKnowledgeMode.analogy }} {{ curKnowledgeMode.fit }}</p>
+        <p class="xp-sample-line">边界提醒：{{ curKnowledgeMode.limit }}</p>
       </div>
     </div>
   </div>
