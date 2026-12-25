@@ -250,7 +250,7 @@ const quickEntries = [
             <span class="xp-edu-eyebrow">特色板块 · AI + 教育</span>
             <h2>为大学生学习与教师备课设计</h2>
             <p>
-              不仅教你怎么用工具，更重视严谨的数学定义、学术诚信边界与课堂可落地的互动演示。
+              不仅教你怎么用工具，更重视严谨数学定义、学术诚信边界与可落地的课堂互动演示。
             </p>
             <ul class="xp-edu-list">
               <li>大学生：高数双层讲解、错题诊断、文献精读与思维导图</li>
@@ -860,14 +860,10 @@ const quickEntries = [
 .xp-edu-eyebrow {
   display: inline-block;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: #2dd4bf;
-  background: rgba(45, 212, 191, 0.12);
-  border: 1px solid rgba(45, 212, 191, 0.24);
-  padding: 4px 11px;
-  border-radius: 999px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .xp-edu-left h2 {
