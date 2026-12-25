@@ -242,9 +242,9 @@ const curLevel = computed(() => levels[activeLevel.value])
         <g font-size="10.5" text-anchor="middle">
           <text x="66" y="34" fill="var(--xp-brand)" font-weight="700">创意写作</text>
           <text x="146" y="30" fill="var(--xp-brand)" font-weight="700">高数/竞赛题</text>
-          <text x="226" y="114" fill="var(--xp-amber)" font-weight="700">读模拟时钟</text>
+          <text x="226" y="143" fill="var(--xp-amber)" font-weight="700">读模拟时钟</text>
           <text x="306" y="36" fill="var(--xp-brand)" font-weight="700">文本摘要</text>
-          <text x="396" y="120" fill="var(--xp-amber)" font-weight="700">简单逻辑陷阱</text>
+          <text x="396" y="146" fill="var(--xp-amber)" font-weight="700">简单逻辑陷阱</text>
           <text x="66" y="168" fill="var(--xp-text-2)">强项</text>
           <text x="146" y="168" fill="var(--xp-text-2)">强项</text>
           <text x="226" y="168" fill="var(--xp-amber)">盲区</text>
@@ -355,6 +355,10 @@ const curLevel = computed(() => levels[activeLevel.value])
 .xp-jump-btn.active {
   background: var(--xp-brand);
   border-color: var(--xp-brand);
+  color: var(--xp-brand-ink);
+}
+
+.xp-jump-btn.active strong {
   color: var(--xp-brand-ink);
 }
 

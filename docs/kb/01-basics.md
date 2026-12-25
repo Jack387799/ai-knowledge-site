@@ -18,7 +18,7 @@
 
 AI 的大爆发不是运气，而是凑齐了**“三角底座”**：**架构（Transformer）× 数据（万亿级文本）× 算力（大规模 GPU 集群）**。
 
-在此之前，早期的循环神经网络（RNN）就像**“排队读书”**——必须读完第 1 个词，才能处理第 2 个词，句子一长前面就忘。2017 年 Google 研究团队发表论文《Attention Is All You Need》提出 **Transformer**，变成了**“一眼扫全页”**的自注意力机制：句子里任意两个词可以直接建立关联，既能大幅并行加速训练，也能看清远距离上下文。
+在此之前，早期的循环神经网络（RNN）就像 <strong>“排队读书”</strong>——必须读完第 1 个词，才能处理第 2 个词，句子一长前面就忘。2017 年 Google 研究团队发表论文《Attention Is All You Need》提出 <strong>Transformer</strong>，变成了 <strong>“一眼扫全页”</strong> 的自注意力机制：句子里任意两个词可以直接建立关联，既能大幅并行加速训练，也能看清远距离上下文。
 
 <AiConceptsLab mode="attention" />
 
