@@ -3,32 +3,32 @@
     <section class="showcase-section">
       <div class="showcase-header">
         <h2 class="showcase-title">零基础 3 步学习路线</h2>
-        <a class="showcase-more" href="/tutorials/">查看全部教程 →</a>
+        <a class="showcase-more" href="/tutorials/">查看全部 10 篇教程 →</a>
       </div>
       <div class="roadmap-grid">
         <a class="roadmap-card" href="/tutorials/01-basics">
           <div>
             <span class="roadmap-step">STEP 01</span>
-            <h3>5 分钟看懂 AI 核心术语</h3>
-            <p>搞懂大模型、Prompt、Token、Agent 与 Vibe Coding，不再被满屏黑话劝退。</p>
+            <h3>5 分钟看懂 AI 核心术语与边界</h3>
+            <p>搞懂大模型、Prompt、Token、幻觉与 Agent，明白哪些事能交给 AI、哪些必须人工核对。</p>
           </div>
-          <span class="roadmap-meta">预计阅读 5 分钟 →</span>
+          <span class="roadmap-meta">基础科普必看 →</span>
         </a>
-        <a class="roadmap-card" href="/tutorials/02-quick-start">
+        <a class="roadmap-card" href="/tutorials/models-guide">
           <div>
             <span class="roadmap-step">STEP 02</span>
-            <h3>10 分钟做出第一个作品</h3>
-            <p>不用会写代码，用大白话跟 AI 对话，从零做出一个能发给朋友的网页小工具。</p>
+            <h3>选对适合你的 AI 大模型</h3>
+            <p>对比 DeepSeek、Kimi、通义千问、ChatGPT、Claude 与 Gemini 的免费额度与最强场景。</p>
           </div>
-          <span class="roadmap-meta">实操入门 · 推荐必看 →</span>
+          <span class="roadmap-meta">选型不踩坑 →</span>
         </a>
-        <a class="roadmap-card" href="/tutorials/03-coding-tools">
+        <a class="roadmap-card" href="/tutorials/04-ai-workflow">
           <div>
             <span class="roadmap-step">STEP 03</span>
-            <h3>选一个趁手的 AI 工具</h3>
-            <p>按使用场景、免费额度和国内访问情况，挑出最适合你的日常主力助手。</p>
+            <h3>掌握 5 步工作法与场景提效</h3>
+            <p>把 AI 用到 Excel 表格、PPT 大纲、会议纪要、去 AI 味写作和个人小工具里。</p>
           </div>
-          <span class="roadmap-meta">工具选型指南 →</span>
+          <span class="roadmap-meta">实战提效闭环 →</span>
         </a>
       </div>
     </section>
@@ -42,22 +42,22 @@
         <a class="pick-card" href="/library/prompts">
           <div>
             <div class="pick-tag">资料库 · 一键复制</div>
-            <h4>精选提示词模板</h4>
-            <p>覆盖写作润色、会议纪要、概念拆解、建站提需求等高频场景，替换括号即可直接用。</p>
+            <h4>精选提示词模板（15+）</h4>
+            <p>覆盖写作去 AI 味、Excel 公式、PPT 大纲、长资料精读、绘画与建站等高频场景。</p>
           </div>
         </a>
-        <a class="pick-card" href="/tools/">
+        <a class="pick-card" href="/tutorials/office-efficiency">
           <div>
-            <div class="pick-tag">工具导航 · 实时筛选</div>
-            <h4>精选 AI 工具库（16+）</h4>
-            <p>支持按“免费 / 国内直连 / 分类”一键筛选，每张卡片标注适用场景与官网直达。</p>
+            <div class="pick-tag">办公与创作</div>
+            <h4>AI + 办公提效全攻略</h4>
+            <p>不用买昂贵插件，直接用对话 AI 搞定表格公式、会议纪要转待办与汇报大纲。</p>
           </div>
         </a>
-        <a class="pick-card" href="/library/faq">
+        <a class="pick-card" href="/tutorials/mcp-skills-agent">
           <div>
-            <div class="pick-tag">避坑指南</div>
-            <h4>新手常见问题 FAQ</h4>
-            <p>要不要买会员、为什么 AI 答不到点子上、个人网站怎么零成本上线，一页看清。</p>
+            <div class="pick-tag">前沿科普</div>
+            <h4>看懂 MCP、Skills 与 OpenClaw</h4>
+            <p>用生活类比讲清 2026 最火的智能体生态，以及普通人现阶段该怎么看待它们。</p>
           </div>
         </a>
       </div>

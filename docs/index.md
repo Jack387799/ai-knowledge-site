@@ -13,7 +13,7 @@ hero:
       text: 从零开始学 →
       link: /tutorials/
     - theme: alt
-      text: 工具导航（16+）
+      text: 工具导航（19+）
       link: /tools/
     - theme: alt
       text: 提示词模板
