@@ -4,12 +4,14 @@
 
 ## 推荐学习顺序
 
-1. **[01 AI 基础认知与常用术语](/tutorials/01-basics)**  
-   用大白话搞懂大模型、Prompt、Token、Agent、MCP 等高频词。
+1. **[01 从对话到智能体：看懂 AI 原理、边界与协作方式](/tutorials/01-basics)**  
+   用大白话搞懂 AI 演进脉络、大模型、Prompt、Token、幻觉、Agent、MCP 等高频词。
 2. **[02 10 分钟上手你的第一个 AI 作品](/tutorials/02-quick-start)**  
    不需要会写代码，用 Vibe Coding（自然语言对话式编程）做出一个能打开使用的网页小工具。
 3. **[03 主流 AI 编程工具怎么选](/tutorials/03-coding-tools)**  
    对比常见的 AI 编辑器与命令行助手，按你的预算和习惯选一个就够了。
+4. **[04 普通人用好 AI 的 5 步工作法](/tutorials/04-ai-workflow)**  
+   从结构化提需求、先拆解再动手，到四层把关与模板沉淀的通用闭环。
 
 ## 后续扩展槽位（待补充）
 

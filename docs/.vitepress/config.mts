@@ -30,9 +30,10 @@ export default defineConfig({
           text: '入门教程',
           items: [
             { text: '学习路线总览', link: '/tutorials/' },
-            { text: '01 AI 基础认知与常用术语', link: '/tutorials/01-basics' },
+            { text: '01 从对话到智能体：看懂 AI 原理与边界', link: '/tutorials/01-basics' },
             { text: '02 10 分钟上手你的第一个 AI 作品', link: '/tutorials/02-quick-start' },
-            { text: '03 主流 AI 编程工具怎么选', link: '/tutorials/03-coding-tools' }
+            { text: '03 主流 AI 编程工具怎么选', link: '/tutorials/03-coding-tools' },
+            { text: '04 普通人用好 AI 的 5 步工作法', link: '/tutorials/04-ai-workflow' }
           ]
         }
       ],
@@ -41,6 +42,7 @@ export default defineConfig({
           text: '资料库',
           items: [
             { text: '资料库总览', link: '/library/' },
+            { text: '5 大高频应用场景', link: '/library/use-cases' },
             { text: '精选提示词模板', link: '/library/prompts' },
             { text: '常见问题 FAQ', link: '/library/faq' }
           ]
