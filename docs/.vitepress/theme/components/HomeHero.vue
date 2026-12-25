@@ -305,6 +305,12 @@ onUnmounted(() => {
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
 }
 
+.dark .xp-btn-primary,
+.dark .xp-ctrl-btn.primary {
+  color: #09111f;
+  font-weight: 700;
+}
+
 .xp-btn-secondary {
   display: inline-flex;
   align-items: center;

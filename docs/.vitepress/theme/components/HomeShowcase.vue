@@ -229,7 +229,7 @@ const quickEntries = [
               <a href="/prompts/square" class="xp-sec-link">提示词广场 →</a>
             </div>
             <div class="xp-prompt-stack">
-              <a v-for="(p, idx) in featuredPrompts" :key="p.id" href="/prompts/square" class="xp-prompt-strip" :class="{ teal: idx % 2 === 1 }">
+              <a v-for="p in featuredPrompts" :key="p.id" href="/prompts/square" class="xp-prompt-strip">
                 <div class="xp-mini-top">
                   <strong>{{ p.title }}</strong>
                   <span class="xp-badge neutral">{{ p.category }}</span>
@@ -687,6 +687,11 @@ const quickEntries = [
   background: var(--xp-brand-dark);
 }
 
+.dark .xp-btn-primary {
+  color: #09111f;
+  font-weight: 700;
+}
+
 .xp-btn-secondary {
   border: 1px solid var(--xp-border);
   background: var(--xp-surface);
@@ -701,15 +706,17 @@ const quickEntries = [
 .xp-case-list {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   border-top: 1px solid var(--xp-border);
 }
 
 .xp-case-row {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 18px 8px;
+  padding: 18px 10px;
   border-bottom: 1px solid var(--xp-border);
   text-decoration: none;
   transition: background var(--xp-transition), padding-left var(--xp-transition);
@@ -787,29 +794,26 @@ const quickEntries = [
 }
 
 .xp-prompt-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
+  border: 1px solid var(--xp-border);
+  border-radius: var(--xp-radius-card);
+  background: var(--xp-surface);
+  overflow: hidden;
 }
 
 .xp-prompt-strip {
   display: block;
-  padding: 13px 16px;
-  border-radius: var(--xp-radius-card);
-  border: 1px solid var(--xp-border);
-  border-left: 3px solid var(--xp-brand);
-  background: var(--xp-surface);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--xp-border);
   text-decoration: none;
-  transition: border-color var(--xp-transition), transform var(--xp-transition);
+  transition: background var(--xp-transition);
 }
 
-.xp-prompt-strip.teal {
-  border-left-color: var(--xp-teal);
+.xp-prompt-strip:last-child {
+  border-bottom: none;
 }
 
 .xp-prompt-strip:hover {
-  border-color: var(--xp-brand);
-  transform: translateY(-1px);
+  background: var(--xp-bg);
 }
 
 .xp-mini-top {
@@ -879,11 +883,29 @@ const quickEntries = [
 }
 
 .xp-edu-list {
-  margin: 0 0 22px;
-  padding-left: 18px;
+  list-style: none;
+  margin: 0 0 24px;
+  padding-left: 0;
   color: #cbd5e1;
   font-size: 14px;
   line-height: 1.85;
+}
+
+.xp-edu-list li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 4px;
+}
+
+.xp-edu-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2dd4bf;
 }
 
 .xp-hero-actions {
@@ -942,7 +964,8 @@ const quickEntries = [
 .xp-footer {
   border-top: 1px solid var(--xp-border);
   background: var(--xp-bg);
-  padding: 44px 0 36px;
+  margin-top: 12px;
+  padding: 48px 0 36px;
 }
 
 .xp-footer-grid {

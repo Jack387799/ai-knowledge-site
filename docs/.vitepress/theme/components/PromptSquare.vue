@@ -184,7 +184,7 @@ async function copyText(text: string, id: string) {
           class="xp-search-input"
           type="search"
           aria-label="搜索提示词"
-          placeholder="搜索提示词名称、场景、适用模型或关键词（如：高数、去AI味、Excel、MCP）"
+          placeholder="搜索提示词名称、场景或关键词（如：高数、去AI味）"
         />
         <span class="xp-count-meta">
           共收录 {{ items.length }} 条 · 当前显示 {{ filteredItems.length }} 条 · 已收藏 {{ favoriteIds.size }} 条
@@ -250,7 +250,9 @@ async function copyText(text: string, id: string) {
           </div>
           <h3 class="xp-prompt-title">{{ item.title }}</h3>
           <p class="xp-prompt-desc">{{ item.desc }}</p>
-          <p class="xp-prompt-preview">{{ item.prompt }}</p>
+          <div class="xp-prompt-preview-box">
+            <p class="xp-prompt-preview">{{ item.prompt }}</p>
+          </div>
         </div>
 
         <div class="xp-prompt-foot">
@@ -443,14 +445,17 @@ async function copyText(text: string, id: string) {
   color: var(--xp-text-2);
 }
 
-.xp-prompt-preview {
-  margin: 0 !important;
+.xp-prompt-preview-box {
   padding: 10px 12px;
   border-radius: 8px;
   background: var(--xp-bg);
   border: 1px solid var(--xp-border);
+}
+
+.xp-prompt-preview {
+  margin: 0 !important;
   font-size: 12.5px !important;
-  line-height: 1.55 !important;
+  line-height: 1.6 !important;
   color: var(--xp-text-3);
   display: -webkit-box;
   -webkit-line-clamp: 3;
