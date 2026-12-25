@@ -30,7 +30,7 @@ git remote add origin https://github.com/你的用户名/仓库名.git
 git push -u origin main
 ```
 
-> `[待补充：真实操作截图 — gh auth login 浏览器授权码页面与 GitHub 仓库文件列表页]`
+> *提示：执行 `gh auth login` 后会生成一组一次性授权码并在浏览器打开 `github.com/login/device` 完成确认。*
 
 ### 第二部分：注册和配置 Cloudflare Pages
 1. 登录 [`https://dash.cloudflare.com`](https://dash.cloudflare.com)（没有账号可用常用邮箱免费注册并完成邮箱验证）。
@@ -43,7 +43,7 @@ git push -u origin main
    * **Build output directory**：`docs/.vitepress/dist`
 5. 点击 **Save and Deploy**，等待约 1～2 分钟看到 **Success** 即部署成功。
 
-> `[待补充：真实操作截图 — Cloudflare Pages Build command 与 Output directory 填写界面]`
+> *提示：重点核对 `Build command` 为 `npm run docs:build`，`Build output directory` 为 `docs/.vitepress/dist`。*
 
 ## 4. 典型案例：XP Studio AI 的自动化发布流水线
 

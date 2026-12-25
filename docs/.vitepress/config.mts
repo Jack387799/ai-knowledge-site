@@ -24,12 +24,12 @@ export default defineConfig({
   ],
   themeConfig: {
     logo: '/logo.svg',
-    siteTitle: 'XP Studio AI 知识库',
+    siteTitle: 'XP Studio AI',
     nav: [
       { text: '首页', link: '/' },
-      { text: 'AI 工具', link: '/tools/' },
       { text: 'AI 知识库', link: '/kb/' },
-      { text: 'AI 提示词', link: '/prompts/' },
+      { text: 'AI 工具', link: '/tools/' },
+      { text: '提示词', link: '/prompts/square' },
       { text: 'MCP & Agent', link: '/agent/' },
       { text: 'AI + 教育', link: '/edu/' },
       { text: '学习资源', link: '/resources/' }

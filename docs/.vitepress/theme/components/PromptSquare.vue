@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { PromptItem } from '../../data/prompts'
 
 const props = defineProps<{
@@ -20,11 +20,39 @@ const selectedCategory = ref('全部')
 const onlyFavorites = ref(false)
 const keyword = ref('')
 const copiedId = ref('')
-const expandedIds = ref<Set<string>>(new Set())
-const detailIds = ref<Set<string>>(new Set())
+const toastText = ref('')
+const storageBlocked = ref(false)
 const favoriteIds = ref<Set<string>>(new Set())
 
+// Drawer state
+const activePrompt = ref<PromptItem | null>(null)
+const closeBtnRef = ref<HTMLButtonElement | null>(null)
+const manualSelectPrompt = ref(false)
+const paramValues = ref<Record<string, string>>({})
+let lastTriggerEl: HTMLElement | null = null
+
+const hasFilters = computed(
+  () =>
+    selectedCategory.value !== '全部' ||
+    onlyFavorites.value ||
+    keyword.value.trim().length > 0
+)
+
+function clearFilters() {
+  selectedCategory.value = '全部'
+  onlyFavorites.value = false
+  keyword.value = ''
+}
+
+function showToast(msg: string) {
+  toastText.value = msg
+  setTimeout(() => {
+    if (toastText.value === msg) toastText.value = ''
+  }, 2000)
+}
+
 onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
@@ -34,15 +62,22 @@ onMounted(() => {
       }
     }
   } catch {
+    storageBlocked.value = true
     favoriteIds.value = new Set()
   }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
 })
 
 function saveFavorites() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(favoriteIds.value)))
+    storageBlocked.value = false
   } catch {
-    // Ignore storage quota errors
+    storageBlocked.value = true
+    showToast('当前浏览器限制了本地存储，刷新后收藏可能无法保留')
   }
 }
 
@@ -50,31 +85,13 @@ function toggleFavorite(id: string) {
   const next = new Set(favoriteIds.value)
   if (next.has(id)) {
     next.delete(id)
+    showToast('已取消收藏')
   } else {
     next.add(id)
+    showToast('已收藏到本机')
   }
   favoriteIds.value = next
   saveFavorites()
-}
-
-function toggleExpand(id: string) {
-  const next = new Set(expandedIds.value)
-  if (next.has(id)) {
-    next.delete(id)
-  } else {
-    next.add(id)
-  }
-  expandedIds.value = next
-}
-
-function toggleDetail(id: string) {
-  const next = new Set(detailIds.value)
-  if (next.has(id)) {
-    next.delete(id)
-  } else {
-    next.add(id)
-  }
-  detailIds.value = next
 }
 
 const filteredItems = computed(() => {
@@ -94,39 +111,91 @@ const filteredItems = computed(() => {
   })
 })
 
-async function copyPrompt(item: PromptItem) {
+// Extract unique 【placeholder】 tokens from activePrompt
+const detectedPlaceholders = computed(() => {
+  if (!activePrompt.value) return []
+  const matches = activePrompt.value.prompt.match(/【[^】]+】/g) || []
+  return Array.from(new Set(matches)).slice(0, 6)
+})
+
+const renderedPrompt = computed(() => {
+  if (!activePrompt.value) return ''
+  let text = activePrompt.value.prompt
+  for (const key of detectedPlaceholders.value) {
+    const val = paramValues.value[key]?.trim()
+    if (val) {
+      text = text.split(key).join(val)
+    }
+  }
+  return text
+})
+
+function resetParams() {
+  paramValues.value = {}
+}
+
+watch(activePrompt, () => {
+  paramValues.value = {}
+  manualSelectPrompt.value = false
+})
+
+async function openDrawer(item: PromptItem, event: Event) {
+  lastTriggerEl = event.currentTarget as HTMLElement
+  activePrompt.value = item
+  await nextTick()
+  closeBtnRef.value?.focus()
+}
+
+function closeDrawer() {
+  activePrompt.value = null
+  nextTick(() => {
+    lastTriggerEl?.focus()
+    lastTriggerEl = null
+  })
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && activePrompt.value) {
+    closeDrawer()
+  }
+}
+
+async function copyText(text: string, id: string) {
   try {
-    await navigator.clipboard.writeText(item.prompt)
-    copiedId.value = item.id
+    await navigator.clipboard.writeText(text)
+    copiedId.value = id
+    showToast('已成功复制提示词，可直接粘贴使用')
     setTimeout(() => {
-      if (copiedId.value === item.id) copiedId.value = ''
+      if (copiedId.value === id) copiedId.value = ''
     }, 2000)
   } catch {
-    copiedId.value = ''
+    manualSelectPrompt.value = true
+    showToast('自动复制受限，请在下方文本框中手动全选复制')
   }
 }
 </script>
 
 <template>
   <div>
-    <div class="tools-toolbar">
-      <div class="tools-search-row">
+    <div class="xp-toolbar">
+      <div class="xp-search-row">
         <input
           v-model="keyword"
-          class="tools-search-input"
+          class="xp-search-input"
           type="search"
+          aria-label="搜索提示词"
           placeholder="搜索提示词名称、场景、适用模型或关键词（如：高数、去AI味、Excel、MCP）"
         />
-        <span class="tools-count">
+        <span class="xp-count-meta">
           共收录 {{ items.length }} 条 · 当前显示 {{ filteredItems.length }} 条 · 已收藏 {{ favoriteIds.size }} 条
         </span>
       </div>
-      <div class="tools-filter-row">
+      <div class="xp-filter-row" role="group" aria-label="提示词分类筛选">
         <button
           v-for="cat in categories"
           :key="cat"
           type="button"
-          class="filter-pill"
+          class="xp-pill"
           :class="{ active: selectedCategory === cat }"
           @click="selectedCategory = cat"
         >
@@ -134,75 +203,428 @@ async function copyPrompt(item: PromptItem) {
         </button>
         <button
           type="button"
-          class="filter-pill"
+          class="xp-pill"
           :class="{ active: onlyFavorites }"
           @click="onlyFavorites = !onlyFavorites"
         >
           ★ 我的收藏（{{ favoriteIds.size }}）
         </button>
+        <button
+          v-if="hasFilters"
+          type="button"
+          class="xp-pill xp-pill-clear"
+          @click="clearFilters"
+        >
+          清空筛选
+        </button>
       </div>
     </div>
 
-    <div v-if="copiedId" class="prompt-toast" role="status">
-      已成功复制提示词到剪贴板，可直接粘贴使用！
+    <div v-if="storageBlocked" class="xp-warn-banner">
+      当前浏览器限制了本地存储，收藏状态仅在本次页面停留期间有效。
     </div>
 
-    <div v-if="filteredItems.length === 0" style="padding: 32px 0; text-align: center; color: var(--vp-c-text-2);">
-      没有找到匹配的提示词，可以清除筛选或取消“我的收藏”再试试。
+    <div v-if="toastText" class="xp-toast" role="status">{{ toastText }}</div>
+
+    <div v-if="filteredItems.length === 0" class="xp-empty-state">
+      <p style="margin: 0 0 12px; color: var(--xp-text-2);">
+        没有找到相关提示词，可以尝试其他关键词或返回全部分类。
+      </p>
+      <button type="button" class="xp-pill active" @click="clearFilters">返回全部分类</button>
     </div>
 
-    <div class="prompt-grid">
-      <div v-for="item in filteredItems" :key="item.id" class="prompt-card">
+    <div class="xp-prompt-grid">
+      <article v-for="item in filteredItems" :key="item.id" class="xp-prompt-card">
         <div>
-          <div class="prompt-card-head">
-            <div class="prompt-meta-left">
-              <span class="prompt-cat">{{ item.category }}</span>
-              <span class="prompt-license">{{ item.license }}</span>
+          <div class="xp-prompt-head">
+            <span class="xp-badge freemium">{{ item.category }}</span>
+            <button
+              type="button"
+              class="xp-fav-btn"
+              :class="{ active: favoriteIds.has(item.id) }"
+              :aria-label="favoriteIds.has(item.id) ? `取消收藏 ${item.title}` : `收藏 ${item.title}`"
+              @click="toggleFavorite(item.id)"
+            >
+              {{ favoriteIds.has(item.id) ? '★' : '☆' }}
+            </button>
+          </div>
+          <h3 class="xp-prompt-title">{{ item.title }}</h3>
+          <p class="xp-prompt-desc">{{ item.desc }}</p>
+          <p class="xp-prompt-preview">{{ item.prompt }}</p>
+        </div>
+
+        <div class="xp-prompt-foot">
+          <button type="button" class="xp-card-btn" @click="openDrawer(item, $event)">
+            查看详情与填空
+          </button>
+          <button
+            type="button"
+            class="xp-copy-btn"
+            @click="copyText(item.prompt, item.id)"
+          >
+            {{ copiedId === item.id ? '已复制 ✓' : '一键复制' }}
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- 提示词详情与参数填写抽屉 -->
+    <div
+      v-if="activePrompt"
+      class="xp-drawer-backdrop"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="`${activePrompt.title} 提示词详情`"
+      @click.self="closeDrawer"
+    >
+      <div class="xp-drawer">
+        <div class="xp-drawer-head">
+          <div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+              <span class="xp-badge freemium">{{ activePrompt.category }}</span>
+              <span class="xp-badge free">{{ activePrompt.license }}</span>
             </div>
-            <div class="prompt-actions">
+            <h3 style="margin: 0; font-size: 20px; color: var(--xp-text-1);">{{ activePrompt.title }}</h3>
+          </div>
+          <button
+            ref="closeBtnRef"
+            type="button"
+            class="xp-close-btn"
+            aria-label="关闭详情"
+            @click="closeDrawer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="xp-drawer-body">
+          <p class="xp-drawer-meta">
+            <strong>适用人群：</strong>{{ activePrompt.audience }} ｜ <strong>推荐模型：</strong>{{ activePrompt.model }}
+          </p>
+
+          <div v-if="detectedPlaceholders.length > 0" class="xp-param-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <strong style="font-size: 13.5px;">快速填入参数（实时替换预览）</strong>
+              <button type="button" class="xp-reset-link" @click="resetParams">恢复原始模板</button>
+            </div>
+            <div v-for="ph in detectedPlaceholders" :key="ph" class="xp-param-row">
+              <label :for="`param-${ph}`">{{ ph }}</label>
+              <input
+                :id="`param-${ph}`"
+                v-model="paramValues[ph]"
+                type="text"
+                :placeholder="`输入要替换 ${ph} 的内容`"
+              />
+            </div>
+          </div>
+
+          <div class="xp-detail-block">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <h4 style="margin: 0;">完整提示词</h4>
               <button
                 type="button"
-                class="prompt-fav-btn"
-                :class="{ active: favoriteIds.has(item.id) }"
-                :title="favoriteIds.has(item.id) ? '取消收藏' : '收藏到本机'"
-                @click="toggleFavorite(item.id)"
+                class="xp-copy-btn"
+                @click="copyText(renderedPrompt, activePrompt.id)"
               >
-                {{ favoriteIds.has(item.id) ? '★' : '☆' }}
-              </button>
-              <button type="button" class="prompt-copy-btn" @click="copyPrompt(item)">
-                {{ copiedId === item.id ? '已复制 ✓' : '复制提示词' }}
+                {{ copiedId === activePrompt.id ? '已复制 ✓' : '复制当前版本' }}
               </button>
             </div>
+            <textarea
+              v-if="manualSelectPrompt"
+              readonly
+              rows="6"
+              class="xp-manual-textarea"
+              :value="renderedPrompt"
+              @focus="($event.target as HTMLTextAreaElement).select()"
+            />
+            <pre v-else class="xp-drawer-pre">{{ renderedPrompt }}</pre>
           </div>
 
-          <h3 class="prompt-card-title">{{ item.title }}</h3>
-          <p class="prompt-card-scene">{{ item.desc }}</p>
-          <p class="prompt-card-sub"><strong>适用：</strong>{{ item.audience }} · <strong>模型：</strong>{{ item.model }}</p>
-
-          <pre class="prompt-card-body" :class="{ expanded: expandedIds.has(item.id) }">{{ item.prompt }}</pre>
-
-          <div class="prompt-card-links">
-            <button
-              v-if="item.prompt.length > 130"
-              type="button"
-              class="prompt-text-btn"
-              @click="toggleExpand(item.id)"
-            >
-              {{ expandedIds.has(item.id) ? '收起全文 ↑' : '展开全文 ↓' }}
-            </button>
-            <button type="button" class="prompt-text-btn" @click="toggleDetail(item.id)">
-              {{ detailIds.has(item.id) ? '收起参数与示例 ↑' : '查看参数、示例与来源 ↓' }}
-            </button>
+          <div class="xp-detail-block">
+            <h4>参数填写说明</h4>
+            <p>{{ activePrompt.params }}</p>
           </div>
-
-          <div v-if="detailIds.has(item.id)" class="prompt-detail-box">
-            <p><strong>参数填写：</strong>{{ item.params }}</p>
-            <p><strong>使用示例：</strong>{{ item.example }}</p>
-            <p><strong>来源说明：</strong>{{ item.source }}</p>
-            <p><strong>授权状态：</strong>{{ item.license }}</p>
+          <div class="xp-detail-block">
+            <h4>使用示例</h4>
+            <p>{{ activePrompt.example }}</p>
           </div>
+          <div class="xp-detail-block">
+            <h4>来源与授权说明</h4>
+            <p>{{ activePrompt.source }}（{{ activePrompt.license }}）</p>
+          </div>
+        </div>
+
+        <div class="xp-drawer-foot">
+          <button
+            type="button"
+            class="xp-pill"
+            @click="toggleFavorite(activePrompt.id)"
+          >
+            {{ favoriteIds.has(activePrompt.id) ? '★ 已收藏' : '☆ 收藏模板' }}
+          </button>
+          <button
+            type="button"
+            class="xp-pill active"
+            @click="copyText(renderedPrompt, activePrompt.id)"
+          >
+            {{ copiedId === activePrompt.id ? '已复制 ✓' : '一键复制提示词' }}
+          </button>
         </div>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.xp-prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 18px 0 32px;
+}
+
+.xp-prompt-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+  border-radius: var(--xp-radius-card);
+  border: 1px solid var(--xp-border);
+  background: var(--xp-surface);
+  transition: border-color var(--xp-transition), transform var(--xp-transition), box-shadow var(--xp-transition);
+  min-width: 0;
+}
+
+.xp-prompt-card:hover {
+  border-color: var(--xp-brand);
+  transform: translateY(-2px);
+  box-shadow: var(--xp-shadow-sm);
+}
+
+.xp-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.xp-fav-btn {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--xp-border);
+  background: var(--xp-bg);
+  color: var(--xp-text-3);
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xp-fav-btn.active {
+  color: #d97706;
+  border-color: rgba(217, 119, 6, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.xp-prompt-title {
+  margin: 0 0 6px !important;
+  font-size: 16.5px !important;
+  font-weight: 600;
+  color: var(--xp-text-1);
+}
+
+.xp-prompt-desc {
+  margin: 0 0 10px !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: var(--xp-text-2);
+}
+
+.xp-prompt-preview {
+  margin: 0 !important;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--xp-bg);
+  border: 1px solid var(--xp-border);
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+  color: var(--xp-text-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.xp-prompt-foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--xp-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xp-card-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--xp-border);
+  background: var(--xp-bg);
+  color: var(--xp-text-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.xp-card-btn:hover {
+  border-color: var(--xp-brand);
+  color: var(--xp-brand);
+}
+
+.xp-copy-btn {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1px solid var(--xp-brand);
+  background: var(--xp-brand-soft);
+  color: var(--xp-brand);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xp-copy-btn:hover {
+  background: var(--xp-brand);
+  color: #ffffff;
+}
+
+.dark .xp-copy-btn:hover {
+  color: #0b1120;
+}
+
+.xp-drawer-meta {
+  margin: 0 0 14px !important;
+  font-size: 13px !important;
+  color: var(--xp-text-2);
+}
+
+.xp-param-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--xp-border);
+  background: var(--xp-bg);
+  margin-bottom: 16px;
+}
+
+.xp-param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.xp-param-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xp-text-2);
+}
+
+.xp-param-row input {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--xp-border);
+  background: var(--xp-surface);
+  color: var(--xp-text-1);
+  font-size: 13px;
+}
+
+.xp-reset-link {
+  background: none;
+  border: none;
+  color: var(--xp-brand);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.xp-drawer-pre {
+  margin: 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--xp-border);
+  background: var(--xp-bg);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--xp-text-1);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.xp-manual-textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--xp-brand);
+  background: var(--xp-bg);
+  color: var(--xp-text-1);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.xp-detail-block {
+  margin-bottom: 14px;
+}
+
+.xp-detail-block h4 {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--xp-text-1);
+}
+
+.xp-detail-block p {
+  margin: 0 !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  color: var(--xp-text-2);
+}
+
+.xp-empty-state {
+  padding: 40px 16px;
+  text-align: center;
+  border: 1px dashed var(--xp-border);
+  border-radius: var(--xp-radius-card);
+  margin: 20px 0;
+}
+
+.xp-warn-banner {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.xp-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 950;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--xp-brand);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--xp-shadow-md);
+}
+
+.dark .xp-toast {
+  color: #0b1120;
+}
+</style>

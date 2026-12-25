@@ -9,18 +9,29 @@ const qa = ref(1)
 const qb = ref(-2)
 const qc = ref(-3)
 
-const qIsLinear = computed(() => Math.abs(qa.value) < 0.001)
+const isZero = (v: number) => Math.abs(v) < 0.001
+
+const qCase = computed<'quadratic' | 'linear' | 'constant-zero' | 'constant-nonzero'>(() => {
+  if (!isZero(qa.value)) return 'quadratic'
+  if (!isZero(qb.value)) return 'linear'
+  return isZero(qc.value) ? 'constant-zero' : 'constant-nonzero'
+})
+
 const qDiscriminant = computed(() => qb.value * qb.value - 4 * qa.value * qc.value)
+
 const qVertex = computed(() => {
-  if (qIsLinear.value) return null
+  if (qCase.value !== 'quadratic') return null
   const vx = -qb.value / (2 * qa.value)
   const vy = qa.value * vx * vx + qb.value * vx + qc.value
   return { x: vx, y: vy }
 })
+
 const qRoots = computed(() => {
-  if (qIsLinear.value) {
-    if (Math.abs(qb.value) < 0.001) return []
+  if (qCase.value === 'linear') {
     return [-qc.value / qb.value]
+  }
+  if (qCase.value === 'constant-zero' || qCase.value === 'constant-nonzero') {
+    return []
   }
   const d = qDiscriminant.value
   if (d < -1e-6) return []
@@ -39,6 +50,9 @@ function toSvgY(y: number) {
   return 160 - y * 16 // [-10, 10] -> [320, 0]
 }
 
+const gridLinesX = [-8, -6, -4, -2, 2, 4, 6, 8]
+const gridLinesY = [-8, -6, -4, -2, 2, 4, 6, 8]
+
 const qPath = computed(() => {
   const pts: string[] = []
   for (let px = -10; px <= 10; px += 0.2) {
@@ -50,10 +64,10 @@ const qPath = computed(() => {
   return pts.join(' ')
 })
 
-function resetQuadratic() {
-  qa.value = 1
-  qb.value = -2
-  qc.value = -3
+function setQuadraticPreset(a: number, b: number, c: number) {
+  qa.value = a
+  qb.value = b
+  qc.value = c
 }
 
 // --- 2. 导数与切线动态关系 ---
@@ -129,7 +143,7 @@ const probPath = computed(() => {
   return historyRates.value
     .map((r, idx) => {
       const x = historyRates.value.length === 1 ? 240 : (idx / (historyRates.value.length - 1)) * 440 + 20
-      const y = 200 - r * 160 // 0 -> 200, 1 -> 40, 0.5 -> 120
+      const y = 200 - r * 160
       return `${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`
     })
     .join(' ')
@@ -137,11 +151,13 @@ const probPath = computed(() => {
 </script>
 
 <template>
-  <div class="math-lab">
-    <div class="math-tabs">
+  <div class="xp-math-lab">
+    <div class="xp-math-tabs" role="tablist" aria-label="数学实验切换">
       <button
         type="button"
-        class="filter-pill"
+        role="tab"
+        :aria-selected="activeTab === 'quadratic'"
+        class="xp-pill"
         :class="{ active: activeTab === 'quadratic' }"
         @click="activeTab = 'quadratic'"
       >
@@ -149,7 +165,9 @@ const probPath = computed(() => {
       </button>
       <button
         type="button"
-        class="filter-pill"
+        role="tab"
+        :aria-selected="activeTab === 'derivative'"
+        class="xp-pill"
         :class="{ active: activeTab === 'derivative' }"
         @click="activeTab = 'derivative'"
       >
@@ -157,7 +175,9 @@ const probPath = computed(() => {
       </button>
       <button
         type="button"
-        class="filter-pill"
+        role="tab"
+        :aria-selected="activeTab === 'probability'"
+        class="xp-pill"
         :class="{ active: activeTab === 'probability' }"
         @click="activeTab = 'probability'"
       >
@@ -166,159 +186,286 @@ const probPath = computed(() => {
     </div>
 
     <!-- Tab 1: 二次函数 -->
-    <div v-if="activeTab === 'quadratic'" class="math-panel">
-      <div class="math-grid">
-        <div class="math-canvas-wrap">
-          <svg viewBox="0 0 480 320" class="math-svg">
-            <line x1="0" y1="160" x2="480" y2="160" stroke="#94a3b8" stroke-width="1.5" />
-            <line x1="240" y1="0" x2="240" y2="320" stroke="#94a3b8" stroke-width="1.5" />
-            <path :d="qPath" fill="none" stroke="#2563eb" stroke-width="2.6" />
-            <circle
-              v-if="qVertex"
-              :cx="toSvgX(qVertex.x)"
-              :cy="toSvgY(qVertex.y)"
-              r="5"
-              fill="#dc2626"
-            />
-            <circle
-              v-for="(rx, i) in qRoots"
-              :key="i"
-              :cx="toSvgX(rx)"
-              :cy="toSvgY(0)"
-              r="4.5"
-              fill="#059669"
-            />
-          </svg>
-        </div>
-
-        <div class="math-controls">
-          <div class="math-formula">
+    <div v-if="activeTab === 'quadratic'" class="xp-math-panel">
+      <div class="xp-math-grid">
+        <div class="xp-math-controls">
+          <div class="xp-math-formula">
             y = {{ qa.toFixed(1) }}x² {{ qb >= 0 ? '+' : '' }}{{ qb.toFixed(1) }}x {{ qc >= 0 ? '+' : '' }}{{ qc.toFixed(1) }}
           </div>
-          <label class="math-slider">
+          <label class="xp-slider">
             <span>二次项系数 a = <strong>{{ qa.toFixed(1) }}</strong></span>
             <input v-model.number="qa" type="range" min="-3" max="3" step="0.1" />
           </label>
-          <label class="math-slider">
+          <label class="xp-slider">
             <span>一次项系数 b = <strong>{{ qb.toFixed(1) }}</strong></span>
             <input v-model.number="qb" type="range" min="-8" max="8" step="0.5" />
           </label>
-          <label class="math-slider">
+          <label class="xp-slider">
             <span>常数项 c = <strong>{{ qc.toFixed(1) }}</strong></span>
             <input v-model.number="qc" type="range" min="-8" max="8" step="0.5" />
           </label>
 
-          <div class="math-readout">
-            <p v-if="qIsLinear" style="color: #d97706;">
-              当前 a = 0，函数退化为一次函数 y = {{ qb.toFixed(1) }}x {{ qc >= 0 ? '+' : '' }}{{ qc.toFixed(1) }}。
-            </p>
-            <template v-else>
-              <p><strong>开口方向：</strong>{{ qa > 0 ? '向上（有最小值）' : '向下（有最大值）' }}</p>
-              <p><strong>对称轴：</strong>x = {{ qVertex!.x.toFixed(2) }}</p>
-              <p><strong>顶点（红点）：</strong>({{ qVertex!.x.toFixed(2) }}, {{ qVertex!.y.toFixed(2) }})</p>
-              <p><strong>判别式 Δ = b² - 4ac：</strong>{{ qDiscriminant.toFixed(2) }}</p>
-              <p>
-                <strong>实数根（绿点）：</strong>
-                <span v-if="qRoots.length === 0">无实数根（与 x 轴无交点）</span>
-                <span v-else>{{ qRoots.map((r) => r.toFixed(2)).join(' , ') }}</span>
-              </p>
-            </template>
+          <div class="xp-presets">
+            <button type="button" class="xp-preset-btn" @click="setQuadraticPreset(1, -2, -3)">两实根</button>
+            <button type="button" class="xp-preset-btn" @click="setQuadraticPreset(1, -2, 1)">唯一重根 (Δ=0)</button>
+            <button type="button" class="xp-preset-btn" @click="setQuadraticPreset(1, 0, 2)">无实根 (Δ&lt;0)</button>
+            <button type="button" class="xp-preset-btn" @click="setQuadraticPreset(0, 1, -2)">退化为一次函数</button>
+            <button type="button" class="xp-preset-btn" @click="setQuadraticPreset(0, 0, 2)">常值函数</button>
           </div>
-          <button type="button" class="filter-pill" @click="resetQuadratic">恢复默认 y = x² - 2x - 3</button>
         </div>
+
+        <div class="xp-math-canvas-wrap">
+          <svg viewBox="0 0 480 320" class="xp-math-svg" role="img" aria-label="二次函数图像">
+            <line v-for="gx in gridLinesX" :key="'gx' + gx" :x1="toSvgX(gx)" y1="0" :x2="toSvgX(gx)" y2="320" stroke="var(--xp-border)" stroke-width="1" />
+            <line v-for="gy in gridLinesY" :key="'gy' + gy" x1="0" :y1="toSvgY(gy)" x2="480" :y2="toSvgY(gy)" stroke="var(--xp-border)" stroke-width="1" />
+            <line x1="0" y1="160" x2="480" y2="160" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="240" y1="0" x2="240" y2="320" stroke="#94a3b8" stroke-width="1.5" />
+            <text x="466" y="154" font-size="11" fill="#64748b">x</text>
+            <text x="246" y="14" font-size="11" fill="#64748b">y</text>
+            <path :d="qPath" fill="none" stroke="var(--xp-brand)" stroke-width="2.6" />
+            <circle v-if="qVertex" :cx="toSvgX(qVertex.x)" :cy="toSvgY(qVertex.y)" r="5" fill="#dc2626" />
+            <circle v-for="(rx, i) in qRoots" :key="i" :cx="toSvgX(rx)" :cy="toSvgY(0)" r="4.5" fill="var(--xp-teal)" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="xp-math-conclusion">
+        <div v-if="qCase === 'linear'" class="xp-conclusion-warn">
+          <strong>当前为一次函数：</strong>因为 a = 0 且 b ≠ 0，图像是一条直线 y = {{ qb.toFixed(1) }}x {{ qc >= 0 ? '+' : '' }}{{ qc.toFixed(1) }}，与 x 轴交点为 x = {{ qRoots[0].toFixed(2) }}。
+        </div>
+        <div v-else-if="qCase === 'constant-zero'" class="xp-conclusion-warn">
+          <strong>当前为常值函数 y = 0：</strong>因为 a = 0, b = 0, c = 0，图像与 x 轴完全重合，有无穷多个零点。
+        </div>
+        <div v-else-if="qCase === 'constant-nonzero'" class="xp-conclusion-warn">
+          <strong>当前为常值函数 y = {{ qc.toFixed(1) }}：</strong>因为 a = 0, b = 0, c ≠ 0，图像是一条平行于 x 轴的水平线，与 x 轴没有交点（无实数根）。
+        </div>
+        <div v-else class="xp-conclusion-grid">
+          <div><strong>开口方向：</strong>{{ qa > 0 ? '向上（有最小值）' : '向下（有最大值）' }}</div>
+          <div><strong>对称轴：</strong>x = {{ qVertex!.x.toFixed(2) }}</div>
+          <div><strong>顶点（红点）：</strong>({{ qVertex!.x.toFixed(2) }}, {{ qVertex!.y.toFixed(2) }})</div>
+          <div><strong>判别式 Δ = b² - 4ac：</strong>{{ qDiscriminant.toFixed(2) }}</div>
+          <div>
+            <strong>实数根（绿点）：</strong>
+            <span v-if="qRoots.length === 0">无实数根（与 x 轴无交点）</span>
+            <span v-else>{{ qRoots.map((r) => r.toFixed(2)).join(' , ') }}</span>
+          </div>
+        </div>
+        <p class="xp-guide-q">
+          引导思考：固定 a = 1、c = -3，只拖动 b 滑块时，红点（顶点）的运动轨迹是一条什么形状的曲线？
+        </p>
       </div>
     </div>
 
     <!-- Tab 2: 导数与切线 -->
-    <div v-if="activeTab === 'derivative'" class="math-panel">
-      <div class="math-grid">
-        <div class="math-canvas-wrap">
-          <svg viewBox="0 0 480 320" class="math-svg">
-            <line x1="0" y1="160" x2="480" y2="160" stroke="#94a3b8" stroke-width="1.5" />
-            <line x1="240" y1="0" x2="240" y2="320" stroke="#94a3b8" stroke-width="1.5" />
-            <path :d="dCurvePath" fill="none" stroke="#2563eb" stroke-width="2.6" />
-            <line
-              :x1="dTangentLine.x1"
-              :y1="dTangentLine.y1"
-              :x2="dTangentLine.x2"
-              :y2="dTangentLine.y2"
-              stroke="#ea580c"
-              stroke-width="2.2"
-            />
-            <circle
-              :cx="240 + dPoint.x * 42"
-              :cy="160 - dPoint.y * 32"
-              r="5.5"
-              fill="#dc2626"
-            />
-          </svg>
-        </div>
-
-        <div class="math-controls">
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-            <button
-              type="button"
-              class="filter-pill"
-              :class="{ active: derivFunc === 'cubic' }"
-              @click="derivFunc = 'cubic'"
-            >
+    <div v-if="activeTab === 'derivative'" class="xp-math-panel">
+      <div class="xp-math-grid">
+        <div class="xp-math-controls">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+            <button type="button" class="xp-pill" :class="{ active: derivFunc === 'cubic' }" @click="derivFunc = 'cubic'">
               f(x) = x³/3 - x
             </button>
-            <button
-              type="button"
-              class="filter-pill"
-              :class="{ active: derivFunc === 'square' }"
-              @click="derivFunc = 'square'"
-            >
+            <button type="button" class="xp-pill" :class="{ active: derivFunc === 'square' }" @click="derivFunc = 'square'">
               f(x) = 0.4x²
             </button>
           </div>
-          <label class="math-slider">
+          <label class="xp-slider">
             <span>切点横坐标 x₀ = <strong>{{ dx0.toFixed(2) }}</strong></span>
-            <input v-model.number="dx0" type="range" min="-2.6" max="2.6" step="0.1" />
+            <input v-model.number="dx0" type="range" min="-2.5" max="2.5" step="0.1" />
           </label>
-          <div class="math-readout">
-            <p><strong>切点坐标：</strong>({{ dPoint.x.toFixed(2) }}, {{ dPoint.y.toFixed(2) }})</p>
-            <p><strong>导数值（切线斜率）：</strong>f'(x₀) = {{ dPoint.slope.toFixed(2) }}</p>
-            <p>
-              <strong>几何意义：</strong>
-              <span v-if="Math.abs(dPoint.slope) < 0.05">切线几乎水平，此处附近可能是极值点（驻点）</span>
-              <span v-else-if="dPoint.slope > 0">斜率为正（f'(x₀) &gt; 0），函数在该点附近单调递增</span>
-              <span v-else>斜率为负（f'(x₀) &lt; 0），函数在该点附近单调递减</span>
-            </p>
+          <div class="xp-presets">
+            <button type="button" class="xp-preset-btn" @click="dx0 = -1">x₀ = -1</button>
+            <button type="button" class="xp-preset-btn" @click="dx0 = 0">x₀ = 0</button>
+            <button type="button" class="xp-preset-btn" @click="dx0 = 1">x₀ = 1</button>
           </div>
         </div>
+
+        <div class="xp-math-canvas-wrap">
+          <svg viewBox="0 0 480 320" class="xp-math-svg" role="img" aria-label="导数与切线图像">
+            <line x1="0" y1="160" x2="480" y2="160" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="240" y1="0" x2="240" y2="320" stroke="#94a3b8" stroke-width="1.5" />
+            <path :d="dCurvePath" fill="none" stroke="var(--xp-brand)" stroke-width="2.6" />
+            <line :x1="dTangentLine.x1" :y1="dTangentLine.y1" :x2="dTangentLine.x2" :y2="dTangentLine.y2" stroke="#ea580c" stroke-width="2.2" />
+            <circle :cx="240 + dPoint.x * 42" :cy="160 - dPoint.y * 32" r="5.5" fill="#dc2626" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="xp-math-conclusion">
+        <div class="xp-conclusion-grid">
+          <div><strong>切点坐标：</strong>({{ dPoint.x.toFixed(2) }}, {{ dPoint.y.toFixed(2) }})</div>
+          <div><strong>导数值（切线斜率）：</strong>f'(x₀) = {{ dPoint.slope.toFixed(2) }}</div>
+          <div>
+            <strong>单调性结论：</strong>
+            <span v-if="Math.abs(dPoint.slope) < 0.05">切线水平，此处为驻点（极值候选点）</span>
+            <span v-else-if="dPoint.slope > 0">f'(x₀) &gt; 0，函数在该点附近单调递增</span>
+            <span v-else>f'(x₀) &lt; 0，函数在该点附近单调递减</span>
+          </div>
+        </div>
+        <p class="xp-guide-q">
+          引导思考：对于 f(x) = x³/3 - x，为什么在 x₀ = -1 和 x₀ = 1 两处切线都是水平的，但一个是极大值、一个是极小值？
+        </p>
       </div>
     </div>
 
     <!-- Tab 3: 概率模拟实验 -->
-    <div v-if="activeTab === 'probability'" class="math-panel">
-      <div class="math-grid">
-        <div class="math-canvas-wrap">
-          <svg viewBox="0 0 480 240" class="math-svg">
-            <line x1="20" y1="120" x2="460" y2="120" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 5" />
-            <text x="24" y="114" font-size="11" fill="#059669">理论概率 0.50</text>
-            <line x1="20" y1="200" x2="460" y2="200" stroke="#94a3b8" stroke-width="1.2" />
-            <path v-if="probPath" :d="probPath" fill="none" stroke="#2563eb" stroke-width="2.4" />
-          </svg>
+    <div v-if="activeTab === 'probability'" class="xp-math-panel">
+      <div class="xp-math-grid">
+        <div class="xp-math-controls">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+            <button type="button" class="xp-pill" @click="runFlips(1)">抛 1 次</button>
+            <button type="button" class="xp-pill" @click="runFlips(10)">+10 次</button>
+            <button type="button" class="xp-pill" @click="runFlips(100)">+100 次</button>
+            <button type="button" class="xp-pill" @click="runFlips(500)">+500 次</button>
+            <button type="button" class="xp-pill xp-pill-clear" @click="resetFlips">重置</button>
+          </div>
+          <div class="xp-conclusion-grid">
+            <div><strong>累计试验次数 n：</strong>{{ totalFlips }}</div>
+            <div><strong>正面 / 反面：</strong>{{ headsCount }} / {{ tailsCount }}</div>
+            <div><strong>正面频率 m/n：</strong>{{ totalFlips === 0 ? '—' : headsRate.toFixed(4) }}</div>
+          </div>
         </div>
 
-        <div class="math-controls">
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-            <button type="button" class="filter-pill" @click="runFlips(1)">抛 1 次</button>
-            <button type="button" class="filter-pill" @click="runFlips(10)">+10 次</button>
-            <button type="button" class="filter-pill" @click="runFlips(100)">+100 次</button>
-            <button type="button" class="filter-pill" @click="runFlips(500)">+500 次</button>
-            <button type="button" class="filter-pill" @click="resetFlips">重置</button>
-          </div>
-          <div class="math-readout">
-            <p><strong>累计试验次数 n：</strong>{{ totalFlips }}</p>
-            <p><strong>正面次数 / 反面次数：</strong>{{ headsCount }} / {{ tailsCount }}</p>
-            <p><strong>当前正面频率 m/n：</strong>{{ totalFlips === 0 ? '—' : headsRate.toFixed(4) }}</p>
-            <p><strong>观察提示：</strong>次数较少时频率可能大幅偏离 0.50；不断点击 +100 / +500 次，蓝色折线会逐步稳定在绿色虚线（0.50）附近。</p>
-          </div>
+        <div class="xp-math-canvas-wrap">
+          <svg viewBox="0 0 480 240" class="xp-math-svg" role="img" aria-label="抛硬币频率收敛折线图">
+            <line x1="20" y1="120" x2="460" y2="120" stroke="var(--xp-teal)" stroke-width="1.6" stroke-dasharray="5 5" />
+            <text x="24" y="114" font-size="11" fill="var(--xp-teal)">理论概率 0.50</text>
+            <line x1="20" y1="200" x2="460" y2="200" stroke="#94a3b8" stroke-width="1.2" />
+            <path v-if="probPath" :d="probPath" fill="none" stroke="var(--xp-brand)" stroke-width="2.4" />
+            <circle v-if="historyRates.length === 1" cx="240" :cy="200 - historyRates[0] * 160" r="4.5" fill="var(--xp-brand)" />
+          </svg>
         </div>
+      </div>
+
+      <div class="xp-math-conclusion">
+        <p class="xp-guide-q" style="margin-top: 0;">
+          引导思考：连续点击多次 +100 / +500 后，为什么蓝色频率折线会逐渐贴近绿色虚线 0.50，但又不会每次都精确等于 0.5000？
+        </p>
       </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.xp-math-lab {
+  margin: 20px 0 28px;
+  padding: 20px;
+  border-radius: var(--xp-radius-panel);
+  border: 1px solid var(--xp-border);
+  background: var(--xp-bg);
+}
+
+.xp-math-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.xp-math-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.xp-math-controls {
+  padding: 16px;
+  border-radius: var(--xp-radius-card);
+  border: 1px solid var(--xp-border);
+  background: var(--xp-surface);
+}
+
+.xp-math-formula {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--xp-brand);
+  margin-bottom: 14px;
+}
+
+.xp-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  color: var(--xp-text-1);
+}
+
+.xp-slider input[type='range'] {
+  width: 100%;
+  accent-color: var(--xp-brand);
+}
+
+.xp-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.xp-preset-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--xp-border);
+  background: var(--xp-bg);
+  color: var(--xp-text-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.xp-preset-btn:hover {
+  border-color: var(--xp-brand);
+  color: var(--xp-brand);
+}
+
+.xp-math-canvas-wrap {
+  border-radius: var(--xp-radius-card);
+  border: 1px solid var(--xp-border);
+  background: var(--xp-surface);
+  padding: 10px;
+}
+
+.xp-math-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.xp-math-conclusion {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--xp-radius-card);
+  border: 1px solid var(--xp-border);
+  background: var(--xp-surface);
+}
+
+.xp-conclusion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px 16px;
+  font-size: 13.5px;
+  color: var(--xp-text-2);
+}
+
+.xp-conclusion-warn {
+  font-size: 14px;
+  color: #b45309;
+}
+
+.dark .xp-conclusion-warn {
+  color: #fbbf24;
+}
+
+.xp-guide-q {
+  margin: 10px 0 0 !important;
+  font-size: 13.5px !important;
+  color: var(--xp-teal) !important;
+  font-weight: 500;
+}
+
+@media (max-width: 820px) {
+  .xp-math-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

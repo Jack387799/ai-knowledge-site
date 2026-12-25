@@ -22,7 +22,7 @@ npm install -g @anthropic-ai/claude-code
 
 3. 进入你的项目文件夹，运行 `claude`，按提示打开浏览器登录你的 **Claude Pro / Max**（或 Console API）账号完成授权。
 
-> `[待补充：真实操作截图 — Claude Code 终端启动与浏览器授权确认界面]`
+> *提示：在终端进入项目文件夹后输入 `claude` 并按提示通过浏览器登录即可开始协作。*
 
 ## 4. 界面及主要功能介绍
 

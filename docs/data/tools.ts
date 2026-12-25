@@ -837,7 +837,7 @@ export const toolsData: ToolItem[] = [
     direct: true,
     prosAndCons: '优点：性能极快、自带搜索与暗黑模式、部署零服务器费用；局限：需配合 Git 与静态托管发布。',
     useCase: '像 XP Studio AI 一样，把结构化教程、工具导航和提示词做成公开学习网站。',
-    quickStart: '参考本站 [45 网站开发与部署实战](/kb/deploy-build-local) 10 分钟跑通本地预览。',
+    quickStart: '参考本站“网站开发与部署实战”系列教程，可在本地快速跑通静态文档站预览。',
     verifiedAt: '2026-12-25',
     url: 'https://vitepress.dev',
     color: '#3b82f6'
