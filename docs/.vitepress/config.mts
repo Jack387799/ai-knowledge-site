@@ -2,8 +2,8 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: 'AI 知识库',
-  description: '结构化的 AI 入门教程、实用资料库与精选工具导航站',
+  title: 'XP Studio AI 知识库',
+  description: '分区分模块的 AI 科普知识库、实用提示词与精选工具导航站',
   lastUpdated: true,
   cleanUrls: true,
   sitemap: {
@@ -12,73 +12,105 @@ export default defineConfig({
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#2563eb' }],
-    ['meta', { name: 'keywords', content: 'AI教程,AI知识库,AI工具导航,提示词模板,大模型对比,MCP' }]
+    ['meta', { name: 'keywords', content: 'AI知识库,AI科普,AI提示词,MCP,Agent,AI工具导航' }]
   ],
   themeConfig: {
     logo: '/logo.svg',
-    siteTitle: 'AI 知识库',
+    siteTitle: 'XP Studio AI 知识库',
     nav: [
       { text: '首页', link: '/' },
-      { text: '入门教程', link: '/tutorials/' },
-      { text: '办公与创作', link: '/tutorials/office-efficiency' },
-      { text: '资料库', link: '/library/' },
-      { text: '工具导航', link: '/tools/' },
-      { text: '关于', link: '/about' }
+      { text: 'AI 工具', link: '/tools/' },
+      { text: 'AI 知识库', link: '/kb/' },
+      { text: 'AI 提示词', link: '/prompts/' },
+      { text: 'MCP & Agent', link: '/agent/' },
+      { text: '学习资源', link: '/resources/' }
     ],
     sidebar: {
-      '/tutorials/': [
+      '/kb/': [
         {
-          text: 'AI 基础科普',
+          text: '入门起步',
           collapsed: false,
           items: [
-            { text: '学习路线总览', link: '/tutorials/' },
-            { text: '01 从对话到智能体：原理与边界', link: '/tutorials/01-basics' },
-            { text: '02 10 分钟上手第一个 AI 作品', link: '/tutorials/02-quick-start' },
-            { text: '03 主流 AI 编程工具怎么选', link: '/tutorials/03-coding-tools' },
-            { text: '04 普通人用好 AI 的 5 步工作法', link: '/tutorials/04-ai-workflow' }
+            { text: '00 AI 知识库简介', link: '/kb/' },
+            { text: '01 快速上手第一个作品', link: '/kb/02-quick-start' },
+            { text: '02 零基础 AI 学习路线', link: '/kb/roadmap' }
           ]
         },
         {
-          text: '大模型与信息检索',
+          text: '10 大模型与选型',
           collapsed: false,
           items: [
-            { text: '2026 主流 AI 大模型怎么选？', link: '/tutorials/models-guide' },
-            { text: 'AI 搜索与长文档阅读指南', link: '/tutorials/ai-search-reading' }
+            { text: '11 2026 主流大模型怎么选？', link: '/kb/models-guide' },
+            { text: '12 AI 搜索与长文档精读', link: '/kb/ai-search-reading' }
           ]
         },
         {
-          text: 'AI 办公与内容创作',
+          text: '20 办公与创作实战',
           collapsed: false,
           items: [
-            { text: 'AI + 办公提效全攻略', link: '/tutorials/office-efficiency' },
-            { text: 'AI + 内容创作与去“AI 味”', link: '/tutorials/content-creation' },
-            { text: 'AI 图像与视频创作入门', link: '/tutorials/image-video-guide' }
+            { text: '21 AI + 办公提效全攻略', link: '/kb/office-efficiency' },
+            { text: '22 AI + 内容创作与去 AI 味', link: '/kb/content-creation' },
+            { text: '23 AI 图像与视频描述词公式', link: '/kb/image-video-guide' }
           ]
         },
         {
-          text: '前沿智能体科普',
+          text: '30 提问技巧与方法论',
           collapsed: false,
           items: [
-            { text: '什么是 MCP、Skills 和 OpenClaw？', link: '/tutorials/mcp-skills-agent' }
+            { text: '31 普通人用好 AI 的 5 步工作法', link: '/kb/04-ai-workflow' },
+            { text: '32 主流 AI 编程工具怎么选', link: '/kb/03-coding-tools' }
+          ]
+        },
+        {
+          text: '70 AI 核心概念大全',
+          collapsed: false,
+          items: [
+            { text: '71 从对话到智能体：原理与边界', link: '/kb/01-basics' },
+            { text: '72 AI 高频名词图解词典', link: '/kb/glossary' }
           ]
         }
       ],
-      '/library/': [
+      '/prompts/': [
         {
-          text: '资料库',
+          text: 'AI 提示词专区',
           collapsed: false,
           items: [
-            { text: '资料库总览', link: '/library/' },
-            { text: '5 大高频应用场景清单', link: '/library/use-cases' },
-            { text: '精选提示词模板（15+）', link: '/library/prompts' },
-            { text: '常见问题 FAQ', link: '/library/faq' }
+            { text: '00 提示词入门心法', link: '/prompts/' },
+            { text: '10 写作与去 AI 味模板', link: '/prompts/writing' },
+            { text: '20 办公、Excel 与 PPT 模板', link: '/prompts/office' },
+            { text: '30 学习、精读与调研模板', link: '/prompts/learning' },
+            { text: '40 图像、视频与建站模板', link: '/prompts/creative' }
+          ]
+        }
+      ],
+      '/agent/': [
+        {
+          text: 'MCP & Agent 科普专区',
+          collapsed: false,
+          items: [
+            { text: '01 什么是智能体（Agent）？', link: '/agent/' },
+            { text: '02 什么是 MCP（USB-C 接口）？', link: '/agent/mcp' },
+            { text: '03 什么是 Agent Skills？', link: '/agent/skills' },
+            { text: '04 开源个人助手 OpenClaw 科普', link: '/agent/openclaw' }
+          ]
+        }
+      ],
+      '/resources/': [
+        {
+          text: '学习资源',
+          collapsed: false,
+          items: [
+            { text: '资源总览', link: '/resources/' },
+            { text: '5 大高频应用场景清单', link: '/resources/use-cases' },
+            { text: '新手常见问题 FAQ', link: '/resources/faq' },
+            { text: '关于本站', link: '/resources/about' }
           ]
         }
       ]
     },
     outline: {
       level: [2, 3],
-      label: '本页目录'
+      label: '本页大纲'
     },
     docFooter: {
       prev: '上一篇',
@@ -98,7 +130,7 @@ export default defineConfig({
         translations: {
           button: {
             buttonText: '搜索',
-            buttonAriaLabel: '搜索文档'
+            buttonAriaLabel: '搜索全站内容'
           },
           modal: {
             noResultsText: '没有找到相关结果',

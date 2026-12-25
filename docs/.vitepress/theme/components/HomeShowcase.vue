@@ -2,62 +2,62 @@
   <div class="home-showcase">
     <section class="showcase-section">
       <div class="showcase-header">
-        <h2 class="showcase-title">零基础 3 步学习路线</h2>
-        <a class="showcase-more" href="/tutorials/">查看全部 10 篇教程 →</a>
+        <h2 class="showcase-title">零基础 3 步逛完本站</h2>
+        <a class="showcase-more" href="/kb/roadmap">查看完整学习路线 →</a>
       </div>
       <div class="roadmap-grid">
-        <a class="roadmap-card" href="/tutorials/01-basics">
+        <a class="roadmap-card" href="/kb/01-basics">
           <div>
-            <span class="roadmap-step">STEP 01</span>
-            <h3>5 分钟看懂 AI 核心术语与边界</h3>
-            <p>搞懂大模型、Prompt、Token、幻觉与 Agent，明白哪些事能交给 AI、哪些必须人工核对。</p>
+            <span class="roadmap-step">STEP 01 · 科普打底</span>
+            <h3>5 分钟看懂 AI 原理与边界</h3>
+            <p>用生活类比搞懂大模型、幻觉、Token 与人机协作方式，不再被满屏黑话劝退。</p>
           </div>
-          <span class="roadmap-meta">基础科普必看 →</span>
+          <span class="roadmap-meta">进入 71 原理与边界 →</span>
         </a>
-        <a class="roadmap-card" href="/tutorials/models-guide">
+        <a class="roadmap-card" href="/kb/models-guide">
           <div>
-            <span class="roadmap-step">STEP 02</span>
-            <h3>选对适合你的 AI 大模型</h3>
-            <p>对比 DeepSeek、Kimi、通义千问、ChatGPT、Claude 与 Gemini 的免费额度与最强场景。</p>
+            <span class="roadmap-step">STEP 02 · 选对工具</span>
+            <h3>挑出免费好用的主力 AI</h3>
+            <p>对比 DeepSeek、Kimi、通义千问、ChatGPT、Claude 与 Gemini 的适用场景。</p>
           </div>
-          <span class="roadmap-meta">选型不踩坑 →</span>
+          <span class="roadmap-meta">进入 11 大模型选型 →</span>
         </a>
-        <a class="roadmap-card" href="/tutorials/04-ai-workflow">
+        <a class="roadmap-card" href="/kb/office-efficiency">
           <div>
-            <span class="roadmap-step">STEP 03</span>
-            <h3>掌握 5 步工作法与场景提效</h3>
-            <p>把 AI 用到 Excel 表格、PPT 大纲、会议纪要、去 AI 味写作和个人小工具里。</p>
+            <span class="roadmap-step">STEP 03 · 场景提效</span>
+            <h3>直接用到办公、写作与学习</h3>
+            <p>把 AI 融入 Excel 公式、PPT 大纲、会议纪要、去 AI 味写作和资料精读里。</p>
           </div>
-          <span class="roadmap-meta">实战提效闭环 →</span>
+          <span class="roadmap-meta">进入 21 办公提效 →</span>
         </a>
       </div>
     </section>
 
     <section class="showcase-section">
       <div class="showcase-header">
-        <h2 class="showcase-title">高频必看 · 直接拿来用</h2>
-        <a class="showcase-more" href="/library/">进入资料库 →</a>
+        <h2 class="showcase-title">热门独立专区 · 按需直达</h2>
+        <a class="showcase-more" href="/resources/">查看全部学习资源 →</a>
       </div>
       <div class="picks-grid">
-        <a class="pick-card" href="/library/prompts">
+        <a class="pick-card" href="/prompts/">
           <div>
-            <div class="pick-tag">资料库 · 一键复制</div>
-            <h4>精选提示词模板（15+）</h4>
-            <p>覆盖写作去 AI 味、Excel 公式、PPT 大纲、长资料精读、绘画与建站等高频场景。</p>
+            <div class="pick-tag">独立专区 · AI 提示词</div>
+            <h4>4 大场景可复制模板</h4>
+            <p>拆分成写作去 AI 味、办公表格、学习精读、图像视频 4 个子页面，随查随用。</p>
           </div>
         </a>
-        <a class="pick-card" href="/tutorials/office-efficiency">
+        <a class="pick-card" href="/agent/">
           <div>
-            <div class="pick-tag">办公与创作</div>
-            <h4>AI + 办公提效全攻略</h4>
-            <p>不用买昂贵插件，直接用对话 AI 搞定表格公式、会议纪要转待办与汇报大纲。</p>
+            <div class="pick-tag">独立专区 · MCP & Agent</div>
+            <h4>看懂智能体、MCP 与 OpenClaw</h4>
+            <p>用 USB-C 接口、岗位手册等大白话类比，一页讲透 2026 最火的智能体生态。</p>
           </div>
         </a>
-        <a class="pick-card" href="/tutorials/mcp-skills-agent">
+        <a class="pick-card" href="/kb/glossary">
           <div>
-            <div class="pick-tag">前沿科普</div>
-            <h4>看懂 MCP、Skills 与 OpenClaw</h4>
-            <p>用生活类比讲清 2026 最火的智能体生态，以及普通人现阶段该怎么看待它们。</p>
+            <div class="pick-tag">速查手册 · 30+ 词</div>
+            <h4>AI 高频名词图解词典</h4>
+            <p>Token、RAG、微调、LoRA、Temperature、Vibe Coding 等常见术语一页速查。</p>
           </div>
         </a>
       </div>

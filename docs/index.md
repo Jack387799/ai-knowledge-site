@@ -2,40 +2,40 @@
 layout: home
 
 hero:
-  name: AI 知识库
-  text: 面向大众的 AI 入门指南
-  tagline: 把复杂的 AI 概念拆成人话，沉淀可复用的教程、提示词模板与亲测好用的工具导航。
+  name: XP Studio AI 知识库
+  text: 分区分模块的 AI 科普与实用指南
+  tagline: 用大白话、生活类比和图解把 AI 讲明白，按“知识库 / 提示词 / MCP & Agent / 工具导航”分专区随时查用。
   image:
     src: /logo.svg
-    alt: AI 知识库
+    alt: XP Studio AI 知识库
   actions:
     - theme: brand
-      text: 从零开始学 →
-      link: /tutorials/
+      text: 进入 AI 知识库 →
+      link: /kb/
     - theme: alt
-      text: 工具导航（19+）
+      text: 浏览 AI 工具（19+）
       link: /tools/
     - theme: alt
-      text: 提示词模板
-      link: /library/prompts
+      text: 查 AI 提示词
+      link: /prompts/
 
 features:
-  - title: 结构化入门路线
-    details: 从基础术语、10 分钟做出第一个作品到工具选型，按顺序学不迷路。
-    link: /tutorials/
-    linkText: 进入入门教程
-  - title: 高频资料与模板
-    details: 收录写作、办公、学习、建站场景提示词，复制改括号就能用。
-    link: /library/
-    linkText: 打开资料库
-  - title: 精选工具导航
-    details: 支持按分类、免费额度与国内直连筛选，告别翻找失效链接。
+  - title: AI 知识库（00 → 70）
+    details: 按“入门 → 大模型选型 → 办公与创作 → 核心概念大全”分区编排，图文并茂。
+    link: /kb/
+    linkText: 打开知识库
+  - title: AI 提示词专区
+    details: 按写作去 AI 味、办公表格、学习精读、绘画视频拆成独立子页，一键复制。
+    link: /prompts/
+    linkText: 找提示词模板
+  - title: MCP & Agent 专区
+    details: 用 USB-C 接口、岗位手册等生活类比，形象科普 Agent、MCP、Skills 与 OpenClaw。
+    link: /agent/
+    linkText: 看懂前沿智能体
+  - title: AI 工具导航
+    details: 收录 19+ 主流工具，支持按“国内直连 / 含免费额度 / 分类”实时筛选。
     link: /tools/
-    linkText: 筛选好用工具
-  - title: 轻量开源、持续更新
-    details: 支持全文检索、深色模式与手机端阅读，每周持续补充实战案例。
-    link: /about
-    linkText: 了解与反馈
+    linkText: 筛选工具
 ---
 
 <HomeShowcase />
