@@ -12,6 +12,9 @@ const props = defineProps<{
     | 'prompt-debug'
     | 'task-tree'
     | 'verify-loop'
+    | 'multi-agent'
+    | 'asset-ladder'
+    | 'flywheel'
 }>()
 
 /* 1. Timeline (6 leaps) */
@@ -164,6 +167,19 @@ function toggleVerifyItem(idx: number) {
   const key = `${verifyScene.value}-${idx}`
   checkedMap.value = { ...checkedMap.value, [key]: !checkedMap.value[key] }
 }
+
+/* 10. C4: Single vs Multi-Agent */
+const agentMode = ref<'single' | 'multi'>('multi')
+
+/* 11. C5: Asset Ladder (Rules -> Skills -> Custom Agent -> Plugin) */
+const activeRung = ref(0)
+const rungs = [
+  { name: '1. Rules', sub: '一条防线', cost: '成本最低', desc: '把反复踩的坑写成永久生效的规则（如“禁止虚构数据”），每次新对话自动带上。' },
+  { name: '2. Skills', sub: '一键流程', cost: '成本中等', desc: '把验证有效的“拆解步骤 + 提示词组合”打包成可触发技能，按需加载。' },
+  { name: '3. Custom Agent', sub: '专属队员', cost: '成本较高', desc: '把角色设定 + 规则 + 技能提前装进一个专属助手（如“严谨代码审校员”）。' },
+  { name: '4. Plugin', sub: '团队礼包', cost: '生态分发', desc: '把整套能力打包分发给团队或社区复用。提醒：按复用频率选台阶，不为高级而高级。' }
+]
+const curRung = computed(() => rungs[activeRung.value])
 </script>
 
 <template>
@@ -454,6 +470,86 @@ function toggleVerifyItem(idx: number) {
           </li>
         </ul>
       </div>
+    </div>
+
+    <!-- 10. C4: Multi-Agent Role Isolation -->
+    <div v-else-if="mode === 'multi-agent'">
+      <div class="xp-lab-head">
+        <strong>协作架构 · 什么时候单 AI 够用，什么时候拆“多 Agent”？</strong>
+        <span>核心价值：角色隔离与精简交接，不盲目堆数量</span>
+      </div>
+      <div class="xp-seg-row" style="grid-template-columns: 1fr 1fr;" role="group" aria-label="Agent 架构选择">
+        <button type="button" class="xp-seg-btn" :class="{ active: agentMode === 'single' }" @click="agentMode = 'single'">单 Agent 足够（80% 日常任务）</button>
+        <button type="button" class="xp-seg-btn" :class="{ active: agentMode === 'multi' }" @click="agentMode = 'multi'">多 Agent 分工（复杂/高风险任务）</button>
+      </div>
+      <div v-if="agentMode === 'single'" class="xp-lab-detail">
+        <p><strong>适用场景：</strong>写文章、查资料、做单页小工具、日常问答。</p>
+        <p><strong>提醒：</strong>简单任务强开 10 个子 Agent 只会增加沟通损耗与报错概率，先把单步流程跑顺更重要。</p>
+      </div>
+      <div v-else class="xp-lab-detail">
+        <svg viewBox="0 0 460 100" class="xp-svg" role="img" aria-label="执行者与审校者角色隔离示意图" style="margin-bottom: 10px;">
+          <rect x="12" y="24" width="116" height="48" rx="8" fill="var(--xp-surface)" stroke="var(--xp-brand)" />
+          <text x="70" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--xp-brand)">Agent A · 执行者</text>
+          <text x="70" y="61" text-anchor="middle" font-size="10" fill="var(--xp-text-3)">专心起草/改代码</text>
+          <path d="M130 48 H172" stroke="var(--xp-text-3)" stroke-width="1.6" />
+          <rect x="174" y="24" width="112" height="48" rx="8" fill="var(--xp-bg)" stroke="var(--xp-border)" />
+          <text x="230" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="var(--xp-text-1)">精简交接单</text>
+          <text x="230" y="61" text-anchor="middle" font-size="10" fill="var(--xp-text-3)">只传产物与目标</text>
+          <path d="M288 48 H330" stroke="var(--xp-teal)" stroke-width="1.6" />
+          <rect x="332" y="24" width="116" height="48" rx="8" fill="var(--xp-surface)" stroke="var(--xp-teal)" />
+          <text x="390" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--xp-teal)">Agent B · 审校者</text>
+          <text x="390" y="61" text-anchor="middle" font-size="10" fill="var(--xp-text-3)">独立挑刺不护短</text>
+        </svg>
+        <p><strong>为什么有效：</strong>干净的“审校者”没有上一轮的思考包袱，不会替原草稿自我辩护；传递“精简交接单”也能避免上下文爆满失忆。</p>
+      </div>
+    </div>
+
+    <!-- 11. C5: Asset Ladder -->
+    <div v-else-if="mode === 'asset-ladder'">
+      <div class="xp-lab-head">
+        <strong>沉淀阶梯 · 别让好 Prompt 随对话关闭而蒸发（4 个台阶）</strong>
+        <span>匹配复用频率，不盲目过度封装</span>
+      </div>
+      <div class="xp-seg-row four" role="group" aria-label="沉淀四级台阶">
+        <button
+          v-for="(r, idx) in rungs"
+          :key="r.name"
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activeRung === idx }"
+          @click="activeRung = idx"
+        >
+          {{ r.name }}
+        </button>
+      </div>
+      <div class="xp-lab-detail">
+        <div class="xp-detail-top">
+          <strong>{{ curRung.name }} · {{ curRung.sub }}</strong>
+          <span class="xp-detail-pill">{{ curRung.cost }}</span>
+        </div>
+        <p>{{ curRung.desc }}</p>
+      </div>
+    </div>
+
+    <!-- 12. C5: Automation Flywheel -->
+    <div v-else-if="mode === 'flywheel'">
+      <div class="xp-lab-head">
+        <strong>自动化飞轮 · When（触发）→ Do（执行）→ Output（输出）</strong>
+        <span>铁律：绝不自动化还没手工跑通的流程</span>
+      </div>
+      <svg viewBox="0 0 460 112" class="xp-svg" role="img" aria-label="When Do Output 与经验飞轮示意图">
+        <rect x="14" y="28" width="126" height="54" rx="10" fill="var(--xp-surface)" stroke="var(--xp-border)" />
+        <text x="77" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="var(--xp-brand)">1. When 触发</text>
+        <text x="77" y="67" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">定时 / 收到新文件</text>
+        <path d="M142 55 H166" stroke="var(--xp-brand)" stroke-width="1.8" />
+        <rect x="168" y="28" width="126" height="54" rx="10" fill="var(--xp-brand-soft)" stroke="var(--xp-brand)" />
+        <text x="231" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="var(--xp-brand)">2. Do 执行</text>
+        <text x="231" y="67" text-anchor="middle" font-size="10.5" fill="var(--xp-brand)">调用已验证的 Skill</text>
+        <path d="M296 55 H320" stroke="var(--xp-teal)" stroke-width="1.8" />
+        <rect x="322" y="28" width="126" height="54" rx="10" fill="var(--xp-surface)" stroke="var(--xp-teal)" />
+        <text x="385" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="var(--xp-teal)">3. Output 输出</text>
+        <text x="385" y="67" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">写草稿 + 人工确认</text>
+      </svg>
     </div>
   </div>
 </template>
