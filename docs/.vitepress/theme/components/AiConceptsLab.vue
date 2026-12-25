@@ -15,6 +15,9 @@ const props = defineProps<{
     | 'multi-agent'
     | 'asset-ladder'
     | 'flywheel'
+    | 'data-pipeline'
+    | 'data-pitfalls'
+    | 'app-layers'
 }>()
 
 /* 1. Timeline (6 leaps) */
@@ -180,6 +183,45 @@ const rungs = [
   { name: '4. Plugin', sub: '团队礼包', cost: '生态分发', desc: '把整套能力打包分发给团队或社区复用。提醒：按复用频率选台阶，不为高级而高级。' }
 ]
 const curRung = computed(() => rungs[activeRung.value])
+
+/* 13. D1: 6-Step Data Analysis Pipeline */
+const activeDataStep = ref(0)
+const dataSteps = [
+  { num: '01', title: '问题定义', owner: '人定方向', desc: '先想清楚“我要验证什么假设或回答什么问题”，而不是上来就丢给 AI 一张表让它“随便分析一下”。', tip: '示例：不是“看看这份销售表”，而是“找出复购率最高的客群特征”。' },
+  { num: '02', title: '数据获取', owner: '人把关来源', desc: '确认数据字段含义、统计口径与时间范围，区分“维度”（按什么分，如年级/地区）和“指标”（算什么数，如均分/人数）。', tip: '示例：Excel 合并单元格或双表头，需先拆成标准一维明细表。' },
+  { num: '03', title: '数据清洗', owner: '人定规则 · AI 执行', desc: '先处理三类脏数据：缺失值（留空/均值/剔除）、异常值（如年龄 200 岁或负分）、格式不一致（如“2026/12/1”与“12月1日”混用）。', tip: '原则：不清洗直接算平均数，结果往往失真。' },
+  { num: '04', title: '探索分析', owner: 'AI 算统计 · 人看规律', desc: '让 AI 写 Python 或表格公式计算均值、中位数、分布与相关性，你负责追问“这个异常峰值背后发生了什么”。', tip: '提醒：平均数容易被极端值拉偏，最好同时看中位数。' },
+  { num: '05', title: '结论提炼', owner: '人做判断', desc: '区分“同时发生（相关）”和“谁导致谁（因果）”。AI 擅长发现数字关联，但只有人能结合现实常识判断合不合理。', tip: '警惕：冰淇淋销量与溺水人数正相关，真正原因是夏天温度高。' },
+  { num: '06', title: '可视化呈现', owner: 'AI 画图 · 人做体检', desc: '用三秒钟图表体检：对比多少用柱状图、看趋势用折线图、看两列连续数字关系用散点图、看比例不超过 5 项用饼图。', tip: '原则：读者 3 秒内看不出结论的图，就是没画好。' }
+]
+const curDataStep = computed(() => dataSteps[activeDataStep.value])
+
+/* 14. D1: Data Pitfalls */
+const activePitfall = ref<'causation' | 'chart'>('causation')
+
+/* 15. D2: App 3 Layers */
+const activeAppLayer = ref<'face' | 'brain' | 'diary'>('face')
+const appLayerMap = {
+  face: {
+    title: '1. 脸（界面 / 前端）',
+    role: '用户直接看到并点击的部分',
+    detail: '包括按钮、表单、排版、颜色和图表。就像餐厅的菜单和装潢——好不好看、点起来顺不顺手，全由它决定。',
+    boundary: '纯静态小工具（如番茄钟、数学函数演示）甚至只需要“脸”加浏览器本地记忆就能跑起来。'
+  },
+  brain: {
+    title: '2. 大脑（逻辑 / 后端与 AI）',
+    role: '收到操作后真正进行计算与判断的部分',
+    detail: '比如：点击“生成评语”后把学生特点拼成提示词发给大模型、判断密码对不对、计算统计指标。就像餐厅后厨。',
+    boundary: '关键提醒：涉及 API Key、收费或隐私校验的“大脑”，不能直接暴露在公开网页的前端代码里。'
+  },
+  diary: {
+    title: '3. 日记本（数据 / 存储）',
+    role: '让信息在刷新或换设备后依然保留的部分',
+    detail: '单机小工具可以用浏览器的 localStorage（本机临时记事本）；需要多人共享或跨设备同步，才需要真正的云端数据库。',
+    boundary: '零基础做第一个原型时，建议先用 localStorage 或内存假数据跑通，最后再考虑数据库。'
+  }
+}
+const curAppLayer = computed(() => appLayerMap[activeAppLayer.value])
 </script>
 
 <template>
@@ -550,6 +592,169 @@ const curRung = computed(() => rungs[activeRung.value])
         <text x="385" y="49" text-anchor="middle" font-size="12" font-weight="700" fill="var(--xp-teal)">3. Output 输出</text>
         <text x="385" y="67" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">写草稿 + 人工确认</text>
       </svg>
+    </div>
+
+    <!-- 13. D1: 6-Step Data Analysis Pipeline -->
+    <div v-else-if="mode === 'data-pipeline'">
+      <div class="xp-lab-head">
+        <strong>图解交互 · AI 数据分析六步工作流</strong>
+        <span>你当“架构师”（定问题与信不信），AI 当“执行者”（清洗、计算与画图）</span>
+      </div>
+      <div class="xp-jump-row" role="group" aria-label="数据分析六步节点">
+        <button
+          v-for="(s, i) in dataSteps"
+          :key="s.num"
+          type="button"
+          class="xp-jump-btn"
+          :class="{ active: activeDataStep === i }"
+          @click="activeDataStep = i"
+        >
+          <span class="xp-jump-num">{{ s.num }}</span>
+          <strong>{{ s.title }}</strong>
+          <em>{{ s.owner }}</em>
+        </button>
+      </div>
+      <div class="xp-lab-detail">
+        <div class="xp-detail-top">
+          <strong>{{ curDataStep.num }} {{ curDataStep.title }}</strong>
+          <span class="xp-detail-pill">{{ curDataStep.owner }}</span>
+        </div>
+        <p>{{ curDataStep.desc }}</p>
+        <p class="xp-sample-line">{{ curDataStep.tip }}</p>
+      </div>
+    </div>
+
+    <!-- 14. D1: Data Pitfalls (Correlation vs Causation & Chart Checkup) -->
+    <div v-else-if="mode === 'data-pitfalls'">
+      <div class="xp-lab-head">
+        <strong>避坑图解 · AI 分析报告最容易骗过人的两个陷阱</strong>
+        <span>切换查看：伪因果陷阱 / 图表选型体检</span>
+      </div>
+      <div class="xp-seg-row" role="group" aria-label="数据分析常见陷阱">
+        <button
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activePitfall === 'causation' }"
+          @click="activePitfall = 'causation'"
+        >
+          陷阱 1：相关 ≠ 因果
+        </button>
+        <button
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activePitfall === 'chart' }"
+          @click="activePitfall = 'chart'"
+        >
+          陷阱 2：图表选错类型
+        </button>
+      </div>
+
+      <div v-if="activePitfall === 'causation'" class="xp-lab-detail">
+        <svg viewBox="0 0 460 132" class="xp-svg" role="img" aria-label="相关不等于因果：气温同时影响冰淇淋销量与户外冲突示意图">
+          <rect x="165" y="10" width="130" height="36" rx="8" fill="var(--xp-amber-soft)" stroke="var(--xp-amber)" />
+          <text x="230" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="var(--xp-amber)">隐藏变量：夏季高温</text>
+          <path d="M195 46 L95 76" stroke="var(--xp-amber)" stroke-width="1.8" />
+          <path d="M265 46 L365 76" stroke="var(--xp-amber)" stroke-width="1.8" />
+          <rect x="18" y="78" width="154" height="40" rx="8" fill="var(--xp-surface)" stroke="var(--xp-border)" />
+          <text x="95" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="var(--xp-text-1)">冰淇淋销量上升</text>
+          <rect x="288" y="78" width="154" height="40" rx="8" fill="var(--xp-surface)" stroke="var(--xp-border)" />
+          <text x="365" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="var(--xp-text-1)">户外治安事件上升</text>
+          <path d="M174 98 H284" stroke="var(--xp-text-3)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="229" y="92" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">仅同步变化，并非因果</text>
+        </svg>
+        <p style="margin-top: 8px !important;">数据里两列数字同升同降，只代表它们<strong>相关</strong>；AI 不会自动知道背后藏着“天气变热”这个共同原因，结论必须由人把关。</p>
+      </div>
+
+      <div v-else class="xp-lab-detail">
+        <div class="xp-attn-grid">
+          <div class="xp-attn-box">
+            <div class="xp-attn-title">错误示范：用柱状图画 100 个国家相关性</div>
+            <svg viewBox="0 0 220 90" class="xp-svg" role="img" aria-label="柱状图过于拥挤无法看出相关性">
+              <rect x="18" y="22" width="10" height="46" fill="var(--xp-text-3)" opacity="0.45" />
+              <rect x="32" y="34" width="10" height="34" fill="var(--xp-text-3)" opacity="0.45" />
+              <rect x="46" y="18" width="10" height="50" fill="var(--xp-text-3)" opacity="0.45" />
+              <rect x="60" y="40" width="10" height="28" fill="var(--xp-text-3)" opacity="0.45" />
+              <rect x="74" y="28" width="10" height="40" fill="var(--xp-text-3)" opacity="0.45" />
+              <rect x="88" y="15" width="10" height="53" fill="var(--xp-text-3)" opacity="0.45" />
+              <rect x="102" y="36" width="10" height="32" fill="var(--xp-text-3)" opacity="0.45" />
+              <rect x="116" y="25" width="10" height="43" fill="var(--xp-text-3)" opacity="0.45" />
+              <rect x="130" y="44" width="10" height="24" fill="var(--xp-text-3)" opacity="0.45" />
+              <text x="110" y="82" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">柱子挤成一团，看不出趋势关系</text>
+            </svg>
+          </div>
+          <div class="xp-attn-box highlight">
+            <div class="xp-attn-title">正确示范：用散点图看两列数字关系</div>
+            <svg viewBox="0 0 220 90" class="xp-svg" role="img" aria-label="散点图清晰呈现正相关趋势">
+              <line x1="22" y1="68" x2="202" y2="68" stroke="var(--xp-border)" stroke-width="1.2" />
+              <line x1="22" y1="14" x2="22" y2="68" stroke="var(--xp-border)" stroke-width="1.2" />
+              <line x1="30" y1="60" x2="188" y2="20" stroke="var(--xp-brand)" stroke-width="1.4" stroke-dasharray="4 3" />
+              <circle cx="42" cy="56" r="3.5" fill="var(--xp-brand)" />
+              <circle cx="64" cy="50" r="3.5" fill="var(--xp-brand)" />
+              <circle cx="88" cy="46" r="3.5" fill="var(--xp-brand)" />
+              <circle cx="110" cy="39" r="3.5" fill="var(--xp-brand)" />
+              <circle cx="136" cy="31" r="3.5" fill="var(--xp-brand)" />
+              <circle cx="162" cy="28" r="3.5" fill="var(--xp-brand)" />
+              <circle cx="182" cy="21" r="3.5" fill="var(--xp-brand)" />
+              <text x="112" y="82" text-anchor="middle" font-size="10.5" fill="var(--xp-brand)">3 秒看懂：人均收入越高，得分越靠右上</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15. D2: App 3 Layers (Face + Brain + Diary) -->
+    <div v-else-if="mode === 'app-layers'">
+      <div class="xp-lab-head">
+        <strong>通俗解剖 · 任何软件都由“脸 + 大脑 + 日记本”三层组成</strong>
+        <span>点击下面三层，看懂 AI 帮你写代码时到底在写什么</span>
+      </div>
+      <svg viewBox="0 0 460 104" class="xp-svg" style="margin-bottom: 12px;" role="img" aria-label="软件三层结构：脸界面、大脑逻辑、日记本数据示意图">
+        <rect x="14" y="20" width="128" height="62" rx="10" :fill="activeAppLayer === 'face' ? 'var(--xp-brand-soft)' : 'var(--xp-surface)'" :stroke="activeAppLayer === 'face' ? 'var(--xp-brand)' : 'var(--xp-border)'" />
+        <text x="78" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--xp-brand)">脸 · 界面（前端）</text>
+        <text x="78" y="65" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">按钮 / 页面 / 图表</text>
+        <path d="M144 51 H166" stroke="var(--xp-text-3)" stroke-width="1.6" />
+        <rect x="168" y="20" width="128" height="62" rx="10" :fill="activeAppLayer === 'brain' ? 'var(--xp-teal-soft)' : 'var(--xp-surface)'" :stroke="activeAppLayer === 'brain' ? 'var(--xp-teal)' : 'var(--xp-border)'" />
+        <text x="232" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--xp-teal)">大脑 · 逻辑（后端）</text>
+        <text x="232" y="65" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">计算 / 规则 / 调 AI</text>
+        <path d="M298 51 H320" stroke="var(--xp-text-3)" stroke-width="1.6" />
+        <rect x="322" y="20" width="124" height="62" rx="10" :fill="activeAppLayer === 'diary' ? 'var(--xp-amber-soft)' : 'var(--xp-surface)'" :stroke="activeAppLayer === 'diary' ? 'var(--xp-amber)' : 'var(--xp-border)'" />
+        <text x="384" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--xp-amber)">日记本 · 数据存储</text>
+        <text x="384" y="65" text-anchor="middle" font-size="10.5" fill="var(--xp-text-3)">本地缓存 / 数据库</text>
+      </svg>
+      <div class="xp-seg-row" role="group" aria-label="软件三层结构切换">
+        <button
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activeAppLayer === 'face' }"
+          @click="activeAppLayer = 'face'"
+        >
+          1. 脸（界面）
+        </button>
+        <button
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activeAppLayer === 'brain' }"
+          @click="activeAppLayer = 'brain'"
+        >
+          2. 大脑（逻辑）
+        </button>
+        <button
+          type="button"
+          class="xp-seg-btn"
+          :class="{ active: activeAppLayer === 'diary' }"
+          @click="activeAppLayer = 'diary'"
+        >
+          3. 日记本（数据）
+        </button>
+      </div>
+      <div class="xp-lab-detail">
+        <div class="xp-detail-top">
+          <strong>{{ curAppLayer.title }}</strong>
+          <span class="xp-detail-pill">{{ curAppLayer.role }}</span>
+        </div>
+        <p>{{ curAppLayer.detail }}</p>
+        <p class="xp-sample-line">{{ curAppLayer.boundary }}</p>
+      </div>
     </div>
   </div>
 </template>

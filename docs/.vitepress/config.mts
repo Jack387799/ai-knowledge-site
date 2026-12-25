@@ -61,7 +61,8 @@ export default defineConfig({
           items: [
             { text: '21 AI + 办公提效全攻略', link: '/kb/office-efficiency' },
             { text: '22 AI + 内容创作与去 AI 味', link: '/kb/content-creation' },
-            { text: '23 AI 图像与视频描述词公式', link: '/kb/image-video-guide' }
+            { text: '23 AI 图像与视频描述词公式', link: '/kb/image-video-guide' },
+            { text: '24 AI 数据分析与可视化入门', link: '/kb/data-analysis' }
           ]
         },
         {
