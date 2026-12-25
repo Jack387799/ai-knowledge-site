@@ -76,10 +76,12 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: '00 提示词入门心法', link: '/prompts/' },
+            { text: '05 AI 提示词广场（筛选/复制）', link: '/prompts/square' },
             { text: '10 写作与去 AI 味模板', link: '/prompts/writing' },
             { text: '20 办公、Excel 与 PPT 模板', link: '/prompts/office' },
             { text: '30 学习、精读与调研模板', link: '/prompts/learning' },
-            { text: '40 图像、视频与建站模板', link: '/prompts/creative' }
+            { text: '40 图像、视频与建站模板', link: '/prompts/creative' },
+            { text: '50 全网开源 Prompt 与 Skills 宝库', link: '/prompts/awesome-repos' }
           ]
         }
       ],

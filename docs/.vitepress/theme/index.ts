@@ -5,6 +5,7 @@ import ToolsDirectory from './components/ToolsDirectory.vue'
 import HomeShowcase from './components/HomeShowcase.vue'
 import ChatCompare from './components/ChatCompare.vue'
 import FlowSteps from './components/FlowSteps.vue'
+import PromptSquare from './components/PromptSquare.vue'
 import './custom.css'
 
 export default {
@@ -15,5 +16,6 @@ export default {
     app.component('HomeShowcase', HomeShowcase)
     app.component('ChatCompare', ChatCompare)
     app.component('FlowSteps', FlowSteps)
+    app.component('PromptSquare', PromptSquare)
   }
 } satisfies Theme

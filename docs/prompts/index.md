@@ -58,10 +58,12 @@ const promptCompare = {
 
 ## 三、按左侧分类直接找模板
 
+* **[05 AI 提示词广场（交互筛选）](/prompts/square)** —— 15 个高价值原创模板，支持分类筛选与一键复制
 * **[10 写作与去 AI 味模板](/prompts/writing)** —— 含 4 层去 AI 味洗稿、口语化改写、爆款标题与挑剔审校者
 * **[20 办公、Excel 与 PPT 模板](/prompts/office)** —— 会议纪要转待办、大白话求公式、汇报大纲、周报整理
 * **[30 学习、精读与调研模板](/prompts/learning)** —— 含苏格拉底追问、横纵深度研究法、零黑话故事拆解、防胡编精读
 * **[40 图像、视频与建站模板](/prompts/creative)** —— 5 要素画面公式、60 秒口播脚本、做单页小工具
+* **[50 全网开源 Prompt 与 Skills 宝库](/prompts/awesome-repos)** —— 卡兹克、李继刚、乔木、宝玉、歸藏与 Prompts.chat 等开源导航
 
 ---
 

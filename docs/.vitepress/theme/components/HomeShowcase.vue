@@ -39,11 +39,11 @@
         <a class="showcase-more" href="/resources/">查看全部学习资源 →</a>
       </div>
       <div class="picks-grid">
-        <a class="pick-card" href="/prompts/">
+        <a class="pick-card" href="/prompts/square">
           <div>
-            <div class="pick-tag">独立专区 · AI 提示词</div>
-            <h4>4 大场景可复制模板</h4>
-            <p>拆分成写作去 AI 味、办公表格、学习精读、图像视频 4 个子页面，随查随用。</p>
+            <div class="pick-tag">独立专区 · AI 提示词广场</div>
+            <h4>15+ 高价值模板 & 开源宝库</h4>
+            <p>支持按学习、研究、写作、办公、创业分类筛选与一键复制，并收录卡兹克/李继刚等开源入口。</p>
           </div>
         </a>
         <a class="pick-card" href="/agent/">
