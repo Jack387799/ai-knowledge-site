@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EFF6FF"/>
+    </linearGradient>
+    <linearGradient id="canvasGrad" x1="480" y1="120" x2="840" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#1E3A8A" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+  <rect width="960" height="540" rx="20" fill="url(#bg)"/>
+  <circle cx="660" cy="270" r="190" fill="#DBEAFE" opacity="0.4"/>
+
+  <!-- Left: 5 Prompt Formula Blocks -->
+  <g filter="url(#shadow)">
+    <rect x="92" y="114" width="276" height="312" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <rect x="116" y="140" width="120" height="12" rx="6" fill="#1E293B" opacity="0.8"/>
+
+    <rect x="116" y="172" width="228" height="38" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+    <circle cx="136" cy="191" r="8" fill="#2563EB"/>
+    <rect x="154" y="186" width="130" height="10" rx="5" fill="#2563EB" opacity="0.7"/>
+
+    <rect x="116" y="220" width="228" height="38" rx="10" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.5"/>
+    <circle cx="136" cy="239" r="8" fill="#6366F1"/>
+    <rect x="154" y="234" width="150" height="10" rx="5" fill="#6366F1" opacity="0.7"/>
+
+    <rect x="116" y="268" width="228" height="38" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+    <circle cx="136" cy="287" r="8" fill="#10B981"/>
+    <rect x="154" y="282" width="110" height="10" rx="5" fill="#10B981" opacity="0.7"/>
+
+    <rect x="116" y="316" width="228" height="38" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+    <circle cx="136" cy="335" r="8" fill="#F59E0B"/>
+    <rect x="154" y="330" width="140" height="10" rx="5" fill="#F59E0B" opacity="0.8"/>
+
+    <rect x="116" y="364" width="228" height="38" rx="10" fill="#FDF2F8" stroke="#FBCFE8" stroke-width="1.5"/>
+    <circle cx="136" cy="383" r="8" fill="#EC4899"/>
+    <rect x="154" y="378" width="124" height="10" rx="5" fill="#EC4899" opacity="0.7"/>
+  </g>
+
+  <!-- Right: Generated Visual Canvas + Video Frame -->
+  <g filter="url(#shadow)">
+    <rect x="448" y="114" width="420" height="312" rx="22" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2.5"/>
+    <rect x="472" y="138" width="372" height="214" rx="16" fill="url(#canvasGrad)"/>
+    <!-- Stylized Landscape + Sun inside Canvas -->
+    <circle cx="770" cy="196" r="28" fill="#FEF08A" opacity="0.9"/>
+    <path d="M472 310L568 232L656 296L736 244L844 326V352H472V310Z" fill="#FFFFFF" opacity="0.25"/>
+    <path d="M472 332L596 266L696 320L786 276L844 324V352H472V332Z" fill="#FFFFFF" opacity="0.45"/>
+    <!-- Video timeline bar -->
+    <rect x="472" y="372" width="372" height="32" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+    <circle cx="496" cy="388" r="10" fill="#2563EB"/>
+    <path d="M493 383L501 388L493 393V383Z" fill="#FFFFFF"/>
+    <rect x="520" y="384" width="220" height="8" rx="4" fill="#E2E8F0"/>
+    <rect x="520" y="384" width="132" height="8" rx="4" fill="#2563EB"/>
+    <circle cx="652" cy="388" r="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  </g>
+
+  <path d="M376 270H440" stroke="#60A5FA" stroke-width="3" stroke-dasharray="6 6"/>
+</svg>

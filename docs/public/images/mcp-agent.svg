@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="core" x1="400" y1="190" x2="560" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#1E3A8A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+  <rect width="960" height="540" rx="20" fill="url(#bg)"/>
+  <circle cx="480" cy="270" r="200" fill="#DBEAFE" opacity="0.35"/>
+
+  <!-- Connectors -->
+  <path d="M270 165L415 242" stroke="#60A5FA" stroke-width="3" stroke-dasharray="6 6"/>
+  <path d="M270 375L415 298" stroke="#60A5FA" stroke-width="3" stroke-dasharray="6 6"/>
+  <path d="M690 165L545 242" stroke="#60A5FA" stroke-width="3" stroke-dasharray="6 6"/>
+  <path d="M690 375L545 298" stroke="#60A5FA" stroke-width="3" stroke-dasharray="6 6"/>
+
+  <!-- Center Agent Hub -->
+  <g filter="url(#shadow)">
+    <rect x="400" y="190" width="160" height="160" rx="34" fill="url(#core)"/>
+    <path d="M480 226L490 258L522 268L490 278L480 310L470 278L438 268L470 258L480 226Z" fill="#FFFFFF"/>
+    <circle cx="516" cy="232" r="7" fill="#93C5FD"/>
+  </g>
+
+  <!-- 4 Peripheral Nodes: Files, Browser, Calendar/Mail, Skills SOP -->
+  <g filter="url(#shadow)">
+    <rect x="108" y="114" width="168" height="92" rx="16" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="2"/>
+    <rect x="128" y="136" width="38" height="48" rx="8" fill="#EFF6FF"/>
+    <rect x="180" y="142" width="74" height="10" rx="5" fill="#2563EB"/>
+    <rect x="180" y="162" width="56" height="8" rx="4" fill="#94A3B8" opacity="0.6"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="108" y="334" width="168" height="92" rx="16" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+    <circle cx="147" cy="380" r="22" fill="#EEF2FF"/>
+    <circle cx="147" cy="380" r="10" stroke="#6366F1" stroke-width="2.5"/>
+    <rect x="182" y="366" width="72" height="10" rx="5" fill="#6366F1"/>
+    <rect x="182" y="386" width="54" height="8" rx="4" fill="#94A3B8" opacity="0.6"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="684" y="114" width="168" height="92" rx="16" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="2"/>
+    <rect x="704" y="136" width="44" height="48" rx="10" fill="#ECFDF5"/>
+    <path d="M716 160L723 167L736 153" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="762" y="142" width="70" height="10" rx="5" fill="#10B981"/>
+    <rect x="762" y="162" width="54" height="8" rx="4" fill="#94A3B8" opacity="0.6"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="684" y="334" width="168" height="92" rx="16" fill="#FFFFFF" stroke="#FDE68A" stroke-width="2"/>
+    <rect x="704" y="356" width="44" height="48" rx="10" fill="#FFFBEB"/>
+    <rect x="714" y="368" width="24" height="6" rx="3" fill="#F59E0B"/>
+    <rect x="714" y="380" width="24" height="6" rx="3" fill="#F59E0B"/>
+    <rect x="714" y="392" width="16" height="6" rx="3" fill="#F59E0B"/>
+    <rect x="762" y="366" width="70" height="10" rx="5" fill="#D97706"/>
+    <rect x="762" y="386" width="54" height="8" rx="4" fill="#94A3B8" opacity="0.6"/>
+  </g>
+</svg>

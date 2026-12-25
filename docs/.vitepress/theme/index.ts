@@ -3,6 +3,8 @@ import type { Theme } from 'vitepress'
 import ToolCardGrid from './components/ToolCardGrid.vue'
 import ToolsDirectory from './components/ToolsDirectory.vue'
 import HomeShowcase from './components/HomeShowcase.vue'
+import ChatCompare from './components/ChatCompare.vue'
+import FlowSteps from './components/FlowSteps.vue'
 import './custom.css'
 
 export default {
@@ -11,5 +13,7 @@ export default {
     app.component('ToolCardGrid', ToolCardGrid)
     app.component('ToolsDirectory', ToolsDirectory)
     app.component('HomeShowcase', HomeShowcase)
+    app.component('ChatCompare', ChatCompare)
+    app.component('FlowSteps', FlowSteps)
   }
 } satisfies Theme
