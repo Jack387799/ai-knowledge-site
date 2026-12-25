@@ -770,3 +770,79 @@
   font-weight: 500;
   box-shadow: 0 10px 26px rgba(37, 99, 235, 0.28);
 }
+
+
+/* MathInteractive Lab */
+.vp-doc .math-lab {
+  margin: 20px 0 28px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc .math-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.vp-doc .math-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.vp-doc .math-canvas-wrap {
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background: #ffffff;
+  padding: 8px;
+}
+
+.dark .vp-doc .math-canvas-wrap {
+  background: #0f172a;
+}
+
+.vp-doc .math-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.vp-doc .math-formula {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--vp-c-brand-1);
+  margin-bottom: 12px;
+}
+
+.vp-doc .math-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--vp-c-text-1);
+}
+
+.vp-doc .math-slider input[type='range'] {
+  width: 100%;
+  accent-color: var(--vp-c-brand-1);
+}
+
+.vp-doc .math-readout {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  font-size: 13px;
+}
+
+.vp-doc .math-readout p {
+  margin: 4px 0 !important;
+  line-height: 1.55 !important;
+}

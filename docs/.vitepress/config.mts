@@ -23,6 +23,7 @@ export default defineConfig({
       { text: 'AI 知识库', link: '/kb/' },
       { text: 'AI 提示词', link: '/prompts/' },
       { text: 'MCP & Agent', link: '/agent/' },
+      { text: 'AI + 教育', link: '/edu/' },
       { text: '学习资源', link: '/resources/' }
     ],
     sidebar: {
@@ -166,6 +167,20 @@ export default defineConfig({
             { text: '5 大高频应用场景清单', link: '/resources/use-cases' },
             { text: '新手常见问题 FAQ', link: '/resources/faq' },
             { text: '关于本站', link: '/resources/about' }
+          ]
+        }
+      ],
+      '/edu/': [
+        {
+          text: 'AI + 教育特色专区',
+          collapsed: false,
+          items: [
+            { text: '专区总览与使用红线', link: '/edu/' },
+            { text: '01 大学生学习（上）：高数/教材/英语', link: '/edu/student-math-english' },
+            { text: '02 大学生学习（下）：文献/论文/导图', link: '/edu/student-research' },
+            { text: '03 教师教学（上）：教学设计/课件/提问', link: '/edu/teacher-design' },
+            { text: '04 教师教学（下）：可视化/作业/评价', link: '/edu/teacher-eval-visual' },
+            { text: '05 交互式数学实验室（可拖动）', link: '/edu/math-lab' }
           ]
         }
       ]
