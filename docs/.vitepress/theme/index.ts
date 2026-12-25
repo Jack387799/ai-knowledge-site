@@ -1,3 +1,4 @@
+import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import ToolCardGrid from './components/ToolCardGrid.vue'
@@ -10,11 +11,24 @@ import PromptSquare from './components/PromptSquare.vue'
 import MathInteractive from './components/MathInteractive.vue'
 import RedirectNotice from './components/RedirectNotice.vue'
 import AiConceptsLab from './components/AiConceptsLab.vue'
+import NavAuthButton from './components/NavAuthButton.vue'
+import ArticleLearningBar from './components/ArticleLearningBar.vue'
+import AuthView from './components/AuthView.vue'
+import AccountCenter from './components/AccountCenter.vue'
+import AdminDashboard from './components/AdminDashboard.vue'
+import StudyPlanManager from './components/StudyPlanManager.vue'
+import FeedbackBox from './components/FeedbackBox.vue'
 import './tokens.css'
 import './custom.css'
 
 export default {
   extends: DefaultTheme,
+  Layout() {
+    return h(DefaultTheme.Layout, null, {
+      'nav-bar-content-after': () => h(NavAuthButton),
+      'doc-after': () => h(ArticleLearningBar)
+    })
+  },
   enhanceApp({ app }) {
     app.component('ToolCardGrid', ToolCardGrid)
     app.component('ToolsDirectory', ToolsDirectory)
@@ -26,5 +40,10 @@ export default {
     app.component('MathInteractive', MathInteractive)
     app.component('RedirectNotice', RedirectNotice)
     app.component('AiConceptsLab', AiConceptsLab)
+    app.component('AuthView', AuthView)
+    app.component('AccountCenter', AccountCenter)
+    app.component('AdminDashboard', AdminDashboard)
+    app.component('StudyPlanManager', StudyPlanManager)
+    app.component('FeedbackBox', FeedbackBox)
   }
 } satisfies Theme

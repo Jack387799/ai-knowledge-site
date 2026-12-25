@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { apiRequest, useSession } from '../lib/api'
 
 type TabKey = 'quadratic' | 'derivative' | 'probability'
 const activeTab = ref<TabKey>('quadratic')
@@ -148,6 +149,156 @@ const probPath = computed(() => {
     })
     .join(' ')
 })
+
+// --- 4. 实验记录与学习笔记保存 ---
+interface SavedMathExp {
+  id: string
+  experiment_key: string
+  title: string
+  params_json: string
+  notes: string
+  is_completed: number
+  updated_at: string
+}
+
+const EXP_LOCAL_KEY = 'xp_studio_math_experiments_v1'
+const { user, refreshSession } = useSession()
+const expNotes = ref('')
+const expCompleted = ref(false)
+const savedExps = ref<SavedMathExp[]>([])
+const expToast = ref('')
+
+function showExpToast(msg: string) {
+  expToast.value = msg
+  setTimeout(() => {
+    if (expToast.value === msg) expToast.value = ''
+  }, 2400)
+}
+
+function currentParamsPayload() {
+  if (activeTab.value === 'quadratic') {
+    return {
+      key: 'quadratic',
+      title: `二次函数 y=${qa.value}x²+${qb.value}x+${qc.value}`,
+      params: { qa: qa.value, qb: qb.value, qc: qc.value }
+    }
+  }
+  if (activeTab.value === 'derivative') {
+    return {
+      key: 'derivative',
+      title: `导数切线 (${derivFunc.value}, x0=${dx0.value})`,
+      params: { derivFunc: derivFunc.value, dx0: dx0.value }
+    }
+  }
+  return {
+    key: 'probability',
+    title: `概率模拟 (${totalFlips.value}次, 正面率${(headsRate.value * 100).toFixed(1)}%)`,
+    params: { totalFlips: totalFlips.value, headsCount: headsCount.value }
+  }
+}
+
+async function loadSavedExperiments() {
+  const u = await refreshSession()
+  if (u) {
+    const res = await apiRequest<{ items: SavedMathExp[] }>('/api/edu/experiments')
+    if (res.ok) {
+      savedExps.value = res.data.items
+      return
+    }
+  }
+  try {
+    const raw = localStorage.getItem(EXP_LOCAL_KEY)
+    savedExps.value = raw ? JSON.parse(raw) : []
+  } catch {
+    savedExps.value = []
+  }
+}
+
+async function saveCurrentExperiment() {
+  const cur = currentParamsPayload()
+  const paramsJson = JSON.stringify(cur.params)
+  if (user.value) {
+    const res = await apiRequest<{ item: SavedMathExp }>('/api/edu/experiments', {
+      method: 'POST',
+      body: JSON.stringify({
+        experimentKey: cur.key,
+        title: cur.title,
+        paramsJson,
+        notes: expNotes.value.trim(),
+        isCompleted: expCompleted.value
+      })
+    })
+    if (!res.ok) {
+      showExpToast(res.message)
+      return
+    }
+    savedExps.value.unshift(res.data.item)
+    showExpToast('实验参数与笔记已保存到云端账户')
+  } else {
+    const item: SavedMathExp = {
+      id: `local-${Date.now()}`,
+      experiment_key: cur.key,
+      title: cur.title,
+      params_json: paramsJson,
+      notes: expNotes.value.trim(),
+      is_completed: expCompleted.value ? 1 : 0,
+      updated_at: new Date().toISOString()
+    }
+    savedExps.value.unshift(item)
+    try {
+      localStorage.setItem(EXP_LOCAL_KEY, JSON.stringify(savedExps.value.slice(0, 30)))
+    } catch {
+      // ignore
+    }
+    showExpToast('已保存到本机浏览器（登录后可云端同步）')
+  }
+}
+
+function restoreExperiment(exp: SavedMathExp) {
+  try {
+    const p = JSON.parse(exp.params_json) as Record<string, unknown>
+    if (exp.experiment_key === 'quadratic') {
+      activeTab.value = 'quadratic'
+      if (typeof p.qa === 'number') qa.value = p.qa
+      if (typeof p.qb === 'number') qb.value = p.qb
+      if (typeof p.qc === 'number') qc.value = p.qc
+    } else if (exp.experiment_key === 'derivative') {
+      activeTab.value = 'derivative'
+      if (p.derivFunc === 'cubic' || p.derivFunc === 'quad') derivFunc.value = p.derivFunc
+      if (typeof p.dx0 === 'number') dx0.value = p.dx0
+    } else if (exp.experiment_key === 'probability') {
+      activeTab.value = 'probability'
+      if (typeof p.totalFlips === 'number') totalFlips.value = p.totalFlips
+      if (typeof p.headsCount === 'number') headsCount.value = p.headsCount
+    }
+    expNotes.value = exp.notes || ''
+    expCompleted.value = exp.is_completed === 1
+    showExpToast(`已恢复实验：${exp.title}`)
+  } catch {
+    showExpToast('参数解析失败')
+  }
+}
+
+async function deleteExperiment(id: string) {
+  if (user.value) {
+    const res = await apiRequest(`/api/edu/experiments/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    if (!res.ok) {
+      showExpToast(res.message)
+      return
+    }
+  }
+  savedExps.value = savedExps.value.filter((e) => e.id !== id)
+  if (!user.value) {
+    try {
+      localStorage.setItem(EXP_LOCAL_KEY, JSON.stringify(savedExps.value))
+    } catch {
+      // ignore
+    }
+  }
+  showExpToast('已删除实验记录')
+}
+
+onMounted(loadSavedExperiments)
 </script>
 
 <template>
@@ -349,6 +500,42 @@ const probPath = computed(() => {
         </p>
       </div>
     </div>
+
+    <!-- 实验收藏与笔记面板 -->
+    <div class="xp-exp-notebook">
+      <div class="xp-exp-head">
+        <strong>保存当前实验参数与学习笔记</strong>
+        <span>{{ user ? '已登录：保存至云端账户' : '未登录：保存至本机浏览器' }}</span>
+      </div>
+      <textarea
+        v-model="expNotes"
+        rows="2"
+        maxlength="1000"
+        placeholder="记录你的观察结论（例如：当 Δ=0 时抛物线顶点恰好落在 x 轴上）"
+      />
+      <div class="xp-exp-actions">
+        <label class="xp-exp-check">
+          <input v-model="expCompleted" type="checkbox" />
+          标记该实验已完成探究
+        </label>
+        <button type="button" class="xp-exp-save" @click="saveCurrentExperiment">保存实验记录</button>
+      </div>
+      <div v-if="expToast" class="xp-exp-toast">{{ expToast }}</div>
+
+      <div v-if="savedExps.length > 0" class="xp-exp-list">
+        <div v-for="exp in savedExps" :key="exp.id" class="xp-exp-item">
+          <div>
+            <strong>{{ exp.title }}</strong>
+            <span v-if="exp.is_completed === 1" class="xp-exp-done">已完成</span>
+            <p v-if="exp.notes">{{ exp.notes }}</p>
+          </div>
+          <div class="xp-exp-btns">
+            <button type="button" @click="restoreExperiment(exp)">恢复参数</button>
+            <button type="button" class="del" @click="deleteExperiment(exp.id)">删除</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -477,6 +664,30 @@ const probPath = computed(() => {
   color: var(--xp-teal) !important;
   font-weight: 500;
 }
+
+.xp-exp-notebook {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: var(--xp-radius-card);
+  border: 1px solid var(--xp-border);
+  background: var(--xp-bg);
+  display: grid;
+  gap: 10px;
+}
+.xp-exp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.xp-exp-head span { font-size: 12.5px; color: var(--xp-text-3); }
+.xp-exp-notebook textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--xp-border); background: var(--xp-surface); color: var(--xp-text-1); font-size: 13.5px; }
+.xp-exp-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.xp-exp-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; cursor: pointer; }
+.xp-exp-save { padding: 7px 14px; border-radius: 8px; border: none; background: var(--xp-brand); color: var(--xp-brand-ink); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.xp-exp-toast { font-size: 13px; color: var(--xp-brand); font-weight: 600; }
+.xp-exp-list { display: grid; gap: 8px; margin-top: 6px; }
+.xp-exp-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--xp-border); background: var(--xp-surface); }
+.xp-exp-item p { margin: 4px 0 0 !important; font-size: 13px !important; color: var(--xp-text-2); }
+.xp-exp-done { margin-left: 8px; font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--xp-brand-soft); color: var(--xp-brand); }
+.xp-exp-btns { display: flex; gap: 6px; }
+.xp-exp-btns button { padding: 5px 10px; border-radius: 7px; border: 1px solid var(--xp-border); background: var(--xp-bg); color: var(--xp-text-1); font-size: 12.5px; cursor: pointer; }
+.xp-exp-btns button.del { color: #b91c1c; border-color: #fecaca; }
 
 @media (max-width: 820px) {
   .xp-math-grid {

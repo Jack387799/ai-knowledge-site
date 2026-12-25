@@ -184,6 +184,7 @@ export default defineConfig({
             { text: '资源总览', link: '/resources/' },
             { text: '5 大高频应用场景清单', link: '/resources/use-cases' },
             { text: '新手常见问题 FAQ', link: '/resources/faq' },
+            { text: '隐私与数据说明', link: '/resources/privacy' },
             { text: '关于本站', link: '/resources/about' }
           ]
         }
@@ -198,7 +199,8 @@ export default defineConfig({
             { text: '02 大学生学习（下）：文献/论文/导图', link: '/edu/student-research' },
             { text: '03 教师教学（上）：教学设计/课件/提问', link: '/edu/teacher-design' },
             { text: '04 教师教学（下）：可视化/作业/评价', link: '/edu/teacher-eval-visual' },
-            { text: '05 交互式数学实验室（可拖动）', link: '/edu/math-lab' }
+            { text: '05 交互式数学实验室（可拖动）', link: '/edu/math-lab' },
+            { text: '06 个人学习计划管理器', link: '/edu/study-planner' }
           ]
         }
       ]

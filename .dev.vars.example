@@ -1,0 +1,9 @@
+# 本地开发环境变量示例（复制为 .dev.vars 后使用，切勿将真实密钥提交到 Git）
+# 管理员邮箱白名单（逗号分隔，注册或登录时自动匹配，或通过 D1 SQL 授权）
+ADMIN_EMAILS=admin@example.com
+
+# 可选：Cloudflare Turnstile 密钥（留空时本地开发跳过人机校验，生产环境建议配置）
+TURNSTILE_SECRET_KEY=
+
+# 可选：Turnstile 前端站点公钥（通过 VitePress 构建环境变量传入）
+VITE_TURNSTILE_SITE_KEY=

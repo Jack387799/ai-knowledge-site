@@ -7,10 +7,15 @@
   "scripts": {
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "cf:dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply xp-studio-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply xp-studio-db --remote"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "vitepress": "^1.6.3",
-    "vue": "^3.5.13"
+    "vue": "^3.5.13",
+    "wrangler": "^4.177.0"
   }
 }

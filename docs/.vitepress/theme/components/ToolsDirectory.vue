@@ -2,6 +2,12 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import type { ToolItem } from '../../../data/tools'
 import ToolLogo from './ToolLogo.vue'
+import {
+  apiRequest,
+  readLocalExtraFavorites,
+  useSession,
+  writeLocalExtraFavorites
+} from '../lib/api'
 
 const props = defineProps<{
   tools: ToolItem[]
@@ -22,6 +28,71 @@ const keyword = ref('')
 const activeTool = ref<ToolItem | null>(null)
 const closeBtnRef = ref<HTMLButtonElement | null>(null)
 let lastTriggerEl: HTMLElement | null = null
+const { user, cloudFavorites, refreshCloudFavorites } = useSession()
+const favToast = ref('')
+const localToolFavIds = ref<Set<string>>(new Set())
+
+function isToolFavorited(name: string): boolean {
+  if (user.value) {
+    return cloudFavorites.value.some((f) => f.resource_type === 'tool' && f.resource_id === name)
+  }
+  return localToolFavIds.value.has(name)
+}
+
+async function toggleToolFavorite(item: ToolItem) {
+  const removing = isToolFavorited(item.name)
+  if (user.value) {
+    if (removing) {
+      const res = await apiRequest(
+        `/api/favorites/${encodeURIComponent(item.name)}?type=tool`,
+        { method: 'DELETE' }
+      )
+      if (!res.ok) {
+        favToast.value = res.message
+        return
+      }
+      favToast.value = '已取消工具收藏'
+    } else {
+      const res = await apiRequest('/api/favorites', {
+        method: 'POST',
+        body: JSON.stringify({
+          resourceType: 'tool',
+          resourceId: item.name,
+          title: item.name,
+          url: '/tools/'
+        })
+      })
+      if (!res.ok) {
+        favToast.value = res.message
+        return
+      }
+      favToast.value = '已收藏到云端账户'
+    }
+    await refreshCloudFavorites()
+  } else {
+    const extras = readLocalExtraFavorites()
+    const idx = extras.findIndex((f) => f.resource_type === 'tool' && f.resource_id === item.name)
+    if (idx >= 0) {
+      extras.splice(idx, 1)
+      localToolFavIds.value.delete(item.name)
+      favToast.value = '已取消本机收藏'
+    } else {
+      extras.unshift({
+        resource_type: 'tool',
+        resource_id: item.name,
+        title: item.name,
+        url: '/tools/',
+        created_at: new Date().toISOString()
+      })
+      localToolFavIds.value.add(item.name)
+      favToast.value = '已收藏到本机（登录后可云端同步）'
+    }
+    writeLocalExtraFavorites(extras)
+  }
+  setTimeout(() => {
+    favToast.value = ''
+  }, 2200)
+}
 
 const hasFilters = computed(
   () =>
@@ -96,6 +167,11 @@ function priceClass(price: ToolItem['price']) {
 async function openDrawer(item: ToolItem, event: Event) {
   lastTriggerEl = event.currentTarget as HTMLElement
   activeTool.value = item
+  favToast.value = ''
+  apiRequest('/api/analytics/hit', {
+    method: 'POST',
+    body: JSON.stringify({ metricType: 'tool_view', targetKey: item.name })
+  })
   await nextTick()
   closeBtnRef.value?.focus()
 }
@@ -135,6 +211,10 @@ function onKeydown(e: KeyboardEvent) {
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  const extras = readLocalExtraFavorites()
+  localToolFavIds.value = new Set(
+    extras.filter((f) => f.resource_type === 'tool').map((f) => f.resource_id)
+  )
   const targetName = new URLSearchParams(window.location.search).get('tool')
   if (targetName) {
     const found = props.tools.find((t) => t.name === targetName)
@@ -339,6 +419,15 @@ onUnmounted(() => {
           >
             前往官方网站 ↗
           </a>
+          <button
+            type="button"
+            class="xp-pill"
+            :class="{ active: isToolFavorited(activeTool.name) }"
+            @click="toggleToolFavorite(activeTool)"
+          >
+            {{ isToolFavorited(activeTool.name) ? '★ 已收藏工具' : '☆ 收藏工具' }}
+          </button>
+          <span v-if="favToast" style="font-size: 12.5px; color: var(--xp-brand); margin-left: 6px;">{{ favToast }}</span>
         </div>
       </div>
     </div>
