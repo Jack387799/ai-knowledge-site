@@ -1,5 +1,6 @@
 ---
 aside: false
+title: 05 AI 提示词广场
 ---
 
 <script setup>
