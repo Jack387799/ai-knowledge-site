@@ -109,13 +109,40 @@ function closeDrawer() {
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && activeTool.value) {
+  if (!activeTool.value) return
+  if (e.key === 'Escape') {
     closeDrawer()
+    return
+  }
+  if (e.key === 'Tab') {
+    const drawer = document.querySelector('.xp-drawer')
+    if (!drawer) return
+    const focusables = Array.from(
+      drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, textarea, [tabindex]:not([tabindex="-1"])')
+    )
+    if (focusables.length === 0) return
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
   }
 }
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  const targetName = new URLSearchParams(window.location.search).get('tool')
+  if (targetName) {
+    const found = props.tools.find((t) => t.name === targetName)
+    if (found) {
+      activeTool.value = found
+      nextTick(() => closeBtnRef.value?.focus())
+    }
+  }
 })
 
 onUnmounted(() => {

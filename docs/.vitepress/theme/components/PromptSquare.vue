@@ -53,6 +53,14 @@ function showToast(msg: string) {
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  const targetId = new URLSearchParams(window.location.search).get('prompt')
+  if (targetId) {
+    const found = props.items.find((p) => p.id === targetId)
+    if (found) {
+      activePrompt.value = found
+      nextTick(() => closeBtnRef.value?.focus())
+    }
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
@@ -155,8 +163,27 @@ function closeDrawer() {
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && activePrompt.value) {
+  if (!activePrompt.value) return
+  if (e.key === 'Escape') {
     closeDrawer()
+    return
+  }
+  if (e.key === 'Tab') {
+    const drawer = document.querySelector('.xp-drawer')
+    if (!drawer) return
+    const focusables = Array.from(
+      drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, textarea, [tabindex]:not([tabindex="-1"])')
+    )
+    if (focusables.length === 0) return
+    const first = focusables[0]
+    const last = focusables[focusables.length - 1]
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
   }
 }
 
@@ -169,6 +196,13 @@ async function copyText(text: string, id: string) {
       if (copiedId.value === id) copiedId.value = ''
     }, 2000)
   } catch {
+    if (!activePrompt.value) {
+      const target = props.items.find((p) => p.id === id)
+      if (target) {
+        activePrompt.value = target
+        await nextTick()
+      }
+    }
     manualSelectPrompt.value = true
     showToast('自动复制受限，请在下方文本框中手动全选复制')
   }
@@ -238,7 +272,7 @@ async function copyText(text: string, id: string) {
         <div>
           <div class="xp-prompt-head">
             <span v-if="selectedCategory === '全部'" class="xp-badge freemium">{{ item.category }}</span>
-            <span v-else class="xp-prompt-model-hint">{{ item.models }}</span>
+            <span v-else class="xp-prompt-model-hint">{{ item.model }}</span>
             <button
               type="button"
               class="xp-fav-btn"

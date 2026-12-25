@@ -1,41 +1,45 @@
 :root {
-  /* Brand & Accent */
-  --xp-brand: #2563eb;
-  --xp-brand-dark: #1d4ed8;
-  --xp-brand-soft: #eff6ff;
-  --xp-teal: #0f766e;
-  --xp-teal-soft: #f0fdfa;
+  /* Brand & Accent (Direction C + A Warm Editorial Education Palette) */
+  --xp-brand: #065f46;
+  --xp-brand-dark: #064e3b;
+  --xp-brand-ink: #ffffff;
+  --xp-brand-soft: #e6f4ef;
+  --xp-teal: #1e40af;
+  --xp-teal-soft: #eff6ff;
+  --xp-amber: #92400e;
+  --xp-amber-soft: #fef3c7;
 
-  /* Light Surfaces & Text */
-  --xp-bg: #f8fafc;
+  /* Light Surfaces & Text (Warm Paper) */
+  --xp-bg: #faf8f4;
   --xp-surface: #ffffff;
-  --xp-surface-2: #f1f5f9;
-  --xp-border: #e2e8f0;
-  --xp-text-1: #0f172a;
-  --xp-text-2: #334155;
-  --xp-text-3: #475569;
+  --xp-surface-2: #f2ede3;
+  --xp-border: #dfd8cb;
+  --xp-text-1: #1c1917;
+  --xp-text-2: #3f3a36;
+  --xp-text-3: #57514b;
 
   /* Typography */
   --xp-font-sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  --xp-font-serif: 'Songti SC', 'Noto Serif SC', Georgia, serif;
 
   /* Spacing & Radii */
-  --xp-max-w: 1180px;
-  --xp-article-w: 760px;
+  --xp-max-w: 1140px;
+  --xp-article-w: 740px;
   --xp-radius-btn: 9px;
   --xp-radius-card: 14px;
-  --xp-radius-panel: 20px;
-  --xp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
-  --xp-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06), 0 12px 32px rgba(15, 23, 42, 0.04);
+  --xp-radius-panel: 18px;
+  --xp-shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.04), 0 4px 12px rgba(28, 25, 23, 0.03);
+  --xp-shadow-md: 0 4px 16px rgba(28, 25, 23, 0.06), 0 12px 32px rgba(28, 25, 23, 0.04);
   --xp-transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Map to VitePress variables */
   --vp-font-family-base: var(--xp-font-sans);
   --vp-c-brand-1: var(--xp-brand);
   --vp-c-brand-2: var(--xp-brand-dark);
-  --vp-c-brand-3: #3b82f6;
+  --vp-c-brand-3: #047857;
   --vp-c-brand-soft: var(--xp-brand-soft);
-  --vp-c-bg: var(--xp-surface);
-  --vp-c-bg-soft: var(--xp-bg);
+  --vp-c-bg: var(--xp-bg);
+  --vp-c-bg-soft: var(--xp-surface);
   --vp-c-text-1: var(--xp-text-1);
   --vp-c-text-2: var(--xp-text-2);
   --vp-c-text-3: var(--xp-text-3);
@@ -43,21 +47,24 @@
 }
 
 .dark {
-  --xp-brand: #60a5fa;
-  --xp-brand-dark: #93c5fd;
-  --xp-brand-soft: rgba(96, 165, 250, 0.14);
-  --xp-teal: #2dd4bf;
-  --xp-teal-soft: rgba(45, 212, 191, 0.1);
+  --xp-brand: #34d399;
+  --xp-brand-dark: #6ee7b7;
+  --xp-brand-ink: #052e22;
+  --xp-brand-soft: rgba(52, 211, 153, 0.14);
+  --xp-teal: #60a5fa;
+  --xp-teal-soft: rgba(96, 165, 250, 0.14);
+  --xp-amber: #fbbf24;
+  --xp-amber-soft: rgba(251, 191, 36, 0.14);
 
-  --xp-bg: #0b1120;
-  --xp-surface: #111827;
-  --xp-surface-2: #1e293b;
-  --xp-border: #1e293b;
-  --xp-text-1: #f1f5f9;
-  --xp-text-2: #cbd5e1;
-  --xp-text-3: #a8b8cd;
-  --xp-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
-  --xp-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --xp-bg: #111318;
+  --xp-surface: #181b22;
+  --xp-surface-2: #222630;
+  --xp-border: #2e3340;
+  --xp-text-1: #f5f5f4;
+  --xp-text-2: #d6d3d1;
+  --xp-text-3: #b8b2aa;
+  --xp-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --xp-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
 
   --vp-c-bg: var(--xp-bg);
   --vp-c-bg-soft: var(--xp-surface);

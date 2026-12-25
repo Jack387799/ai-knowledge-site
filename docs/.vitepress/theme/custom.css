@@ -21,6 +21,19 @@ body {
   font-weight: 500;
 }
 
+@media (min-width: 768px) and (max-width: 1024px) {
+  .VPNavBarMenuLink {
+    padding: 0 7px !important;
+    font-size: 13px !important;
+  }
+  .VPNavBar .VPNavBarSearch {
+    padding-left: 10px !important;
+  }
+  .VPNavBar .DocSearch-Button {
+    padding: 0 8px !important;
+  }
+}
+
 .VPNavBarMenuLink.active {
   color: var(--xp-brand);
   font-weight: 600;
@@ -61,7 +74,8 @@ body {
 }
 
 .vp-doc h1 {
-  font-size: clamp(26px, 3vw, 34px);
+  font-family: var(--xp-font-serif);
+  font-size: clamp(26px, 3vw, 35px);
   line-height: 1.28;
   letter-spacing: -0.02em;
   color: var(--xp-text-1);
@@ -69,6 +83,7 @@ body {
 }
 
 .vp-doc h2 {
+  font-family: var(--xp-font-serif);
   font-size: clamp(20px, 2.2vw, 25px);
   line-height: 1.35;
   margin-top: 40px;

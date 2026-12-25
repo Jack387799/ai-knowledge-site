@@ -249,6 +249,9 @@ const probPath = computed(() => {
             <span v-if="qRoots.length === 0">无实数根（与 x 轴无交点）</span>
             <span v-else>{{ qRoots.map((r) => r.toFixed(2)).join(' , ') }}</span>
           </div>
+          <div v-if="Math.abs(qVertex!.x) > 5.5 || Math.abs(qVertex!.y) > 5.5" style="color: var(--xp-amber); font-weight: 600;">
+            视口提示：当前顶点或根位于标准坐标系 [-6, 6] 范围之外，请以右侧/上方数值为准。
+          </div>
         </div>
         <p class="xp-guide-q">
           引导思考：固定 a = 1、c = -3，只拖动 b 滑块时，红点（顶点）的运动轨迹是一条什么形状的曲线？
@@ -301,8 +304,11 @@ const probPath = computed(() => {
             <span v-else>f'(x₀) &lt; 0，函数在该点附近单调递减</span>
           </div>
         </div>
-        <p class="xp-guide-q">
+        <p v-if="derivFunc === 'cubic'" class="xp-guide-q">
           引导思考：对于 f(x) = x³/3 - x，为什么在 x₀ = -1 和 x₀ = 1 两处切线都是水平的，但一个是极大值、一个是极小值？
+        </p>
+        <p v-else class="xp-guide-q">
+          引导思考：对于 f(x) = 0.4x²，当 x₀ 从负半轴经过 0 移动到正半轴时，切线斜率 f'(x₀) = 0.8x₀ 如何从负变零再变正？
         </p>
       </div>
     </div>
@@ -329,6 +335,7 @@ const probPath = computed(() => {
           <svg viewBox="0 0 480 240" class="xp-math-svg" role="img" aria-label="抛硬币频率收敛折线图">
             <line x1="20" y1="120" x2="460" y2="120" stroke="var(--xp-teal)" stroke-width="1.6" stroke-dasharray="5 5" />
             <text x="24" y="114" font-size="11" fill="var(--xp-teal)">理论概率 0.50</text>
+            <text x="280" y="218" font-size="10.5" fill="var(--xp-text-3)">横轴：实验点击批次（非等比例累计样本量）</text>
             <line x1="20" y1="200" x2="460" y2="200" stroke="#94a3b8" stroke-width="1.2" />
             <path v-if="probPath" :d="probPath" fill="none" stroke="var(--xp-brand)" stroke-width="2.4" />
             <circle v-if="historyRates.length === 1" cx="240" :cy="200 - historyRates[0] * 160" r="4.5" fill="var(--xp-brand)" />
