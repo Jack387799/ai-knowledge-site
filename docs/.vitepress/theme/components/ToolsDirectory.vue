@@ -1,18 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-
-export interface DirectoryTool {
-  name: string
-  category: string
-  desc: string
-  url: string
-  price: '免费' | '免费+付费' | '付费'
-  direct?: boolean
-  color: string
-}
+import type { ToolItem } from '../../data/tools'
 
 const props = defineProps<{
-  tools: DirectoryTool[]
+  tools: ToolItem[]
 }>()
 
 const categories = computed(() => {
@@ -27,6 +18,7 @@ const selectedCategory = ref('全部')
 const onlyFree = ref(false)
 const onlyDirect = ref(false)
 const keyword = ref('')
+const expandedName = ref<string | null>(null)
 
 const filteredTools = computed(() => {
   const q = keyword.value.trim().toLowerCase()
@@ -41,7 +33,7 @@ const filteredTools = computed(() => {
       return false
     }
     if (q) {
-      const hay = `${item.name} ${item.desc} ${item.category}`.toLowerCase()
+      const hay = `${item.name} ${item.company} ${item.desc} ${item.category} ${item.audience} ${item.useCase}`.toLowerCase()
       if (!hay.includes(q)) return false
     }
     return true
@@ -49,8 +41,8 @@ const filteredTools = computed(() => {
 })
 
 const groupedTools = computed(() => {
-  const groups: { category: string; items: DirectoryTool[] }[] = []
-  const map = new Map<string, DirectoryTool[]>()
+  const groups: { category: string; items: ToolItem[] }[] = []
+  const map = new Map<string, ToolItem[]>()
   for (const item of filteredTools.value) {
     let list = map.get(item.category)
     if (!list) {
@@ -63,7 +55,7 @@ const groupedTools = computed(() => {
   return groups
 })
 
-function priceClass(price: DirectoryTool['price']) {
+function priceClass(price: ToolItem['price']) {
   if (price === '免费') return 'free'
   if (price === '付费') return 'paid'
   return 'freemium'
@@ -71,6 +63,10 @@ function priceClass(price: DirectoryTool['price']) {
 
 function getInitial(name: string) {
   return name.slice(0, 1).toUpperCase()
+}
+
+function toggleDetail(name: string) {
+  expandedName.value = expandedName.value === name ? null : name
 }
 </script>
 
@@ -82,9 +78,9 @@ function getInitial(name: string) {
           v-model="keyword"
           class="tools-search-input"
           type="search"
-          placeholder="搜索工具名称或用途（如：写作、视频、免费、编程）"
+          placeholder="搜索工具名、公司或场景（如：论文、数学、知识库、免费、编程）"
         />
-        <span class="tools-count">共显示 {{ filteredTools.length }} 个工具</span>
+        <span class="tools-count">共收录 {{ tools.length }} 款 · 当前显示 {{ filteredTools.length }} 款</span>
       </div>
       <div class="tools-filter-row">
         <button
@@ -121,15 +117,12 @@ function getInitial(name: string) {
     </div>
 
     <section v-for="group in groupedTools" :key="group.category">
-      <h2>{{ group.category }}</h2>
+      <h2>{{ group.category }}（{{ group.items.length }}）</h2>
       <div class="tool-grid">
-        <a
+        <div
           v-for="item in group.items"
           :key="item.name"
           class="tool-card"
-          :href="item.url"
-          target="_blank"
-          rel="noopener noreferrer"
         >
           <div>
             <div class="tool-card-top">
@@ -138,19 +131,36 @@ function getInitial(name: string) {
               </div>
               <div class="tool-card-title-wrap">
                 <span class="tool-card-title">{{ item.name }}</span>
+                <span class="tool-company">{{ item.company }}</span>
                 <div class="tool-badges">
                   <span class="tool-card-tag" :class="priceClass(item.price)">{{ item.price }}</span>
-                  <span v-if="item.direct" class="tool-card-tag direct">国内直连</span>
+                  <span class="tool-card-tag" :class="item.direct ? 'direct' : 'net-need'">
+                    {{ item.direct ? '国内直连' : '需网络工具' }}
+                  </span>
                 </div>
               </div>
             </div>
             <p class="tool-card-desc">{{ item.desc }}</p>
+            <p class="tool-audience"><strong>适合：</strong>{{ item.audience }}</p>
+
+            <div v-if="expandedName === item.name" class="tool-detail-box">
+              <p><strong>价格说明：</strong>{{ item.priceDetail }}</p>
+              <p><strong>优缺点：</strong>{{ item.prosAndCons }}</p>
+              <p><strong>常见场景：</strong>{{ item.useCase }}</p>
+              <p><strong>入门指南：</strong>{{ item.quickStart }}</p>
+              <p class="tool-verified">核验日期：{{ item.verifiedAt }}</p>
+            </div>
           </div>
+
           <div class="tool-card-footer">
-            <span>访问官网</span>
-            <span>↗</span>
+            <button type="button" class="tool-detail-btn" @click="toggleDetail(item.name)">
+              {{ expandedName === item.name ? '收起详情 ↑' : '查看优缺点与入门 ↓' }}
+            </button>
+            <a :href="item.url" target="_blank" rel="noopener noreferrer" class="tool-visit-link">
+              官网入口 ↗
+            </a>
           </div>
-        </a>
+        </div>
       </div>
     </section>
   </div>

@@ -149,9 +149,11 @@ export default defineConfig({
           collapsed: false,
           items: [
             { text: '01 什么是智能体（Agent）？', link: '/agent/' },
-            { text: '02 什么是 MCP（USB-C 接口）？', link: '/agent/mcp' },
-            { text: '03 什么是 Agent Skills？', link: '/agent/skills' },
-            { text: '04 开源个人助手 OpenClaw 科普', link: '/agent/openclaw' }
+            { text: '02 MCP 原理与安装配置', link: '/agent/mcp' },
+            { text: '03 Skills 规范与编写实战', link: '/agent/skills' },
+            { text: '04 开源助手 OpenClaw 科普', link: '/agent/openclaw' },
+            { text: '05 Hooks 自动化与安全权限', link: '/agent/automation-hooks' },
+            { text: '06 经验证的 3 个实战案例', link: '/agent/cases' }
           ]
         }
       ],
