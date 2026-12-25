@@ -79,42 +79,80 @@ body {
   line-height: 1.28;
   letter-spacing: -0.02em;
   color: var(--xp-text-1);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+}
+
+.vp-doc h1 + blockquote {
+  margin: 0 0 26px;
+  padding: 13px 18px;
+  border-left: 3px solid var(--xp-brand);
+  background: var(--xp-bg);
+  border-radius: 0 var(--xp-radius-btn) var(--xp-radius-btn) 0;
+  color: var(--xp-text-1);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.vp-doc h1 + blockquote p {
+  margin: 0;
+  color: var(--xp-text-1);
 }
 
 .vp-doc h2 {
   font-family: var(--xp-font-serif);
-  font-size: clamp(20px, 2.2vw, 25px);
+  font-size: clamp(20px, 2.2vw, 24px);
   line-height: 1.35;
-  margin-top: 40px;
-  padding-top: 22px;
+  margin-top: 38px;
+  padding-top: 20px;
   border-top: 1px solid var(--xp-border);
   color: var(--xp-text-1);
 }
 
+.vp-doc h1 + h2,
+.vp-doc h1 + blockquote + h2 {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 22px;
+}
+
 .vp-doc h3 {
-  font-size: clamp(17px, 1.8vw, 20px);
-  line-height: 1.4;
+  font-size: clamp(17px, 1.8vw, 19.5px);
+  line-height: 1.42;
   margin-top: 26px;
+  margin-bottom: 10px;
   color: var(--xp-text-1);
 }
 
 .vp-doc p {
   font-size: 16px;
-  line-height: 1.82;
-  margin: 14px 0;
+  line-height: 1.85;
+  margin: 15px 0;
   color: var(--xp-text-2);
   text-wrap: pretty;
 }
 
 .vp-doc strong {
   color: var(--xp-text-1);
+  font-weight: 650;
+}
+
+.vp-doc ul,
+.vp-doc ol {
+  margin: 14px 0;
+  padding-left: 1.35em;
 }
 
 .vp-doc li {
   font-size: 16px;
-  line-height: 1.8;
+  line-height: 1.82;
+  margin: 8px 0;
   color: var(--xp-text-2);
+}
+
+.vp-doc .custom-block {
+  margin: 22px 0;
+  border-radius: var(--xp-radius-card);
+  padding: 14px 18px;
 }
 
 .vp-doc blockquote {
@@ -177,7 +215,7 @@ body {
 }
 
 .vp-doc tr:hover td {
-  background: rgba(248, 250, 252, 0.7);
+  background: var(--xp-bg);
 }
 
 .dark .vp-doc th {
