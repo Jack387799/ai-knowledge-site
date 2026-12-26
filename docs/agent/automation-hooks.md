@@ -47,7 +47,7 @@ Hook 是接在特定事件上的动作。编辑器保存、Git 提交和远程�
 
 ```text
 09:00:00  docs/kb/demo.md                  保存源文件
-09:00:01  docs/.vitepress/dist/demo.html   生成页面
+09:00:01  docs/.vitepress/dist/kb/demo.html   生成页面
 09:00:02  docs/.vitepress/dist/assets/...  生成资源
 ```
 

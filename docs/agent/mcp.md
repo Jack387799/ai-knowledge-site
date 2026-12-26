@@ -39,7 +39,7 @@ MCP 是应用连接外部工具和资料的协议。一个宿主应用可以管�
 
 ```bash
 node --version
-npm install --ignore-scripts --no-save --no-package-lock @modelcontextprotocol/server-filesystem@2.6.0
+npm install --prefix . --ignore-scripts --no-save --no-package-lock @modelcontextprotocol/server-filesystem@2.6.0
 ```
 
 工具和样本分开放。前者用于启动进程，后者才是让它读取的范围。若应用找不到本地安装的可执行文件，用下面第二份写法，直接指定 Node 和入口文件。
