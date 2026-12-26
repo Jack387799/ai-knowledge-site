@@ -8,7 +8,7 @@ const scene = ref<SceneKey>('learn')
 const mode = ref<PromptMode>('strong')
 const copied = ref(false)
 const copyError = ref(false)
-const demo = ref<'graph' | 'ask'>('graph')
+const demo = ref<'graph' | 'ask'>('ask')
 const offset = ref(-3)
 const roots = computed(() => {
   const distance = Math.sqrt(1 - offset.value)
@@ -103,8 +103,8 @@ async function copyPrompt() {
         <div class="xp-hero-right">
           <div class="xp-demo-card">
             <div class="sample-tabs" role="group" aria-label="切换动手示例">
-              <button :aria-pressed="demo === 'graph'" @click="demo = 'graph'">数学实验</button>
               <button :aria-pressed="demo === 'ask'" @click="demo = 'ask'">练习提问</button>
+              <button :aria-pressed="demo === 'graph'" @click="demo = 'graph'">数学实验</button>
             </div>
             <template v-if="demo === 'graph'">
               <h2 class="sample-title">拖动滑块，让它刚好碰到横轴</h2>
