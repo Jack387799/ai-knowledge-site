@@ -7,7 +7,7 @@ const searchCompare = {
 }
 </script>
 
-# 12 AI 搜索与长文档精读实战：从摘要回到原文
+# AI 搜索与长文档精读实战：从摘要回到原文 {#_12-ai-搜索与长文档精读实战-从摘要回到原文}
 
 > 论文摘要写着效果显著，你的项目书却需要知道对谁有效。只读搜索摘要，最容易漏掉的是样本。
 
@@ -68,7 +68,7 @@ const searchCompare = {
 
 ---
 
-**延伸阅读**：[06 RAG 与个人知识库](/kb/ai-rag-kb) ｜ [11 2026 主流大模型怎么选？](/kb/models-guide)
+**延伸阅读**：[RAG 与个人知识库](/kb/ai-rag-kb) ｜ [主流模型怎么选](/kb/models-guide)
 
 <details>
 <summary>参考来源（核验日期：2026-12-25）</summary>

@@ -64,7 +64,7 @@
 
 ## 接下来可以试
 
-* 下一篇：[环境变量与 API Key 安全](/kb/skill-security-env)
+* [环境变量与 API Key 安全](/kb/skill-security-env)
 
 ::: details 参考资料
 

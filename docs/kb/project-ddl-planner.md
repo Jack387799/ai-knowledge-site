@@ -91,7 +91,7 @@
 
 专注计时用另一套规则。假设还剩两分钟，切到别的标签页一分钟，回来应该只剩约一分钟。用预定结束时刻计算剩余时间，避免把定时器触发次数当作秒数。
 
-**延伸阅读**：[项目 5 & 6：数学工具与评语生成器](/kb/project-edu-tools) ｜ [46 AI 编程上下文管理与死循环急救指南](/kb/coding-context-debug)
+**延伸阅读**：[项目 5 & 6：数学工具与评语生成器](/kb/project-edu-tools) ｜ [AI 反复修不好怎么办](/kb/coding-context-debug)
 
 <details>
 <summary>参考来源（核验日期：2026-12-25）</summary>

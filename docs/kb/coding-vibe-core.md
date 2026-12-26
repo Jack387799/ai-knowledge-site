@@ -78,8 +78,8 @@ Vibe Coding 常用来描述通过自然语言不断试做软件的方式。第�
 
 ## 接着做一个小项目
 
-* 上一篇：[41 AI 编程是什么](/kb/coding-intro)
-* 下一篇：[43 如何选择适合自己的 AI 编程工具](/kb/03-coding-tools)
+* [AI 编程是什么](/kb/coding-intro)
+* [编程工具怎么选](/kb/03-coding-tools)
 
 ::: details 参考资料
 

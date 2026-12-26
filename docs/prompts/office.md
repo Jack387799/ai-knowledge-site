@@ -1,4 +1,4 @@
-# 20 办公、Excel 与 PPT 模板
+# 办公、Excel 与 PPT 模板 {#_20-办公、excel-与-ppt-模板}
 
 点击代码块右上角即可复制，替换 `【】` 里的内容就能直接发给 AI 使用。
 
@@ -53,4 +53,4 @@
 
 ---
 
-更多办公实操见：[21 AI + 办公提效全攻略](/kb/office-efficiency)
+更多办公实操见：[表格、PPT 与会议纪要](/kb/office-efficiency)

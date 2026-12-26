@@ -128,7 +128,7 @@ const totalPromptCategories = computed(() => new Set(promptsData.map((p) => p.ca
             <h2 class="xp-sec-title">精选实战案例</h2>
             <p class="xp-sec-sub">从真实可跑通的案例入手，看懂每个作品是怎么一步步做出来的。</p>
           </div>
-          <a href="/kb/project-kb-resume" class="xp-sec-link">更多项目方案 →</a>
+          <a href="/kb/topics/projects" class="xp-sec-link">更多项目方案 →</a>
         </div>
 
         <div class="xp-case-list">
@@ -176,8 +176,8 @@ const totalPromptCategories = computed(() => new Set(promptsData.map((p) => p.ca
             <h4>学习路径</h4>
             <a href="/kb/">AI 知识库</a>
             <a href="/kb/roadmap">零基础路线</a>
-            <a href="/kb/coding-intro">AI 编程实战</a>
-            <a href="/kb/coding-deploy">建站与部署</a>
+            <a href="/kb/topics/coding">AI 编程实战</a>
+            <a href="/kb/topics/deployment">建站与部署</a>
           </div>
           <div class="xp-footer-col">
             <h4>工具与实验室</h4>

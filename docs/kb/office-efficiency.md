@@ -7,7 +7,7 @@ const excelCompare = {
 }
 </script>
 
-# 21 AI + 办公提效全攻略：表格、PPT、简历与会议纪要
+# AI + 办公提效全攻略：表格、PPT、简历与会议纪要 {#_21-ai-办公提效全攻略-表格、ppt、简历与会议纪要}
 
 > 汇总表里同一个客户出现两次。直接请 AI 去重，可能把两笔真实订单合成一笔。
 
@@ -111,7 +111,7 @@ const excelCompare = {
 
 ---
 
-**延伸阅读**：[22 AI + 内容创作与去 AI 味指南](/kb/content-creation) ｜ [24 AI 数据分析与可视化入门](/kb/data-analysis)
+**延伸阅读**：[从素材到文章与口播](/kb/content-creation) ｜ [数据分析与可视化](/kb/data-analysis)
 
 <details>
 <summary>参考来源（核验日期：2026-12-25）</summary>

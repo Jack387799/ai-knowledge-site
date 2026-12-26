@@ -83,7 +83,7 @@
 
 错题本也可以借用这组数据。把「占比按笔数算成了 2/3」记为错因，下一次只展示题目和金额，让学习者自己选择分母。能说出「这里比较的是金额」再揭晓解析。
 
-**延伸阅读**：[项目开发常见 10 个问题 FAQ](/kb/coding-projects-faq) ｜ [48 AI 编程安全与成本控制清单](/kb/coding-safety-cost)
+**延伸阅读**：[项目开发常见 10 个问题 FAQ](/kb/coding-projects-faq) ｜ [使用成本与安全边界](/kb/coding-safety-cost)
 
 <details>
 <summary>参考来源（核验日期：2026-12-25）</summary>

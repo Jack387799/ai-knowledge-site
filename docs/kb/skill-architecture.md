@@ -46,7 +46,7 @@ VitePress 把公开内容生成页面，Vue 在浏览器里处理筛选和交互
 
 ## 接下来可以试
 
-* 下一篇：[Git、GitHub 与项目文件管理](/kb/skill-git-files)
+* [Git、GitHub 与项目文件管理](/kb/skill-git-files)
 * 安全必看：[环境变量与 API Key 安全](/kb/skill-security-env)
 
 ::: details 参考资料

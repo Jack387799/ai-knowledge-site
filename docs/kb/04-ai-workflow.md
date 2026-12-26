@@ -105,7 +105,7 @@ const workflowCompare = {
 
 ## 接着练
 
-- 原理与演进：[01 从对话到智能体：AI 是如何进化到今天的？](/kb/01-basics)
+- 原理与演进：[从对话到行动](/kb/01-basics)
 - 能力与幻觉：[AI 的能力边界：为什么它能做高数题，却会胡说？](/kb/ai-boundaries)
 - 模板直达：[AI 提示词广场（100 条可填空模板）](/prompts/square)
 

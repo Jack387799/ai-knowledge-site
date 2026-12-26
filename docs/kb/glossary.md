@@ -1,4 +1,4 @@
-# 72 AI 高频名词速查词典（36 个核心词白话版）
+# AI 高频名词速查词典（36 个核心词白话版） {#_72-ai-高频名词速查词典-36-个核心词白话版}
 
 > 「这个 Agent 用 MCP 查了 RAG 知识库」，一句话挤了三个缩写。把它拆成谁做、怎么连、怎么找，读起来就容易了。
 
@@ -75,7 +75,7 @@
 
 ---
 
-**延伸阅读**：[01 AI 是如何进化的](/kb/01-basics) ｜ [05 Token 与上下文窗口](/kb/ai-tokens-context) ｜ [MCP & Agent 专区](/agent/)
+**延伸阅读**：[从对话到行动](/kb/01-basics) ｜ [Token 与上下文窗口](/kb/ai-tokens-context) ｜ [MCP & Agent 专区](/agent/)
 
 <details>
 <summary>参考来源（核验日期：2026-12-25）</summary>

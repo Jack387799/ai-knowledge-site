@@ -47,7 +47,7 @@
 
 ## 接下来可以试
 
-* 下一篇：[前端、后端与数据库的区别](/kb/skill-architecture)
+* [前端、后端与数据库的区别](/kb/skill-architecture)
 
 ::: details 参考资料
 

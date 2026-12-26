@@ -56,7 +56,7 @@ npm run docs:build
 
 ## 接下来可以试
 
-* 下一篇：[网站开发与部署（中）：GitHub 托管与 Cloudflare Pages 部署](/kb/deploy-github-cloudflare)
+* [网站开发与部署（中）：GitHub 托管与 Cloudflare Pages 部署](/kb/deploy-github-cloudflare)
 
 ::: details 参考资料
 

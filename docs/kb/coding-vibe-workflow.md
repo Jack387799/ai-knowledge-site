@@ -107,8 +107,8 @@ const codingCompare = {
 
 ## 相关推荐
 
-- 上一篇：[42 工具安装、配置与入门教程](/kb/coding-setup)
-- 下一篇：[44 进阶实战：四层验证、多 Agent 契约与 MCP/Skills](/kb/coding-advanced)
+- [工作目录与首次配置](/kb/coding-setup)
+- [多智能体协作与验证](/kb/coding-advanced)
 
 ---
 

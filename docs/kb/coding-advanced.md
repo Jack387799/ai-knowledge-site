@@ -1,4 +1,4 @@
-# 44 进阶实战：四层验证、多 Agent 契约与 MCP/Skills
+# 进阶实战：四层验证、多 Agent 契约与 MCP/Skills {#_44-进阶实战-四层验证、多-agent-契约与-mcp-skills}
 
 > 两个助手分别做列表和保存，一个字段写成 done，另一个等着 status，页面看起来始终没完成。
 
@@ -61,8 +61,8 @@
 
 ## 相关推荐
 
-- 上一篇：[43 Vibe Coding 实战方法与 Prompt 技巧](/kb/coding-vibe-workflow)
-- 下一篇：[45 网站开发与公网部署实战](/kb/coding-deploy)
+- [分步迭代与测试](/kb/coding-vibe-workflow)
+- [网站部署速查](/kb/coding-deploy)
 
 ---
 

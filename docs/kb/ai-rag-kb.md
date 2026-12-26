@@ -1,4 +1,4 @@
-# 06 RAG 与个人知识库：给 AI 装上“专属大脑”
+# RAG 与个人知识库：给 AI 装上“专属大脑” {#_06-rag-与个人知识库-给-ai-装上-专属大脑}
 
 > 课表已经换到新教室，知识库还在报旧地址。先弄清助手找到了哪份文件。
 
@@ -55,7 +55,7 @@
 
 ---
 
-**延伸阅读**：下一篇看 [07 模型微调 vs 提示词 vs RAG：普通人怎么选？](/kb/ai-finetune-vs-rag) ｜ [12 AI 搜索与长文档精读](/kb/ai-search-reading)
+**延伸阅读**：接着读 [提示词、检索和微调](/kb/ai-finetune-vs-rag) ｜ [AI 搜索与长文档精读](/kb/ai-search-reading)
 
 <details>
 <summary>参考来源（核验日期：2026-12-25）</summary>

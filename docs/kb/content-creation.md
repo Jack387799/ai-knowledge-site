@@ -7,7 +7,7 @@ const writingCompare = {
 }
 </script>
 
-# 22 AI + 内容创作与去“AI 味”指南
+# AI + 内容创作与去“AI 味”指南 {#_22-ai-内容创作与去-ai-味-指南}
 
 > 周报里写「大幅提升沟通效率」，同事问具体改了什么，你才发现整段没有一个能查的动作。
 
@@ -85,7 +85,7 @@ const writingCompare = {
 
 ---
 
-**延伸阅读**：[23 AI 图像与视频描述词公式](/kb/image-video-guide) ｜ [精选提示词模板](/prompts/square)
+**延伸阅读**：[AI 绘画与视频生成](/kb/image-video-guide) ｜ [精选提示词模板](/prompts/square)
 
 <details>
 <summary>参考来源（核验日期：2026-12-25）</summary>
