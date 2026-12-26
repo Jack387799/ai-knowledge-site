@@ -3,6 +3,10 @@
   "name": "xp-studio-ai",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-12-25",
+  "routes": [
+    { "pattern": "xpstudioai.bond", "custom_domain": true },
+    { "pattern": "www.xpstudioai.bond", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./docs/.vitepress/dist",
     "binding": "ASSETS",
