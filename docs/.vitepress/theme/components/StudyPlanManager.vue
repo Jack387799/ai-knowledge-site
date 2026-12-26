@@ -21,6 +21,8 @@ const targetDate = ref('')
 const filterStatus = ref<'all' | 'todo' | 'doing' | 'done'>('all')
 const toast = ref('')
 const busy = ref(false)
+const loading = ref(true)
+const loadError = ref('')
 
 function showToast(msg: string) {
   toast.value = msg
@@ -52,23 +54,28 @@ function saveLocal(next: StudyPlanItem[]) {
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next))
   } catch {
-    // ignore
+    showToast('无法写入本机，请保留一份任务副本')
+    return false
   }
+  return true
 }
 
 async function loadPlans() {
+  loading.value = true
+  loadError.value = ''
   const u = await refreshSession()
   if (u) {
     const res = await apiRequest<{ items: StudyPlanItem[] }>('/api/edu/plans')
-    if (res.ok) {
-      items.value = res.data.items
-      return
-    }
+    if (res.ok) items.value = res.data.items
+    else loadError.value = res.message
+  } else {
+    items.value = loadLocal()
   }
-  items.value = loadLocal()
+  loading.value = false
 }
 
 async function addPlan() {
+  if (busy.value || loading.value || loadError.value) return
   const t = title.value.trim()
   if (!t) {
     showToast('请输入具体学习任务名称')
@@ -101,8 +108,7 @@ async function addPlan() {
         updated_at: new Date().toISOString()
       }
       items.value.unshift(item)
-      saveLocal(items.value)
-      showToast('已保存到本机浏览器（登录后可云端同步）')
+      if (saveLocal(items.value)) showToast('已保存到本机浏览器')
     }
     title.value = ''
     targetDate.value = ''
@@ -135,11 +141,15 @@ async function removePlan(id: string) {
     }
   }
   items.value = items.value.filter((i) => i.id !== id)
-  if (!user.value) saveLocal(items.value)
-  showToast('已删除任务')
+  if (user.value || saveLocal(items.value)) showToast('已删除任务')
 }
 
-onMounted(loadPlans)
+onMounted(() => {
+  const params = new URLSearchParams(window.location.search)
+  course.value = params.get('course')?.slice(0, 40) || course.value
+  title.value = params.get('task')?.slice(0, 120) || ''
+  loadPlans()
+})
 </script>
 
 <template>
@@ -147,19 +157,19 @@ onMounted(loadPlans)
     <div class="xp-plan-head">
       <div>
         <strong>个人学习计划管理器</strong>
-        <span>{{ user ? '当前已登录：任务将实时保存至你的云端账户' : '未登录模式：任务保存在本机浏览器，登录后可跨设备管理' }}</span>
+        <span>{{ user ? '当前已登录：任务将实时保存至你的云端账户' : '本机计划与云端计划分开保存' }}</span>
       </div>
       <div class="xp-plan-rate">完成度：<strong>{{ doneRate }}%</strong></div>
     </div>
 
     <form class="xp-plan-form" @submit.prevent="addPlan">
-      <input v-model="course" type="text" maxlength="40" placeholder="课程/领域（如 高等数学）" />
-      <input v-model="title" type="text" maxlength="120" placeholder="具体学习任务（如 完成第3章导数练习）" class="grow" />
+      <input aria-label="课程" v-model="course" type="text" maxlength="40" placeholder="课程/领域（如 高等数学）" />
+      <input aria-label="学习任务" v-model="title" type="text" maxlength="120" placeholder="具体学习任务（如 完成第3章导数练习）" class="grow" />
       <input v-model="targetDate" type="date" aria-label="目标日期" />
-      <button type="submit" class="xp-btn-primary" :disabled="busy">添加计划</button>
+      <button type="submit" class="xp-btn-primary" :disabled="busy || loading || !!loadError">{{ busy ? '保存中…' : '添加计划' }}</button>
     </form>
 
-    <div v-if="toast" class="xp-toast">{{ toast }}</div>
+    <div v-if="toast" role="status" class="xp-toast">{{ toast }}</div>
 
     <div class="xp-filter-tabs">
       <button type="button" :class="{ active: filterStatus === 'all' }" @click="filterStatus = 'all'">全部（{{ items.length }}）</button>
@@ -168,7 +178,9 @@ onMounted(loadPlans)
       <button type="button" :class="{ active: filterStatus === 'done' }" @click="filterStatus = 'done'">已完成</button>
     </div>
 
-    <div v-if="filteredItems.length === 0" class="xp-empty">暂无符合条件的学习任务，先在上方添加一条吧。</div>
+    <div v-if="loading" role="status" class="xp-empty">正在读取计划…</div>
+    <div v-else-if="loadError" role="alert" class="xp-empty">{{ loadError }} <button @click="loadPlans">重新加载</button></div>
+    <div v-else-if="filteredItems.length === 0" class="xp-empty">暂无符合条件的学习任务，先在上方添加一条吧。</div>
     <div v-else class="xp-plan-list">
       <div v-for="item in filteredItems" :key="item.id" class="xp-plan-row">
         <div class="xp-plan-info">

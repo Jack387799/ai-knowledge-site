@@ -1,7 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { LEARNING_PATHS } from '../lib/learningPaths'
+import { readLocalProgress, useSession, type ProgressRecord } from '../lib/api'
+import { computed, onMounted, ref } from 'vue'
 import { toolsData } from '../../../data/tools'
 import { promptsData } from '../../../data/prompts'
+
+const { user, cloudProgress } = useSession()
+const localProgress = ref<Record<string, ProgressRecord>>({})
+onMounted(() => { localProgress.value = readLocalProgress() })
+const selected = ref(0)
+const path = computed(() => LEARNING_PATHS[selected.value])
+const progress = computed(() => user.value ? cloudProgress.value : localProgress.value)
+const next = computed(() => path.value.items.find(item => progress.value[item.id]?.status !== 'completed'))
+const planUrl = computed(() => next.value
+  ? '/edu/study-planner?course=' + encodeURIComponent(path.value.title) + '&task=' + encodeURIComponent(next.value.title)
+  : '/edu/study-planner')
 
 const featuredTools = computed(() => toolsData.slice(0, 4))
 const featuredPrompts = computed(() => promptsData.slice(0, 4))
@@ -14,65 +27,27 @@ const totalPromptCategories = computed(() => new Set(promptsData.map((p) => p.ca
 
 <template>
   <div class="xp-home-root">
-    <!-- 1. 三类人群直达路径 -->
     <section class="xp-band">
       <div class="xp-container">
         <div class="xp-sec-head">
-          <div>
-            <span class="xp-sec-kicker">LEARNING PATHS</span>
-            <h2 class="xp-sec-title">按你的当前目标，直接进入对应专区</h2>
-            <p class="xp-sec-sub">零基础科普、AI 编程实战与教育应用三条路线清晰分流。</p>
-          </div>
-          <a href="/kb/roadmap" class="xp-sec-link">查看完整学习路线 →</a>
+          <h2 class="xp-sec-title">选一条路线，按自己的进度学</h2>
+          <a href="/account/?tab=learning" class="xp-sec-link">个人学习中心 →</a>
         </div>
-
-        <div class="xp-tracks-grid">
-          <div class="xp-track-col">
-            <div class="xp-track-bar"></div>
-            <div class="xp-track-head">
-              <span class="xp-track-num">01</span>
-              <span class="xp-track-tag">普通人 · 零基础</span>
-            </div>
-            <h3>看懂 AI 与日常提效</h3>
-            <p>不讲晦涩代码，先搞懂大模型能做什么、何时会出现幻觉编造，再学会正确提问。</p>
-            <ol class="xp-track-steps">
-              <li><a href="/kb/01-basics"><span>1. 认识 AI 与边界</span><em>→</em></a></li>
-              <li><a href="/kb/models-guide"><span>2. 选择合适模型</span><em>→</em></a></li>
-              <li><a href="/prompts/"><span>3. 学会高效提问</span><em>→</em></a></li>
-              <li><a href="/kb/"><span>4. 进入 AI 知识库</span><em>→</em></a></li>
-            </ol>
+        <div class="paths">
+          <div class="choices" role="group" aria-label="学习路线">
+            <button v-for="(route, index) in LEARNING_PATHS" :key="route.key"
+              :aria-pressed="selected === index" @click="selected = index">{{ route.title }}</button>
           </div>
-
-          <div class="xp-track-col">
-            <div class="xp-track-bar cobalt"></div>
-            <div class="xp-track-head">
-              <span class="xp-track-num">02</span>
-              <span class="xp-track-tag cobalt">AI 编程实战</span>
-            </div>
-            <h3>用自然语言做网页并上线</h3>
-            <p>非计算机专业也能学会，从需求描述、本地运行到 GitHub 与 Cloudflare 部署。</p>
-            <ol class="xp-track-steps">
-              <li><a href="/kb/coding-vibe-core"><span>1. 明确需求与对话</span><em>→</em></a></li>
-              <li><a href="/kb/02-quick-start"><span>2. 生成可运行网页</span><em>→</em></a></li>
-              <li><a href="/kb/coding-projects-faq"><span>3. 本地调试与修改</span><em>→</em></a></li>
-              <li><a href="/kb/coding-deploy"><span>4. 部署发布上线</span><em>→</em></a></li>
+          <div>
+            <p>{{ path.goal }}</p>
+            <ol>
+              <li v-for="item in path.items" :key="item.id">
+                <a :href="item.url">{{ item.title }}
+                  <span>{{ progress[item.id]?.status === 'completed' ? '✓ 已完成' : progress[item.id]?.status === 'review' ? '待复习' : next === item ? '接着学 →' : '→' }}</span>
+                </a>
+              </li>
             </ol>
-          </div>
-
-          <div class="xp-track-col">
-            <div class="xp-track-bar"></div>
-            <div class="xp-track-head">
-              <span class="xp-track-num">03</span>
-              <span class="xp-track-tag">大学生与教师</span>
-            </div>
-            <h3>高数辅导、备课与实验</h3>
-            <p>双层概念讲解、错题卡点诊断、教学设计与分层作业，兼顾严谨推导与学术规范。</p>
-            <ol class="xp-track-steps">
-              <li><a href="/kb/ai-search-reading"><span>1. 检索与整理资料</span><em>→</em></a></li>
-              <li><a href="/edu/student-math-english"><span>2. 大学生高数与错题</span><em>→</em></a></li>
-              <li><a href="/edu/teacher-design"><span>3. 教师教学设计</span><em>→</em></a></li>
-              <li><a href="/edu/math-lab"><span>4. 打开数学实验室</span><em>→</em></a></li>
-            </ol>
+            <a class="xp-sec-link" :href="planUrl">{{ next ? '用下一篇创建学习计划' : '查看学习计划' }} →</a>
           </div>
         </div>
       </div>
@@ -86,7 +61,7 @@ const totalPromptCategories = computed(() => new Set(promptsData.map((p) => p.ca
             <div class="xp-sec-head compact">
               <div>
                 <h2 class="xp-sec-title sm">精选 AI 工具</h2>
-                <p class="xp-sec-sub">已收录 {{ totalTools }} 款（覆盖 {{ totalToolCategories }} 大分类，配齐本地官方 Logo）</p>
+                <p class="xp-sec-sub">已收录 {{ totalTools }} 款（覆盖 {{ totalToolCategories }} 大分类）</p>
               </div>
               <a href="/tools/" class="xp-sec-link">全部工具 →</a>
             </div>
@@ -302,104 +277,20 @@ const totalPromptCategories = computed(() => new Set(promptsData.map((p) => p.ca
   text-decoration: underline;
 }
 
-.xp-tracks-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
-}
-
-.xp-track-col {
-  display: flex;
-  flex-direction: column;
-}
-
-.xp-track-bar {
-  height: 3px;
-  width: 44px;
-  border-radius: 999px;
-  background: var(--xp-brand);
-  margin-bottom: 14px;
-}
-
-.xp-track-bar.cobalt {
-  background: var(--xp-teal);
-}
-
-.xp-track-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.xp-track-num {
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--xp-text-3);
-}
-
-.xp-track-tag {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--xp-brand);
-  background: var(--xp-brand-soft);
-  padding: 2px 9px;
-  border-radius: 999px;
-}
-
-.xp-track-tag.cobalt {
-  color: var(--xp-teal);
-  background: var(--xp-teal-soft);
-}
-
-.xp-track-col h3 {
-  margin: 0 0 6px;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--xp-text-1);
-}
-
-.xp-track-col p {
-  margin: 0 0 16px;
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--xp-text-2);
-  text-wrap: pretty;
-}
-
-.xp-track-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--xp-border);
-}
-
-.xp-track-steps li {
-  border-bottom: 1px solid var(--xp-border);
-}
-
-.xp-track-steps a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 4px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--xp-text-1);
-  text-decoration: none;
-  transition: color var(--xp-transition), padding-left var(--xp-transition);
-}
-
-.xp-track-steps a em {
-  font-style: normal;
-  color: var(--xp-text-3);
-}
-
-.xp-track-steps a:hover {
-  color: var(--xp-brand);
-  padding-left: 4px;
+.paths { display:grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap:6%; }
+.choices { display:grid; gap:4px; align-content:start; }
+.choices button { text-align:left; min-height:46px; font-size:15px; border-radius:9px; padding:6px 12px; }
+.choices button[aria-pressed=true], .choices button:hover { background:var(--xp-brand-soft); color:var(--xp-brand); font-weight:600; }
+.paths p { color:var(--xp-text-2); }
+.paths ol { list-style:none; padding:0; margin:10px 0; }
+.paths li a { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:15px; border-bottom:1px solid var(--xp-border); }
+.paths li a:hover, .paths li span { color:var(--xp-brand); }
+.paths li span { white-space:nowrap; font-size:13px; }
+.paths .xp-sec-link { display:inline-flex; align-items:center; min-height:42px; }
+@media(max-width:760px) {
+  .paths { grid-template-columns:1fr; gap:16px; }
+  .choices { grid-template-columns:repeat(2,1fr); }
+  .choices button { font-size:13px; padding:4px; }
 }
 
 .xp-dual-grid {
@@ -585,13 +476,6 @@ const totalPromptCategories = computed(() => new Set(promptsData.map((p) => p.ca
   font-size: 12.5px;
   color: var(--xp-text-3);
   line-height: 1.65;
-}
-
-@media (max-width: 1024px) {
-  .xp-tracks-grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
 }
 
 @media (max-width: 900px) {

@@ -16,7 +16,7 @@ import {
 
 const route = useRoute()
 const { page } = useData()
-const { user, cloudFavorites, cloudProgress, refreshCloudFavorites, refreshCloudProgress } =
+const { user, authLoaded, refreshSession, cloudFavorites, cloudProgress, refreshCloudFavorites, refreshCloudProgress } =
   useSession()
 
 const feedbackMsg = ref('')
@@ -24,13 +24,10 @@ const busy = ref(false)
 const localStatus = ref<ProgressStatus>('not_started')
 const localFav = ref(false)
 
-const isTrackableArticle = computed(() => {
-  const p = route.path.replace(/\.html$/, '')
-  if (p === '/kb/' || p === '/edu/' || p === '/agent/') return false
-  return p.startsWith('/kb/') || p.startsWith('/agent/') || p.startsWith('/edu/')
-})
+// Use the source path so /agent and /agent/ share the learning-path ID on Workers.
+const articleId = computed(() => '/' + page.value.relativePath.replace(/(?:^|\/)index\.md$/, '/').replace(/\.md$/, ''))
+const isTrackableArticle = computed(() => /^\/(kb|agent|edu|prompts)\//.test(articleId.value))
 
-const articleId = computed(() => route.path.replace(/\.html$/, '').replace(/\/$/, '') || '/')
 const articleTitle = computed(() => page.value?.title || articleId.value)
 
 const currentStatus = computed<ProgressStatus>(() => {
@@ -90,7 +87,7 @@ async function setProgress(status: ProgressStatus) {
       }
       writeLocalProgress(map)
       localStatus.value = status
-      showMsg(status === 'completed' ? '已本地标记为已完成（登录后可同步云端）' : '已本地加入待复习')
+      showMsg(status === 'completed' ? '已本地标记为已完成（登录后可同步云端）' : status === 'review' ? '已本地加入待复习' : '已改为学习中')
     }
   } finally {
     busy.value = false
@@ -162,8 +159,12 @@ async function recordVisit() {
 
   // Throttled analytics hit (at most once per session per article)
   const hitKey = `xp_hit_${articleId.value}`
-  if (!sessionStorage.getItem(hitKey)) {
+  let firstVisit = true
+  try {
+    firstVisit = !sessionStorage.getItem(hitKey)
     sessionStorage.setItem(hitKey, '1')
+  } catch { /* Storage may be restricted. */ }
+  if (firstVisit) {
     apiRequest('/api/analytics/hit', {
       method: 'POST',
       body: JSON.stringify({ metricType: 'page_view', targetKey: articleId.value })
@@ -183,7 +184,9 @@ async function recordVisit() {
   })
   writeLocalHistory(existing)
 
-  if (user.value) {
+  const id = articleId.value
+  if (!authLoaded.value) await refreshSession()
+  if (user.value && id === articleId.value) {
     apiRequest('/api/history', {
       method: 'POST',
       body: JSON.stringify({
@@ -218,7 +221,7 @@ watch(
         type="button"
         class="xp-bar-btn"
         :class="{ active: currentStatus === 'completed' }"
-        :disabled="busy"
+        :disabled="busy || !authLoaded"
         @click="setProgress(currentStatus === 'completed' ? 'in_progress' : 'completed')"
       >
         {{ currentStatus === 'completed' ? '✓ 已完成' : '标记为已完成' }}
@@ -227,7 +230,7 @@ watch(
         type="button"
         class="xp-bar-btn"
         :class="{ warn: currentStatus === 'review' }"
-        :disabled="busy"
+        :disabled="busy || !authLoaded"
         @click="setProgress(currentStatus === 'review' ? 'in_progress' : 'review')"
       >
         {{ currentStatus === 'review' ? '★ 待复习' : '加入待复习' }}
@@ -236,14 +239,14 @@ watch(
         type="button"
         class="xp-bar-btn"
         :class="{ active: isFavorited }"
-        :disabled="busy"
+        :disabled="busy || !authLoaded"
         @click="toggleFavorite"
       >
         {{ isFavorited ? '已收藏本文' : '收藏文章' }}
       </button>
     </div>
     <div class="xp-article-bar-right">
-      <span v-if="feedbackMsg" class="xp-bar-feedback">{{ feedbackMsg }}</span>
+      <span v-if="feedbackMsg" role="status" class="xp-bar-feedback">{{ feedbackMsg }}</span>
       <a class="xp-bar-link" href="/account/?tab=learning">查看学习路线 →</a>
     </div>
   </div>
@@ -252,10 +255,8 @@ watch(
 <style scoped>
 .xp-article-bar {
   margin: 26px 0 14px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--xp-border);
-  background: var(--xp-bg);
+  padding: 16px 0;
+  border-top: 2px solid var(--xp-brand);
   display: flex;
   align-items: center;
   justify-content: space-between;

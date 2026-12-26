@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import type { PromptItem } from '../../data/prompts'
-import { apiRequest, useSession } from '../lib/api'
+import type { PromptItem } from '../../../data/prompts'
+import { apiRequest, useSession, LOCAL_FAVORITE_PROMPTS_KEY as STORAGE_KEY } from '../lib/api'
 
 const props = defineProps<{
   items: PromptItem[]
 }>()
 
-const STORAGE_KEY = 'xp_studio_favorite_prompts_v1'
 
 const categories = computed(() => {
   const seen = new Set<string>()
@@ -23,8 +22,14 @@ const keyword = ref('')
 const copiedId = ref('')
 const toastText = ref('')
 const storageBlocked = ref(false)
-const favoriteIds = ref<Set<string>>(new Set())
-const { user, cloudFavorites, refreshCloudFavorites } = useSession()
+const localIds = ref<Set<string>>(new Set())
+const { user, authLoaded, cloudFavorites, refreshCloudFavorites } = useSession()
+const syncing = ref('')
+const favoriteIds = computed(() => user.value
+  ? new Set(cloudFavorites.value.filter(f => f.resource_type === 'prompt').map(f => f.resource_id))
+  : localIds.value)
+const preview = ref<HTMLElement>()
+const manual = ref<HTMLTextAreaElement>()
 
 // Drawer state
 const activePrompt = ref<PromptItem | null>(null)
@@ -68,12 +73,12 @@ onMounted(() => {
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed)) {
-        favoriteIds.value = new Set(parsed)
+        localIds.value = new Set(parsed)
       }
     }
   } catch {
     storageBlocked.value = true
-    favoriteIds.value = new Set()
+    localIds.value = new Set()
   }
 })
 
@@ -83,7 +88,7 @@ onUnmounted(() => {
 
 function saveFavorites() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(favoriteIds.value)))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(localIds.value)))
     storageBlocked.value = false
   } catch {
     storageBlocked.value = true
@@ -92,67 +97,36 @@ function saveFavorites() {
 }
 
 async function toggleFavorite(id: string) {
-  const next = new Set(favoriteIds.value)
-  const removing = next.has(id)
-  const item = props.items.find((p) => p.id === id)
-
+  if (syncing.value || !authLoaded.value) return
+  const removing = favoriteIds.value.has(id)
   if (user.value) {
-    if (removing) {
-      const res = await apiRequest(`/api/favorites/${encodeURIComponent(id)}?type=prompt`, {
-        method: 'DELETE'
-      })
-      if (!res.ok) {
-        showToast(res.message)
-        return
-      }
-      next.delete(id)
-      showToast('已取消云端收藏')
-    } else {
-      const res = await apiRequest('/api/favorites', {
-        method: 'POST',
-        body: JSON.stringify({
-          resourceType: 'prompt',
-          resourceId: id,
-          title: item?.title || `提示词 #${id}`,
-          url: `/prompts/square?prompt=${encodeURIComponent(id)}`
+    const item = props.items.find(p => p.id === id)
+    if (!item) return
+    syncing.value = id
+    try {
+      const res = removing
+        ? await apiRequest(`/api/favorites/${encodeURIComponent(id)}?type=prompt`, { method: 'DELETE' })
+        : await apiRequest('/api/favorites', {
+          method: 'POST',
+          body: JSON.stringify({
+            resourceType: 'prompt', resourceId: id, title: item.title,
+            url: `/prompts/square?prompt=${encodeURIComponent(id)}`
+          })
         })
-      })
-      if (!res.ok) {
-        showToast(res.message)
-        return
-      }
-      next.add(id)
-      showToast('已同步收藏到云端')
+      if (!res.ok) return showToast(res.message)
+      await refreshCloudFavorites()
+      if (favoriteIds.value.has(id) === removing) return showToast('已提交，暂时无法确认收藏状态，请刷新')
+      showToast(removing ? '已取消云端收藏' : '已同步收藏到云端')
+    } finally {
+      syncing.value = ''
     }
-    favoriteIds.value = next
-    saveFavorites()
-    await refreshCloudFavorites()
     return
   }
-
-  if (removing) {
-    next.delete(id)
-    showToast('已取消收藏')
-  } else {
-    next.add(id)
-    showToast('已收藏到本机')
-  }
-  favoriteIds.value = next
+  if (removing) localIds.value.delete(id)
+  else localIds.value.add(id)
+  showToast(removing ? '已取消本机收藏' : '已收藏到本机')
   saveFavorites()
 }
-
-watch(
-  () => cloudFavorites.value,
-  (list) => {
-    if (!user.value) return
-    const next = new Set(favoriteIds.value)
-    for (const f of list) {
-      if (f.resource_type === 'prompt') next.add(f.resource_id)
-    }
-    favoriteIds.value = next
-  },
-  { immediate: true }
-)
 
 const filteredItems = computed(() => {
   const q = keyword.value.trim().toLowerCase()
@@ -175,20 +149,24 @@ const filteredItems = computed(() => {
 const detectedPlaceholders = computed(() => {
   if (!activePrompt.value) return []
   const matches = activePrompt.value.prompt.match(/【[^】]+】/g) || []
-  return Array.from(new Set(matches)).slice(0, 6)
+  return Array.from(new Set(matches))
 })
 
 const renderedPrompt = computed(() => {
   if (!activePrompt.value) return ''
-  let text = activePrompt.value.prompt
-  for (const key of detectedPlaceholders.value) {
-    const val = paramValues.value[key]?.trim()
-    if (val) {
-      text = text.split(key).join(val)
-    }
-  }
-  return text
+  return activePrompt.value.prompt.replace(/【[^】]+】/g, key => paramValues.value[key]?.trim() || key)
 })
+const missing = computed(() => detectedPlaceholders.value.filter(key => !paramValues.value[key]?.trim()))
+
+watch(renderedPrompt, () => {
+  manualSelectPrompt.value = false
+  copiedId.value = ''
+})
+
+function showPreview() {
+  preview.value?.focus({ preventScroll: true })
+  preview.value?.scrollIntoView({ block: 'center' })
+}
 
 function resetParams() {
   paramValues.value = {}
@@ -242,6 +220,8 @@ function onKeydown(e: KeyboardEvent) {
 async function copyText(text: string, id: string) {
   try {
     await navigator.clipboard.writeText(text)
+    if (activePrompt.value && renderedPrompt.value !== text) return
+    manualSelectPrompt.value = false
     copiedId.value = id
     showToast('已成功复制提示词，可直接粘贴使用')
     setTimeout(() => {
@@ -256,7 +236,10 @@ async function copyText(text: string, id: string) {
       }
     }
     manualSelectPrompt.value = true
-    showToast('自动复制受限，请在下方文本框中手动全选复制')
+    await nextTick()
+    manual.value?.focus()
+    manual.value?.select()
+    showToast('自动复制受限，请手动复制下方文本')
   }
 }
 </script>
@@ -328,11 +311,12 @@ async function copyText(text: string, id: string) {
             <button
               type="button"
               class="xp-fav-btn"
+              :disabled="!!syncing || !authLoaded" :aria-pressed="favoriteIds.has(item.id)"
               :class="{ active: favoriteIds.has(item.id) }"
               :aria-label="favoriteIds.has(item.id) ? `取消收藏 ${item.title}` : `收藏 ${item.title}`"
               @click="toggleFavorite(item.id)"
             >
-              {{ favoriteIds.has(item.id) ? '★' : '☆' }}
+              {{ syncing === item.id ? '…' : favoriteIds.has(item.id) ? '★' : '☆' }}
             </button>
           </div>
           <h3 class="xp-prompt-title">{{ item.title }}</h3>
@@ -393,21 +377,21 @@ async function copyText(text: string, id: string) {
 
           <div v-if="detectedPlaceholders.length > 0" class="xp-param-box">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <strong style="font-size: 13.5px;">快速填入参数（实时替换预览）</strong>
+              <strong style="font-size: 13.5px;">填空 · 还差 {{ missing.length }} 项</strong>
               <button type="button" class="xp-reset-link" @click="resetParams">恢复原始模板</button>
             </div>
             <div v-for="ph in detectedPlaceholders" :key="ph" class="xp-param-row">
               <label :for="`param-${ph}`">{{ ph }}</label>
-              <input
+              <textarea rows="2"
                 :id="`param-${ph}`"
                 v-model="paramValues[ph]"
-                type="text"
                 :placeholder="`输入要替换 ${ph} 的内容`"
               />
             </div>
+            <button class="xp-pill" @click="showPreview">预览填写结果 ↓</button>
           </div>
 
-          <div class="xp-detail-block">
+          <div ref="preview" tabindex="-1" class="xp-detail-block">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
               <h4 style="margin: 0;">完整提示词</h4>
               <button
@@ -419,7 +403,7 @@ async function copyText(text: string, id: string) {
               </button>
             </div>
             <textarea
-              v-if="manualSelectPrompt"
+              v-if="manualSelectPrompt" ref="manual" aria-label="手动复制提示词"
               readonly
               rows="6"
               class="xp-manual-textarea"
@@ -447,16 +431,17 @@ async function copyText(text: string, id: string) {
           <button
             type="button"
             class="xp-pill"
+            :disabled="!!syncing || !authLoaded" :aria-pressed="favoriteIds.has(activePrompt.id)"
             @click="toggleFavorite(activePrompt.id)"
           >
-            {{ favoriteIds.has(activePrompt.id) ? '★ 已收藏' : '☆ 收藏模板' }}
+            {{ syncing === activePrompt.id ? '同步中…' : favoriteIds.has(activePrompt.id) ? '★ 已收藏' : '☆ 收藏模板' }}
           </button>
           <button
             type="button"
             class="xp-pill active"
             @click="copyText(renderedPrompt, activePrompt.id)"
           >
-            {{ copiedId === activePrompt.id ? '已复制 ✓' : '一键复制提示词' }}
+            {{ copiedId === activePrompt.id ? '已复制 ✓' : missing.length ? '复制含占位符的模板' : '复制完整提示词' }}
           </button>
         </div>
       </div>
@@ -637,7 +622,9 @@ async function copyText(text: string, id: string) {
   color: var(--xp-text-2);
 }
 
-.xp-param-row input {
+.xp-param-row textarea {
+  min-height: 64px;
+  resize: vertical;
   height: 36px;
   padding: 0 10px;
   border-radius: 8px;

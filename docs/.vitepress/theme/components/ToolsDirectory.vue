@@ -25,6 +25,18 @@ const selectedCategory = ref('全部工具')
 const onlyFree = ref(false)
 const directFilter = ref<'all' | 'direct' | 'vpn'>('all')
 const keyword = ref('')
+const pairings: Record<ToolItem['category'], [string, string, string]> = {
+  '综合 AI 助手': ['搭配提示词广场，把目标和样例补全。再开一轮对话，专门检查遗漏的条件。', '/kb/04-ai-workflow', '如何拆分任务'],
+  'AI 搜索与研究': ['搭配原文阅读器，逐条定位作者、日期和页码。遇到二次转载就沿引用找原文。', '/edu/student-research', '做一份文献证据表'],
+  'AI 编程与建站': ['搭配浏览器开发者工具。先在本机复现，再只提交最小改动。', '/kb/02-quick-start', '做一个番茄钟'],
+  'AI 图片生成': ['先用对话工具整理主体、光线和构图。生成后用排版工具添加文字，避免错字。', '/kb/image-video-guide', '把构图写成提示词'],
+  'AI 视频生成': ['用表格逐镜列出动作和时长，先验证一个镜头，再用剪辑软件拼接。', '/kb/image-video-guide', '从分镜到视频'],
+  'AI 办公与文档': ['先在电子表格里核对总数，再整理成摘要。给每条结论留一个来源单元格。', '/kb/office-efficiency', '从表格到汇报'],
+  'AI 教育与学习': ['先写出自己的解法，请助手只指出第一处错误，再用数学实验室验证猜想。', '/edu/student-math-english', '用错题练推导'],
+  'AI Agent 与自动化': ['搭配测试文件夹，先要求列出预计改动。核对范围后再逐步执行。', '/agent/', '看懂工具调用'],
+  'AI 知识库管理': ['搭配检索工具，给文档加上版本日期。用一个有答案和一个无答案的问题验收。', '/kb/ai-rag-kb', '搭一套可查证的资料库']
+}
+const pairing = computed(() => activeTool.value && pairings[activeTool.value.category])
 const activeTool = ref<ToolItem | null>(null)
 const closeBtnRef = ref<HTMLButtonElement | null>(null)
 let lastTriggerEl: HTMLElement | null = null
@@ -59,7 +71,7 @@ async function toggleToolFavorite(item: ToolItem) {
           resourceType: 'tool',
           resourceId: item.name,
           title: item.name,
-          url: '/tools/'
+          url: `/tools/?tool=${encodeURIComponent(item.name)}`
         })
       })
       if (!res.ok) {
@@ -81,7 +93,7 @@ async function toggleToolFavorite(item: ToolItem) {
         resource_type: 'tool',
         resource_id: item.name,
         title: item.name,
-        url: '/tools/',
+        url: `/tools/?tool=${encodeURIComponent(item.name)}`,
         created_at: new Date().toISOString()
       })
       localToolFavIds.value.add(item.name)
@@ -402,6 +414,11 @@ onUnmounted(() => {
           <div class="xp-detail-block">
             <h4>快速上手步骤</h4>
             <p>{{ activeTool.quickStart }}</p>
+          </div>
+          <div v-if="pairing" class="xp-detail-block">
+            <h4>推荐搭配使用技巧</h4>
+            <p>{{ pairing[0] }}</p>
+            <a class="xp-tutorial" :href="pairing[1]">{{ pairing[2] }} →</a>
           </div>
           <p class="xp-verified-note">信息核验日期：{{ activeTool.verifiedAt }}</p>
         </div>

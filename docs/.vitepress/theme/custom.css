@@ -2,7 +2,7 @@
 html,
 body {
   font-family: var(--xp-font-sans);
-  overflow-x: clip;
+
 }
 
 .VPNavBar {
@@ -78,6 +78,7 @@ body {
   font-size: clamp(26px, 3vw, 35px);
   line-height: 1.28;
   letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--xp-text-1);
   margin-bottom: 16px;
 }
@@ -235,7 +236,8 @@ body {
   border-radius: 5px;
   padding: 2px 6px;
   font-size: 0.875em;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Code Blocks */
@@ -333,7 +335,7 @@ body {
 /* FlowSteps Component */
 .vp-doc .flow-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 14px;
   margin: 20px 0 26px;
 }
@@ -463,7 +465,7 @@ body {
 
 .xp-badge.paid {
   background: rgba(217, 119, 6, 0.12);
-  color: #b45309;
+  color: var(--xp-amber);
 }
 
 .dark .xp-badge.paid {
@@ -580,4 +582,89 @@ body {
     padding-left: 16px;
     padding-right: 16px;
   }
+}
+
+/* Reading controls stay outside the code and the scrollable part of tables. */
+.vp-doc div[class*='language-'] {
+  margin-inline: 0;
+  padding-top: 44px;
+  background: var(--xp-surface);
+  --vp-code-copy-copied-text-content: '已复制 ✓';
+  --vp-code-copy-code-hover-bg: var(--xp-brand);
+  --vp-code-copy-code-active-text: var(--xp-brand-ink);
+}
+.vp-doc div[class*='language-'] pre { padding-top: 12px; border-top: 1px solid var(--xp-border); }
+.vp-doc div[class*='language-'] > span.lang {
+  left: 18px;
+  top: 10px;
+  right: auto;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  opacity: 1 !important;
+  color: var(--xp-text-2);
+}
+.vp-doc div[class*='language-'] > button.copy { opacity: 1; top: 2px; right: 3px; }
+.vp-doc div[class*='language-'] > button.copy:hover:not(.copied) { background-color: var(--xp-surface-2); }
+.vp-doc .xp-table { min-width: 0; margin-block: 24px; }
+.vp-doc .xp-table table { margin: 0; }
+.vp-doc .details { background: var(--xp-surface); overflow-wrap: anywhere; }
+.vp-doc .details summary { cursor: pointer; min-height: 40px; display: list-item; padding-block: 8px; }
+.vp-doc .flow-step-card { border: 0; border-radius: 0; padding: 12px 4px; border-top: 2px solid var(--xp-border); }
+.vp-doc .flow-step-arrow { display:none; }
+.vp-doc .flow-step-title { margin-top: 4px; }
+.vp-doc .chat-bubble { border: none; padding: 10px; }
+.vp-doc .chat-col { padding: 12px; }
+.vp-doc :is(p, li, td, .flow-step-card) { overflow-wrap: anywhere; }
+.xp-drawer-body { overscroll-behavior: contain; overflow-wrap: anywhere; }
+body:has(.xp-drawer-backdrop) { overflow: hidden; }
+.xp-tutorial { display: inline-flex; min-height: 42px; align-items: center; }
+:focus-visible { outline: 2px solid var(--xp-teal); outline-offset: 3px; }
+.xp-account-shell, .xp-plan-box, .xp-exp-notebook { overflow-wrap: anywhere; }
+:is(.xp-account-shell, .xp-plan-box, .xp-exp-notebook) .xp-empty {
+  border-left: 3px solid var(--xp-border);
+  background: var(--xp-bg);
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--xp-text-2);
+}
+:is(.xp-account-shell, .xp-plan-box, .xp-exp-notebook) :is(.xp-toast, .xp-exp-toast) {
+  padding: 10px 14px;
+  background: var(--xp-brand-soft);
+  color: var(--xp-brand);
+  font-size: 14px;
+  border-radius: 9px;
+}
+.dark :is(.xp-btn-del, .xp-btn-sm.danger, .xp-exp-btns button.del, .xp-side-logout, .xp-auth-alert.error, .xp-nav-menu-danger) {
+  color: #fda4af;
+  background: #381e28;
+  border-color: #85424e;
+}
+@media (max-width: 760px) {
+  .vp-doc .xp-table:has(th:nth-child(3))::before {
+    content: '左右滑动查看完整表格 ↔';
+    display: block;
+    font-size: 13px;
+    color: var(--xp-text-3);
+    margin-bottom: 6px;
+  }
+  .vp-doc .xp-table:has(th:nth-child(3)) th { min-width: 164px; }
+  .vp-doc .flow-steps { gap: 0; }
+  .vp-doc .flow-step-card { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; }
+  .vp-doc .flow-step-desc { grid-column: 2; }
+  :is(.vp-doc, .xp-home-page, .xp-article-bar, .xp-account-shell, .xp-auth-shell, .xp-nav-auth) :is(button, input:not([type=checkbox]):not([type=search]), select, textarea),
+  .xp-nav-auth :is(a, button), .vp-doc .xp-close-btn, .xp-exp-check, .xp-path-next, .xp-bar-link {
+    min-height: 42px;
+    min-width: 42px;
+  }
+  :is(.xp-path-next, .xp-bar-link, .xp-nav-login-btn) { display: inline-flex; align-items: center; }
+  .xp-account-shell :is(.xp-account-nav, main, .xp-path-card, input, select),
+  .xp-plan-box .xp-plan-form input { min-width: 0; max-width: 100%; }
+  .xp-plan-box .xp-plan-form > * { width:100%; flex-basis: 100%; }
+  .xp-toolbar .xp-search-input { flex-basis:100%; width:100%; min-width:0; }
+  .vp-doc label:has(input[type=checkbox]) { display:flex; align-items:center; gap:8px; min-height:42px; }
+  .xp-drawer-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .vp-doc .xp-drawer-head h3 { text-wrap: balance; }
+  .xp-article-bar .xp-bar-label { width:100%; }
+  .xp-article-bar .xp-bar-btn { padding-inline: 9px; }
+  .xp-article-bar .xp-article-bar-right { flex-wrap:wrap; }
 }

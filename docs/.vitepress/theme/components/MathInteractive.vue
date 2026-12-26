@@ -167,6 +167,9 @@ const expNotes = ref('')
 const expCompleted = ref(false)
 const savedExps = ref<SavedMathExp[]>([])
 const expToast = ref('')
+const expLoading = ref(true)
+const expError = ref('')
+const expSaving = ref(false)
 
 function showExpToast(msg: string) {
   expToast.value = msg
@@ -193,19 +196,22 @@ function currentParamsPayload() {
   return {
     key: 'probability',
     title: `概率模拟 (${totalFlips.value}次, 正面率${(headsRate.value * 100).toFixed(1)}%)`,
-    params: { totalFlips: totalFlips.value, headsCount: headsCount.value }
+    params: { totalFlips: totalFlips.value, headsCount: headsCount.value, history: historyRates.value }
   }
 }
 
 async function loadSavedExperiments() {
+  expLoading.value = true
+  expError.value = ''
   const u = await refreshSession()
   if (u) {
     const res = await apiRequest<{ items: SavedMathExp[] }>('/api/edu/experiments')
-    if (res.ok) {
-      savedExps.value = res.data.items
-      return
-    }
+    if (res.ok) savedExps.value = res.data.items
+    else expError.value = res.message
+    expLoading.value = false
+    return
   }
+  expLoading.value = false
   try {
     const raw = localStorage.getItem(EXP_LOCAL_KEY)
     savedExps.value = raw ? JSON.parse(raw) : []
@@ -215,6 +221,16 @@ async function loadSavedExperiments() {
 }
 
 async function saveCurrentExperiment() {
+  if (expSaving.value || expLoading.value || expError.value) return
+  expSaving.value = true
+  try {
+    await persistExperiment()
+  } finally {
+    expSaving.value = false
+  }
+}
+
+async function persistExperiment() {
   const cur = currentParamsPayload()
   const paramsJson = JSON.stringify(cur.params)
   if (user.value) {
@@ -248,9 +264,10 @@ async function saveCurrentExperiment() {
     try {
       localStorage.setItem(EXP_LOCAL_KEY, JSON.stringify(savedExps.value.slice(0, 30)))
     } catch {
-      // ignore
+      showExpToast('本机写入失败，请复制笔记留存')
+      return
     }
-    showExpToast('已保存到本机浏览器（登录后可云端同步）')
+    showExpToast('已保存到本机浏览器')
   }
 }
 
@@ -264,12 +281,16 @@ function restoreExperiment(exp: SavedMathExp) {
       if (typeof p.qc === 'number') qc.value = p.qc
     } else if (exp.experiment_key === 'derivative') {
       activeTab.value = 'derivative'
-      if (p.derivFunc === 'cubic' || p.derivFunc === 'quad') derivFunc.value = p.derivFunc
+      if (p.derivFunc === 'cubic' || p.derivFunc === 'square') derivFunc.value = p.derivFunc
+      else if (p.derivFunc === 'quad') derivFunc.value = 'square'
       if (typeof p.dx0 === 'number') dx0.value = p.dx0
     } else if (exp.experiment_key === 'probability') {
       activeTab.value = 'probability'
       if (typeof p.totalFlips === 'number') totalFlips.value = p.totalFlips
       if (typeof p.headsCount === 'number') headsCount.value = p.headsCount
+      historyRates.value = Array.isArray(p.history)
+        ? p.history.filter(v => typeof v === 'number' && v >= 0 && v <= 1).slice(-40)
+        : totalFlips.value ? [headsRate.value] : []
     }
     expNotes.value = exp.notes || ''
     expCompleted.value = exp.is_completed === 1
@@ -303,11 +324,11 @@ onMounted(loadSavedExperiments)
 
 <template>
   <div class="xp-math-lab">
-    <div class="xp-math-tabs" role="tablist" aria-label="数学实验切换">
+    <div class="xp-math-tabs" role="group" aria-label="数学实验切换">
       <button
         type="button"
-        role="tab"
-        :aria-selected="activeTab === 'quadratic'"
+
+        :aria-pressed="activeTab === 'quadratic'"
         class="xp-pill"
         :class="{ active: activeTab === 'quadratic' }"
         @click="activeTab = 'quadratic'"
@@ -316,8 +337,8 @@ onMounted(loadSavedExperiments)
       </button>
       <button
         type="button"
-        role="tab"
-        :aria-selected="activeTab === 'derivative'"
+
+        :aria-pressed="activeTab === 'derivative'"
         class="xp-pill"
         :class="{ active: activeTab === 'derivative' }"
         @click="activeTab = 'derivative'"
@@ -326,8 +347,8 @@ onMounted(loadSavedExperiments)
       </button>
       <button
         type="button"
-        role="tab"
-        :aria-selected="activeTab === 'probability'"
+
+        :aria-pressed="activeTab === 'probability'"
         class="xp-pill"
         :class="{ active: activeTab === 'probability' }"
         @click="activeTab = 'probability'"
@@ -486,7 +507,7 @@ onMounted(loadSavedExperiments)
           <svg viewBox="0 0 480 240" class="xp-math-svg" role="img" aria-label="抛硬币频率收敛折线图">
             <line x1="20" y1="120" x2="460" y2="120" stroke="var(--xp-teal)" stroke-width="1.6" stroke-dasharray="5 5" />
             <text x="24" y="114" font-size="11" fill="var(--xp-teal)">理论概率 0.50</text>
-            <text x="280" y="218" font-size="10.5" fill="var(--xp-text-3)">横轴：实验点击批次（非等比例累计样本量）</text>
+            <text x="20" y="225" font-size="15" fill="var(--xp-text-3)">横轴：实验点击批次（非等比例累计样本量）</text>
             <line x1="20" y1="200" x2="460" y2="200" stroke="#94a3b8" stroke-width="1.2" />
             <path v-if="probPath" :d="probPath" fill="none" stroke="var(--xp-brand)" stroke-width="2.4" />
             <circle v-if="historyRates.length === 1" cx="240" :cy="200 - historyRates[0] * 160" r="4.5" fill="var(--xp-brand)" />
@@ -496,7 +517,7 @@ onMounted(loadSavedExperiments)
 
       <div class="xp-math-conclusion">
         <p class="xp-guide-q" style="margin-top: 0;">
-          引导思考：连续点击多次 +100 / +500 后，为什么蓝色频率折线会逐渐贴近绿色虚线 0.50，但又不会每次都精确等于 0.5000？
+          引导思考：连续点击多次 +100 / +500 后，为什么频率折线会逐渐贴近虚线 0.50，但又不会每次都精确等于 0.5000？
         </p>
       </div>
     </div>
@@ -518,9 +539,12 @@ onMounted(loadSavedExperiments)
           <input v-model="expCompleted" type="checkbox" />
           标记该实验已完成探究
         </label>
-        <button type="button" class="xp-exp-save" @click="saveCurrentExperiment">保存实验记录</button>
+        <button type="button" class="xp-exp-save" :disabled="expLoading || expSaving || !!expError" @click="saveCurrentExperiment">{{ expSaving ? '保存中…' : '保存实验记录' }}</button>
       </div>
-      <div v-if="expToast" class="xp-exp-toast">{{ expToast }}</div>
+      <div v-if="expLoading" class="xp-empty" role="status">正在读取笔记…</div>
+      <div v-else-if="expError" class="xp-empty" role="alert">{{ expError }} <button @click="loadSavedExperiments">重试</button></div>
+      <div v-else-if="!savedExps.length" class="xp-empty">还没有笔记。保存一组参数，稍后可以恢复图像。</div>
+      <div v-if="expToast" role="status" class="xp-exp-toast">{{ expToast }}</div>
 
       <div v-if="savedExps.length > 0" class="xp-exp-list">
         <div v-for="exp in savedExps" :key="exp.id" class="xp-exp-item">
@@ -691,10 +715,12 @@ onMounted(loadSavedExperiments)
 
 @media (max-width: 820px) {
   .xp-math-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0,1fr);
   }
-
+  .xp-math-canvas-wrap { grid-row:1; padding:8px; }
+  .xp-slider { display:grid; grid-template-columns: 80px 1fr; align-items:center; margin:0; }
   .xp-math-controls {
+    padding:14px;
     border-right: none;
     border-bottom: 1px solid var(--xp-border);
   }

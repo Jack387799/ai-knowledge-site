@@ -18,21 +18,21 @@ defineProps<{
         <p>{{ badPrompt }}</p>
       </div>
       <div class="chat-bubble ai">
-        <div class="bubble-label">AI 回复（偏泛、难直接用）</div>
+        <div class="bubble-label">示例回复 · 缺少条件</div>
         <p>{{ badResult }}</p>
       </div>
     </div>
 
     <div class="chat-col good">
       <div class="chat-col-head">
-        <span class="chat-badge good">高手问法（直接可用）</span>
+        <span class="chat-badge good">高手问法</span>
       </div>
       <div class="chat-bubble user good-user">
         <div class="bubble-label">你问 AI</div>
         <p>{{ goodPrompt }}</p>
       </div>
       <div class="chat-bubble ai good-ai">
-        <div class="bubble-label">AI 回复（结构清晰、拿来即用）</div>
+        <div class="bubble-label">示例回复 · 仍需核对</div>
         <p style="white-space: pre-line;">{{ goodResult }}</p>
       </div>
     </div>

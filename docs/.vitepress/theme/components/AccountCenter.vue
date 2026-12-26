@@ -45,6 +45,8 @@ const profileStats = ref({
 
 const editName = ref('')
 const deletePassword = ref('')
+const loading = ref(true)
+const dataError = ref(false)
 const toast = ref('')
 const pendingLocalCount = ref(0)
 
@@ -101,11 +103,14 @@ const reviewList = computed(() => {
 })
 
 async function loadAccountData() {
+  loading.value = true
+  dataError.value = false
   historyEnabled.value = isHistoryRecordingEnabled()
   pendingLocalCount.value = getLocalPendingMergeCount()
 
-  const u = await refreshSession(true)
+  const u = await refreshSession()
   if (!u) {
+    loading.value = false
     historyItems.value = readLocalHistory()
     return
   }
@@ -115,6 +120,8 @@ async function loadAccountData() {
     apiRequest<{ stats: typeof profileStats.value }>('/api/user/profile'),
     apiRequest<{ items: HistoryRecord[] }>('/api/history')
   ])
+  dataError.value = !profRes.ok || !histRes.ok
+  loading.value = false
   if (profRes.ok) profileStats.value = profRes.data.stats
   if (histRes.ok) historyItems.value = histRes.data.items
 }
@@ -219,15 +226,18 @@ onMounted(() => {
 
 <template>
   <div class="xp-account-shell">
-    <div v-if="authLoaded && !user" class="xp-guest-box">
+    <div v-if="loading" role="status" class="xp-empty">正在读取学习记录…</div>
+    <div v-else-if="dataError" role="alert" class="xp-empty">学习记录加载不完整。<button @click="loadAccountData">重试</button></div>
+    <div v-else-if="authLoaded && !user" class="xp-guest-box">
       <h1>个人学习中心</h1>
       <p>
         当前为未登录浏览模式：你依然可以免费学习所有文章、体验数学实验室、并在本机浏览器记录收藏和学习进度。
-        登录后可将全部数据同步到云端账户。
+        登录后可合并本机收藏和学习进度。
       </p>
       <div class="xp-guest-actions">
         <a class="xp-btn-primary" href="/account/login">登录 / 注册云端同步</a>
         <a class="xp-btn-ghost" href="/kb/">继续免费学习</a>
+        <a class="xp-btn-ghost" href="/edu/study-planner">我的学习计划</a>
       </div>
 
       <h2 style="margin-top: 28px;">本机学习路线进度预览</h2>
@@ -238,7 +248,7 @@ onMounted(() => {
             <span>{{ p.done }}/{{ p.total }} 篇（{{ p.pct }}%）</span>
           </div>
           <div class="xp-bar-track"><div class="xp-bar-fill" :style="{ width: p.pct + '%' }" /></div>
-          <a class="xp-path-next" :href="p.nextItem.url">继续：{{ p.nextItem.title }} →</a>
+          <a class="xp-path-next" :href="p.nextItem.url">{{ p.done === p.total ? '重新阅读' : '继续' }}：{{ p.nextItem.title }} →</a>
         </div>
       </div>
     </div>
@@ -355,7 +365,7 @@ onMounted(() => {
               </div>
               <p class="xp-path-goal">{{ p.goal }}</p>
               <div class="xp-bar-track"><div class="xp-bar-fill" :style="{ width: p.pct + '%' }" /></div>
-              <a class="xp-path-next" :href="p.nextItem.url">继续下一篇：{{ p.nextItem.title }} →</a>
+              <a class="xp-path-next" :href="p.nextItem.url">{{ p.done === p.total ? '重新阅读' : '继续下一篇' }}：{{ p.nextItem.title }} →</a>
             </div>
           </div>
         </section>

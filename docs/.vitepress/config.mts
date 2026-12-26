@@ -5,6 +5,12 @@ export default defineConfig({
   title: 'XP Studio AI 知识库',
   description: '分区分模块的 AI 科普知识库、实用提示词与精选工具导航站',
   lastUpdated: true,
+  markdown: {
+    config(md) {
+      md.renderer.rules.table_open = () => '<div class="xp-table"><table>'
+      md.renderer.rules.table_close = () => '</table></div>\n'
+    }
+  },
   cleanUrls: true,
   sitemap: {
     hostname: 'https://xpstudioai.bond',
