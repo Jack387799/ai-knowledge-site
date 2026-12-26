@@ -18,7 +18,7 @@ export async function sendTransactionalEmail(
   payload: SendEmailPayload
 ): Promise<SendEmailResult> {
   const apiKey = (env.RESEND_API_KEY || '').trim()
-  const from = (env.EMAIL_FROM || 'XP Studio AI <noreply@xpstudioai.bond>').trim()
+  const from = (env.EMAIL_FROM || 'XP Studio AI <noreply@mail.xpstudioai.bond>').trim()
 
   if (!apiKey) {
     // Only allow local test capture in explicit development mode; never fake success in staging/prod

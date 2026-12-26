@@ -13,4 +13,4 @@ VITE_TURNSTILE_SITE_KEY=
 
 # 邮件发送服务（Resend HTTP API，免费额度 100 封/天、3000 封/月）
 RESEND_API_KEY=
-EMAIL_FROM=XP Studio AI <noreply@xpstudioai.bond>
+EMAIL_FROM=XP Studio AI <noreply@mail.xpstudioai.bond>

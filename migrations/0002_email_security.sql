@@ -3,8 +3,8 @@
 
 ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0;
 
--- Existing accounts registered before email verification rollout are marked verified
-UPDATE users SET email_verified = 1 WHERE email_verified = 0;
+-- Only Cloudflare-verified admin account(s) are pre-marked verified; any unverified users must verify email
+UPDATE users SET email_verified = 1 WHERE role = 'admin';
 
 CREATE TABLE IF NOT EXISTS email_tokens (
   id TEXT PRIMARY KEY,
