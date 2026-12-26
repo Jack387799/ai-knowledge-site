@@ -178,11 +178,23 @@ function showExpToast(msg: string) {
   }, 2400)
 }
 
+function polynomialTitle() {
+  const terms: string[] = []
+  for (const [value, variable] of [[qa.value, 'x²'], [qb.value, 'x'], [qc.value, '']] as const) {
+    if (isZero(value)) continue
+    const sign = value < 0 ? '−' : terms.length ? '+' : ''
+    const magnitude = variable && Math.abs(value) === 1 ? '' : Math.abs(value)
+    terms.push(sign + magnitude + variable)
+  }
+  const name = qCase.value === 'quadratic' ? '二次函数' : qCase.value === 'linear' ? '一次函数' : '常值函数'
+  return `${name} y=${terms.join('') || '0'}`
+}
+
 function currentParamsPayload() {
   if (activeTab.value === 'quadratic') {
     return {
       key: 'quadratic',
-      title: `二次函数 y=${qa.value}x²+${qb.value}x+${qc.value}`,
+      title: polynomialTitle(),
       params: { qa: qa.value, qb: qb.value, qc: qc.value }
     }
   }

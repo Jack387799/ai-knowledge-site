@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>两端之间，函数怎么走？ · 学生练习单 · XP Studio AI</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:light; --paper:#fff; --bg:#eef3f3; --ink:#173635; --muted:#435b5b; --line:#a1b9b8; --green:#0f766e }
+body { margin:0; padding:24px; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,sans-serif }
+main { width:min(100%, 790px); margin:auto; padding:clamp(18px,6vw,52px); background:var(--paper); border-radius:16px }
+header,footer,.top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+header,footer { color:var(--muted); font-size:14px }
+button { padding:9px 17px; border:0; border-radius:10px; min-height:44px; background:#0f766e; color:white; font:bold 15px system-ui; cursor:pointer }
+b,span { color:var(--green) }
+h1 { margin:18px 0 10px; font-size:clamp(24px,4vw,32px); font-family:ui-serif,serif; line-height:1.4 }
+h2 { margin:0 0 8px; font-size:18px }
+h2 span { margin-right:14px; font-variant-numeric:tabular-nums }
+p { margin:7px 0 }
+section { margin:18px 0; border-top:1px solid var(--line); padding-top:14px }
+table { margin:8px 0; border-collapse:collapse; width:100%; table-layout:fixed }
+td,th { border:1px solid var(--line); padding:3px; text-align:center }
+.formula { border-left:3px solid var(--green); padding-left:14px; font-weight:600 }
+.lines { height:58px; border-bottom:1px solid var(--line); position:relative }
+.lines::before { content:""; position:absolute; left:0; right:0; top:28px; border-bottom:1px solid var(--line) }
+.short { height:30px; border-bottom:none }
+.long { height:87px }
+.long::after { content:""; position:absolute; left:0; right:0; top:57px; border-bottom:1px solid var(--line) }
+footer { border-top:2px solid var(--ink); padding-top:9px }
+@media screen and (max-width:600px) { body { padding:0 } main { border-radius:0 } }
+@media screen and (prefers-color-scheme:dark) {
+  :root { color-scheme:dark; --bg:#101c21; --paper:#1a292f; --ink:#ecf7f5; --line:#738989; --muted:#c2d6d6; --green:#8ce1d5 }
+}
+@page { size:A4 portrait; margin:15mm }
+@media print {
+  body,main { padding:0; background:white; border-radius:0; width:100% }
+  body { color:black; font-size:11pt; line-height:1.5 }
+  button { display:none }
+  h1 { font-size:20pt; margin:10px 0 6px }
+  h2 { font-size:13pt; margin-bottom:6px }
+  section { margin:12px 0; padding-top:9px; break-inside:avoid }
+  footer,header { font-size:10pt }
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>XP STUDIO AI　/　函数实验</b><button type="button" onclick="window.print()">打印本页</button></header>
+<h1>两端之间，函数怎么走？</h1>
+<div class="top"><b>学生练习单</b><small>姓名 __________　 日期 __________</small></div>
+<section>
+  <h2><span>01</span>两端就够吗？</h2>
+  <p>只看下表，能断定函数在整个 [0, 3] 上严格递增吗？先勾一个选项，再写理由。</p>
+  <table><tr><th>横坐标 x</th><td>0</td><td>3</td></tr><tr><th>函数值</th><td>0</td><td>3</td></tr></table>
+  <p>□ 能　　□ 不能　　□ 还想知道 ______________________</p>
+  <div class="lines"></div>
+</section>
+<section>
+  <h2><span>02</span>补上中间的一点</h2>
+  <p>老师给出解析式后，先算 f(1)，再选两点检查你刚才的判断。</p>
+  <p class="formula">f(x) = ____________　 f(1) = _____</p>
+  <p>我选的两点是 __________ 和 __________。用两个不等式写出比较过程。</p>
+  <div class="lines"></div>
+</section>
+<section>
+  <h2><span>03</span>把左端移到 1</h2>
+  <p>在 [1, 3] 上任取 u &lt; v。用 f(v) − f(u) 判断符号。每个因子为什么取这个符号？</p>
+  <div class="lines long"></div>
+  <p>加试　把常数项从 0 改为 1，差式中的哪一步会变？</p>
+  <div class="lines short"></div>
+</section>
+<section>
+  <h2><span>04</span>合上前面的答案，换一道题</h2>
+  <p>g(x) = (x − 2)²，区间取 [0, 5]。能否断定它在整个区间严格递增？说明理由，再给一个非退化的递增子区间。</p>
+  <div class="lines"></div>
+</section>
+<footer><b>XP Studio AI　数学实验室</b><span>学生练习单　 / 　单调性</span></footer>
+</main>
+</body>
+</html>
