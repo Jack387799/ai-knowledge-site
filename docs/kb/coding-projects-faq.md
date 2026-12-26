@@ -73,7 +73,7 @@
 
 ## 相关推荐
 
-- 专题导读：[AI 项目实战](/kb/topics/projects) · [编程工具怎么选](/kb/03-coding-tools)
+- 专题导读：[小工具与网站实战](/kb/topics/projects) · [编程工具怎么选](/kb/03-coding-tools)
 - 工具导航：[AI 工具导航（编程与建站分类）](/tools/)
 - 提示词库：[画面与视频脚本模板](/prompts/creative)
 

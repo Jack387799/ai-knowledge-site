@@ -3,7 +3,7 @@ pageClass: xp-topic-page
 description: 认识编辑器和命令行，在同一份练习项目上比较使用方式。
 ---
 
-# AI 编程工具
+# 四款 AI 编程工具 {#ai-编程工具}
 
 > 工具这么多，先试哪一个？
 
@@ -15,10 +15,10 @@ description: 认识编辑器和命令行，在同一份练习项目上比较使�
 - [用什么标准决定是否换工具？](/kb/03-coding-tools#留下能用来决定是否换工具的记录)
 - [练习前先留一个可恢复的版本](/kb/skill-git-files)
 
-## 按顺序阅读
+## 选一款工具练习 {#按顺序阅读}
 
 <TopicReading />
 
 ## 相关专题
 
-[AI 编程学习路线](/kb/topics/coding) · [网站开发与部署](/kb/topics/deployment) · [全部专题](/kb/)
+[网页基础与 Vibe Coding](/kb/topics/coding) · [网站开发与部署](/kb/topics/deployment) · [全部专题](/kb/)

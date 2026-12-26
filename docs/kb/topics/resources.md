@@ -16,10 +16,19 @@ description: 找公开资料、开源模板和适合自己当前任务的练习�
 - [按场景找提示词，填完直接试用](/prompts/square)
 - [把选中的练习排进本周计划](/edu/study-planner)
 
-## 按顺序阅读
+## 按作者找开源资料
+
+- [鱼皮，从最初的网页到项目维护](/prompts/awesome-repos#yupi)
+- [卡兹克，写作、调研和 Agent 协作](/prompts/awesome-repos#khazix)
+- [李继刚、向阳乔木、宝玉和歸藏的项目入口](/prompts/awesome-repos#二、中文-ai-创作者代表性开源项目与专栏)
+- [通用提示词、结构化写作和教育资源](/prompts/awesome-repos#一、全球大型开源提示词库-基础检索首选)
+
+## 按需查阅 {#按顺序阅读}
 
 <TopicReading />
 
+[关于本站与内容纠错](/resources/about) · [隐私与数据说明](/resources/privacy)
+
 ## 相关专题
 
-[AI 零基础入门](/kb/topics/basics) · [AI 常见问题](/kb/topics/faq) · [全部专题](/kb/)
+[AI 零基础入门](/kb/topics/basics) · [新手答疑与故障排查](/kb/topics/faq) · [全部专题](/kb/)

@@ -18,10 +18,14 @@ description: 从一段原稿到配图与短视频，练习表达、构图和分�
 - [静帧变成视频，要补哪些动作？](/kb/image-video-guide#ai-视频生成-多加-2-个关键控制词)
 - [取用一分钟短视频脚本](/prompts/creative#_2-60-秒口播短视频脚本)
 
-## 按顺序阅读
+## 想把自己的语气留下来？
+
+先用[一段自己的原稿](/kb/content-creation#进阶一招-让-ai-学-你自己的说话方式)标出想保留的表达，再试[卡兹克写作方法对应的改稿练习](/prompts/awesome-repos#khazix)。改完逐句检查，原材料里没有的经历就删掉。
+
+## 文章与创作模板 {#按顺序阅读}
 
 <TopicReading />
 
 ## 相关专题
 
-[AI 办公与效率](/kb/topics/office) · [AI 项目实战](/kb/topics/projects) · [全部专题](/kb/)
+[办公与数据分析](/kb/topics/office) · [小工具与网站实战](/kb/topics/projects) · [全部专题](/kb/)

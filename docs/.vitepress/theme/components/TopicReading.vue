@@ -8,12 +8,12 @@ const current = computed(() => topics.find(t => t.link + '.md' === '/' + page.va
 </script>
 
 <template>
-  <ol v-if="current" class="topic-reading">
+  <component v-if="current" :is="current.sequential ? 'ol' : 'ul'" class="topic-reading">
     <li v-for="item in current.items" :key="item.link">
       <a :href="item.link">{{ item.text }}</a>
       <span>{{ item.detail }}</span>
     </li>
-  </ol>
+  </component>
 </template>
 
 <style scoped>

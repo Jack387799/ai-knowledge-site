@@ -13,6 +13,8 @@ description: 沿着一次任务，看看智能体如何选工具、读结果和�
 
 - [一次行动留下了哪些可检查的记录？](/agent/#看一份只记录外部动作的日志)
 - [工具读不到文件时，应该在哪里停？](/agent/#试着拿走它的读取权限)
+- [先从个人助手了解本地运行和权限](/agent/openclaw)
+- [想让两个助手互审，怎样追溯原始证据？](/agent/cases#来做一轮交叉审阅)
 - [多个助手怎样分工才不互相覆盖？](/kb/coding-advanced#多-agent-协作与-契约先行)
 
 ## 按顺序阅读
@@ -21,4 +23,4 @@ description: 沿着一次任务，看看智能体如何选工具、读结果和�
 
 ## 相关专题
 
-[MCP、Skills 与自动化](/kb/topics/automation) · [AI 产品与商业认知](/kb/topics/product) · [全部专题](/kb/)
+[MCP、Skills 与 Hooks](/kb/topics/automation) · [需求设计与成本估算](/kb/topics/product) · [全部专题](/kb/)

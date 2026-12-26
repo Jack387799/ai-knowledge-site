@@ -11,6 +11,10 @@ description: 从 Token 到 RAG，把聊天、检索和训练放到同一个例�
 
 如果只找到旧通知，就去检查检索和版本。如果两份都拿到了，还得看日期、课程名和生效范围。顺着这条线索，就能分清模型、上下文和知识库各管哪一段。
 
+## 只想先查一个名词？
+
+[大语言模型](/kb/glossary#term-llm) · [推理模型](/kb/glossary#term-reasoning) · [上下文窗口](/kb/glossary#term-context) · [向量嵌入](/kb/glossary#term-embedding) · [微调](/kb/glossary#term-fine-tuning) · [全部 36 个词](/kb/glossary)
+
 ## 按问题直达
 
 - [人工智能、LLM、多模态与推理模型](/kb/glossary#基础与对话类-新手最常碰见)

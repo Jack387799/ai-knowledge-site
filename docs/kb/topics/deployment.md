@@ -24,4 +24,4 @@ description: 弄清从本机文件到公开网址的每一步，定位网页和�
 
 ## 相关专题
 
-[AI 产品与商业认知](/kb/topics/product) · [AI 常见问题](/kb/topics/faq) · [全部专题](/kb/)
+[需求设计与成本估算](/kb/topics/product) · [新手答疑与故障排查](/kb/topics/faq) · [全部专题](/kb/)

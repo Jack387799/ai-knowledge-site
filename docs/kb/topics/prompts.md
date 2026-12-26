@@ -18,10 +18,14 @@ description: 给出背景、示例和约束，逐步把一句要求变成可复�
 - [要改文章，先准备一段自己的文字](/kb/content-creation#进阶一招-让-ai-学-你自己的说话方式)
 - [从图片描述词开始练习构图](/prompts/creative#_1-5-要素画面描述词生成)
 
+## 想从现成模板开始？
+
+只需要填几个条件，可以直接打开[提示词广场](/prompts/square)。要看一条指令怎样变成可反复执行的步骤，可以从[开源项目与作者索引](/prompts/awesome-repos)挑一个案例。
+
 ## 按顺序阅读
 
 <TopicReading />
 
 ## 相关专题
 
-[图像、视频与写作](/kb/topics/creation) · [MCP、Skills 与自动化](/kb/topics/automation) · [全部专题](/kb/)
+[图像、视频与写作](/kb/topics/creation) · [MCP、Skills 与 Hooks](/kb/topics/automation) · [全部专题](/kb/)

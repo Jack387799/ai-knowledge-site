@@ -3,7 +3,7 @@ pageClass: xp-topic-page
 description: 从遇到的现象出发，找出应该先查哪一步。
 ---
 
-# AI 常见问题
+# 新手答疑与故障排查 {#ai-常见问题}
 
 > 同一个问题改了三次，为什么还在原地？
 
@@ -22,7 +22,7 @@ description: 从遇到的现象出发，找出应该先查哪一步。
 - [网页打不开、命令报错、部署后缺图](/resources/faq#四、ai-编程与网站部署报错)
 - [同一个 Bug 一直修不好](/kb/coding-context-debug#定位第一次出现差异的时刻)
 
-## 按顺序阅读
+## 按需查阅 {#按顺序阅读}
 
 <TopicReading />
 

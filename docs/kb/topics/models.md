@@ -3,7 +3,7 @@ pageClass: xp-topic-page
 description: 用同一份材料对比不同助手，分辨事实、推断和遗漏。
 ---
 
-# 主流大模型与选型
+# 模型选型与资料检索 {#主流大模型与选型}
 
 > 哪个模型更适合帮你整理会议？
 
@@ -15,6 +15,7 @@ description: 用同一份材料对比不同助手，分辨事实、推断和遗�
 
 - [先挑两个能用的模型入口](/kb/models-guide#六个入口怎么缩到两个)
 - [需要切换推理模式吗？](/kb/models-guide#要不要切到推理模式)
+- [长报告里的结论能查回原文吗？](/kb/ai-search-reading#沿一个关键词查回原文)
 - [订阅前，先分清聊天产品和 API](/kb/models-guide#订阅前再查什么)
 - [想换个任务试试？按用途找工具](/tools/)
 
@@ -24,4 +25,4 @@ description: 用同一份材料对比不同助手，分辨事实、推断和遗�
 
 ## 相关专题
 
-[AI 办公与效率](/kb/topics/office) · [AI 常见问题](/kb/topics/faq) · [全部专题](/kb/)
+[办公与数据分析](/kb/topics/office) · [新手答疑与故障排查](/kb/topics/faq) · [全部专题](/kb/)

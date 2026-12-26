@@ -10,10 +10,12 @@ export interface LearningPath {
   key: string
   title: string
   goal: string
+  task: string
+  shortTitle: string
   items: LearningPathItem[]
 }
 
-// Preserve the saved page IDs, sequence and denominators of all six routes.
+// Only presentation order changes. IDs and membership stay stable for saved progress.
 function readingList(...links: string[]): LearningPathItem[] {
   return links.map(id => {
     const lesson = lessonsByUrl.get(id)
@@ -22,35 +24,43 @@ function readingList(...links: string[]): LearningPathItem[] {
   })
 }
 
-export const LEARNING_PATHS: LearningPath[] = [
+const paths: LearningPath[] = [
   {
     key: 'basics',
     title: '1. AI 零基础入门',
-    goal: '认识模型和幻觉，动手做一个计时器，再探索上下文与个人知识库。',
+    shortTitle: '入门',
+    goal: '从一条通知看懂 AI 能做什么，学会找证据，最后亲手跑一次倒计时。',
+    task: '用五秒倒计时做测试。连续按两次开始，确认倒计时没有加速。',
     items: readingList(
-      '/kb/01-basics', '/kb/ai-boundaries', '/kb/02-quick-start', '/kb/ai-tokens-context', '/kb/ai-rag-kb'
+      '/kb/01-basics', '/kb/ai-boundaries', '/kb/ai-tokens-context', '/kb/ai-rag-kb', '/kb/02-quick-start'
     )
   },
   {
     key: 'tools',
     title: '2. AI 工具使用与办公提效',
-    goal: '选对主力大模型，把表格、PPT、文档精读和数据分析效率提起来。',
+    shortTitle: '办公',
+    goal: '从一份长报告中找出原始数据，核算一张表，再写出一页汇报。',
+    task: '遮住 AI 写的结论，只看出处、数字和单位，能否独立复算？',
     items: readingList(
-      '/kb/models-guide', '/kb/ai-search-reading', '/kb/office-efficiency', '/kb/content-creation', '/kb/data-analysis'
+      '/kb/models-guide', '/kb/ai-search-reading', '/kb/office-efficiency', '/kb/data-analysis', '/kb/content-creation'
     )
   },
   {
     key: 'prompts',
     title: '3. 提示词与人机协作',
-    goal: '学会“人做架构师、AI 做执行者”的提问心法与结果验证方法。',
+    shortTitle: '提问',
+    goal: '把一句含糊的要求改成能复用的模板，用两份不同材料检验它。',
+    task: '换一份没写截止时间的通知，看模板能否把时间标为待确认。',
     items: readingList(
-      '/kb/04-ai-workflow', '/kb/ai-verification', '/prompts/', '/prompts/square'
+      '/prompts/', '/kb/04-ai-workflow', '/kb/ai-verification', '/prompts/square'
     )
   },
   {
     key: 'coding',
     title: '4. AI 编程与建站实战',
-    goal: '用自然语言做一个网页小工具，学会排错、适配手机和检查部署。',
+    shortTitle: '编程',
+    goal: '做一个课堂点名器，排查同名与刷新问题，在手机上检查布局，再了解发布方式。',
+    task: '输入两个同名学生，用不同编号逐个核对。再缩窄窗口，检查长名字有没有挡住按钮。',
     items: readingList(
       '/kb/coding-intro', '/kb/coding-vibe-core', '/kb/tool-trae', '/kb/coding-context-debug', '/kb/coding-ui-polish', '/kb/deploy-github-cloudflare'
     )
@@ -58,7 +68,9 @@ export const LEARNING_PATHS: LearningPath[] = [
   {
     key: 'agent',
     title: '5. MCP、Agent 与 Skills',
-    goal: '理解智能体如何调用工具、连接外部服务与沉淀个人技能包。',
+    shortTitle: '智能体',
+    goal: '让助手读一份练习材料，检查它何时调用工具、何时应停，再把检查步骤写成 Skill。',
+    task: '只改原文中的日期，重新运行，检查返回的日期和引用是否一起更新。',
     items: readingList(
       '/agent/', '/agent/mcp', '/agent/skills', '/agent/automation-hooks', '/agent/cases'
     )
@@ -66,9 +78,17 @@ export const LEARNING_PATHS: LearningPath[] = [
   {
     key: 'edu',
     title: '6. AI + 学习与教育',
-    goal: '面向大学生学习与教师备课、可视化数学实验的特色实践。',
+    shortTitle: '教育',
+    goal: '从错题、文献和课堂提问里找依据，用数学实验检验一个猜想。',
+    task: '对照平方函数和立方函数在原点的切线，举例说明导数为零时还要检查什么。',
     items: readingList(
       '/edu/', '/edu/student-math-english', '/edu/student-research', '/edu/teacher-design', '/edu/math-lab'
     )
   }
 ]
+
+// A route hint affects navigation only. History, progress and favorites use item.id.
+export const LEARNING_PATHS = paths.map(path => ({
+  ...path,
+  items: path.items.map(item => ({ ...item, url: item.id + '?learn=' + path.key }))
+}))

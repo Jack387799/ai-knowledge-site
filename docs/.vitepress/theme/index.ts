@@ -19,6 +19,8 @@ import AdminDashboard from './components/AdminDashboard.vue'
 import StudyPlanManager from './components/StudyPlanManager.vue'
 import FeedbackBox from './components/FeedbackBox.vue'
 import CatalogSearch from './components/CatalogSearch.vue'
+import { syncReadingHint } from './lib/readingContext'
+import ReadingPager from './components/ReadingPager.vue'
 import TopicTrail from './components/TopicTrail.vue'
 import TopicReading from './components/TopicReading.vue'
 import './tokens.css'
@@ -31,10 +33,11 @@ export default {
       'nav-bar-content-after': () => h(NavAuthButton),
       'sidebar-nav-before': () => h(CatalogSearch),
       'doc-before': () => h(TopicTrail),
-      'doc-after': () => h(ArticleLearningBar)
+      'doc-after': () => [h(ArticleLearningBar), h(ReadingPager)]
     })
   },
-  enhanceApp({ app }) {
+  enhanceApp({ app, router }) {
+    router.onAfterRouteChange = syncReadingHint
     app.component('TopicReading', TopicReading)
     app.component('ToolCardGrid', ToolCardGrid)
     app.component('ToolsDirectory', ToolsDirectory)

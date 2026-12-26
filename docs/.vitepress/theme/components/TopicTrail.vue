@@ -1,20 +1,21 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useData } from 'vitepress'
-import { topics } from '../../../data/knowledge'
+import { useReadingContext } from '../lib/readingContext'
 
-const { page } = useData()
-const url = computed(() => '/' + page.value.relativePath.replace(/\/index\.md$/, '/').replace(/\.md$/, ''))
+const { url, topic, path } = useReadingContext()
 // Keep the controls in the first mobile viewport on interactive pages.
 const standalone = ['/edu/math-lab', '/edu/study-planner', '/prompts/square']
-const current = computed(() => topics.find(t => t.link === url.value || t.items.some(item => item.link === url.value)))
 </script>
 
 <template>
-  <nav v-if="current && !standalone.includes(url)" aria-label="当前位置" class="topic-trail">
+  <nav v-if="path" aria-label="当前学习路线" class="topic-trail">
+    <a :href="'/kb/roadmap#path-' + path.key">{{ path.shortTitle }}路线</a>
+    <span aria-hidden="true">/</span>
+    <span>第 {{ path.items.findIndex(item => item.id === url) + 1 }} 步，共 {{ path.items.length }} 步</span>
+  </nav>
+  <nav v-else-if="topic && !standalone.includes(url)" aria-label="当前位置" class="topic-trail">
     <a href="/kb/">知识库</a><span aria-hidden="true">/</span>
-    <span v-if="url === current.link" aria-current="page">专题 {{ current.number }}</span>
-    <a v-else :href="current.link">{{ current.title }}</a>
+    <a v-if="url === topic.link" :href="'/kb/#' + topic.collection">{{ topic.groupTitle }}</a>
+    <a v-else :href="topic.link">{{ topic.title }}</a>
   </nav>
 </template>
 

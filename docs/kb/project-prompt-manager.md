@@ -58,7 +58,7 @@
 在备份副本中去掉最后一个方括号。读入应提示格式有误，已有记录和收藏保持原样。把解析、字段检查、冲突预览放在写入之前，就能避免导入到一半才报错。
 :::
 
-**延伸阅读**：[AI 提示词广场](/prompts/square) ｜ [项目 8：原创多人社交推理小游戏](/kb/project-social-game)
+**延伸阅读**：[AI 提示词广场](/prompts/square) ｜ [用错题做一个学习助手](/kb/project-assistant-expense#项目-9-ai-学习助手-错题整理与提示词生成器)
 
 <details>
 <summary>参考来源（核验日期：2026-12-25）</summary>

@@ -1,16 +1,21 @@
 import { defineConfig } from 'vitepress'
-import { topics } from '../data/knowledge'
+import { collections, roadmap, siteLinks } from '../data/knowledge'
 
-// Share one tree across reading sections. Keep utilities, account pages and
-// old redirect URLs out of both the tree and the previous / next sequence.
+// A topic title opens its guide. The adjacent caret reveals individual pages.
 const sidebar = [
   { text: '知识库总览', link: '/kb/' },
-  ...topics.map(topic => ({
-    text: topic.number + ' ' + topic.title,
-    collapsed: true,
+  { text: roadmap.text, link: roadmap.link },
+  ...collections.map((group, index) => ({
+    text: group.id === 'explore' ? group.title : '0' + (index + 1) + ' ' + group.title,
+    collapsed: index >= 2,
     items: [
-      { text: '专题导读', link: topic.link, docFooterText: topic.title },
-      ...topic.items.map(({ text, link }) => ({ text, link }))
+      ...group.topics.map(topic => ({
+        text: topic.title,
+        link: topic.link,
+        collapsed: true,
+        items: topic.items.map(({ text, link }) => ({ text, link }))
+      })),
+      ...(group.id === 'explore' ? siteLinks.map(({ text, link }) => ({ text, link })) : [])
     ]
   }))
 ]
@@ -46,10 +51,11 @@ export default defineConfig({
   },
   cleanUrls: true,
   transformPageData(page) {
+    // ReadingPager follows the selected path or topic, never the flat sidebar.
+    page.frontmatter.prev ??= false
+    page.frontmatter.next ??= false
     if (!/^(kb|agent|edu|prompts|resources)\//.test(page.relativePath)) {
       page.frontmatter.sidebar ??= false
-      page.frontmatter.prev ??= false
-      page.frontmatter.next ??= false
     }
   },
   sitemap: {
