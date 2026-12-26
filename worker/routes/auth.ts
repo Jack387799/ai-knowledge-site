@@ -32,11 +32,12 @@ function isEmailServiceReady(env: Env): boolean {
 }
 
 function getBaseOrigin(request: Request, env: Env): string {
+  const host = (request.headers.get('Host') || '').trim()
+  if (host.startsWith('127.0.0.1') || host.startsWith('localhost')) {
+    return `http://${host}`
+  }
   const origin = new URL(request.url).origin
   if (origin.startsWith('http://127.0.0.1') || origin.startsWith('http://localhost')) {
-    return origin
-  }
-  if (env.APP_ENV === 'development') {
     return origin
   }
   return (env.SITE_URL || origin).replace(/\/$/, '')
