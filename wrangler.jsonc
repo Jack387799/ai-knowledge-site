@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "xp-studio-db",
-      "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+      "database_id": "50b0094a-b876-40fa-a6a1-ad8da05d8df8",
       "migrations_dir": "migrations"
     }
   ],
