@@ -21,6 +21,7 @@
   "vars": {
     "APP_ENV": "staging",
     "SITE_URL": "https://xpstudioai.bond",
-    "REQUIRE_INVITE_CODE": "true"
+    "REQUIRE_INVITE_CODE": "true",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHB2p8W98o_CxGtQ"
   }
 }
