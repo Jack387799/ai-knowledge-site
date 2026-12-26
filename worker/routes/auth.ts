@@ -32,10 +32,14 @@ function isEmailServiceReady(env: Env): boolean {
 }
 
 function getBaseOrigin(request: Request, env: Env): string {
-  if (env.APP_ENV === 'development') {
-    return new URL(request.url).origin
+  const origin = new URL(request.url).origin
+  if (origin.startsWith('http://127.0.0.1') || origin.startsWith('http://localhost')) {
+    return origin
   }
-  return (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '')
+  if (env.APP_ENV === 'development') {
+    return origin
+  }
+  return (env.SITE_URL || origin).replace(/\/$/, '')
 }
 
 async function createSession(
@@ -198,6 +202,7 @@ export async function handleRegister(request: Request, env: Env): Promise<Respon
   const mail = buildVerifyEmailContent(verifyUrl)
   const sent = await sendTransactionalEmail(env, { to: email, ...mail })
   if (!sent.ok) {
+    await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(userId).run()
     return jsonErr(sent.error || '验证邮件发送失败，请稍后重试', 502, 'EMAIL_SEND_FAILED')
   }
 
