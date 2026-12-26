@@ -1,77 +1,88 @@
-# 网站开发与部署（中）：GitHub 托管与 Cloudflare Pages 部署
+# 网页能打开，登录却返回 404
 
-## 1. 学完能做什么
+> 你把构建产物上传了，首页和文章都好好的。直到点开个人中心，才发现浏览器请求的登录接口也被当成了网页。
 
-* **学习目标**：把本地做好的网站代码推送到 GitHub 仓库，并接入 **Cloudflare Pages** 实现免费自动化打包与公网发布。
-* **适用人群**：已经完成本地网站预览，准备发布到互联网让所有人打开的学习者。
+先看仓库里有几种东西。只发布文章和浏览器里的小工具，一份静态目录就够了。若站点还会读写云端收藏，就要有处理请求的程序和对应的数据服务。
 
-## 2. 通俗解释：GitHub 和 Cloudflare Pages 怎么配合？
+<FlowSteps :steps="[
+  {step:'源文件',title:'GitHub 仓库',desc:'代码、文章和锁文件。不要放本机数据或密钥。'},
+  {step:'构建',title:'生成可访问的页面',desc:'VitePress 把 Markdown 和组件打包成静态目录。'},
+  {step:'请求',title:'看路径由谁响应',desc:'文章取静态文件，本站的 /api/ 请求交给 Worker。'}
+]" />
 
-可以把它们看作 **“仓库 + 自动印刷厂”**：
-* **GitHub** 负责保管你的源代码（`.md` 文章和配置）。
-* **Cloudflare Pages** 盯着你的 GitHub 仓库——只要你一推送更新，它就在云端自动跑一遍 `npm run docs:build`，把生成的网页分发到全球 CDN 节点上，全程免费（在免费额度内）。
+## 本地先交两份答卷
 
-## 3. 实际操作：从本地到公网的 6 个步骤
-
-### 第一部分：创建 GitHub 仓库并上传代码
-1. 登录 GitHub → 点击右上角 **`+` → New repository** → 填好仓库名（如 `ai-knowledge-site`），选 Public，**不要勾选**自动生成 README，点创建。
-2. 确认根目录有 `.gitignore`（排除了 `node_modules` 和 `docs/.vitepress/dist`）。
-3. 推荐使用官方 GitHub CLI（`gh`）授权登录，避免手动配置令牌密码：
+在项目根目录打开 `package.json`。本例里 `docs:build` 对应 `vitepress build docs`。别人的仓库可能把站点放在根目录，先读脚本再填构建参数。
 
 ```bash
-# 1. 本地初始化并提交
-git init
-git branch -M main
-git add .
-git commit -m "init: first release"
-
-# 2. 绑定远程仓库并推送（若用 gh 可先执行 gh auth login 浏览器一键授权）
-git remote add origin https://github.com/你的用户名/仓库名.git
-git push -u origin main
+git status --short --branch
+npm run docs:build
+npm run docs:preview
 ```
 
-> *提示：执行 `gh auth login` 后会生成一组一次性授权码并在浏览器打开 `github.com/login/device` 完成确认。*
+打开终端打印的本机地址。先点进一篇文章，再用浏览器刷新这篇文章。要是从首页能点进去，刷新却报错，要查的是子路径和托管端的 HTML 解析规则。
 
-### 第二部分：注册和配置 Cloudflare Pages
-1. 登录 [`https://dash.cloudflare.com`](https://dash.cloudflare.com)（没有账号可用常用邮箱免费注册并完成邮箱验证）。
-2. 左侧菜单进入 **Workers & Pages → Create → Pages → Connect to Git**。
-3. 授权连接你的 GitHub 账号并选择 `ai-knowledge-site` 仓库，点击 **Begin setup**。
-4. **最关键的构建配置（必须填对）**：
-   * **Production branch**：`main`
-   * **Framework preset**：`None`
-   * **Build command**：`npm run docs:build`
-   * **Build output directory**：`docs/.vitepress/dist`
-5. 点击 **Save and Deploy**，等待约 1～2 分钟看到 **Success** 即部署成功。
+**这一步只证明静态部分能读。** 如果仓库像本站一样已有 Worker，另外打开一个终端，在隔离的本地测试环境里启动它。
 
-> *提示：重点核对 `Build command` 为 `npm run docs:build`，`Build output directory` 为 `docs/.vitepress/dist`。*
+```bash
+npm run cf:dev -- --local
+```
 
-## 4. 典型案例：XP Studio AI 的自动化发布流水线
+含 D1 的项目要先准备好本地表。本站的 `npm run db:migrate:local` 只用于本地，运行前仍要核对测试库和现有数据。练习用静态站无需照抄这部分。
 
-`XP Studio AI`（`Jack387799/ai-knowledge-site`）上线后，每次更新文章或修改提示词数据，**不需要手动打包上传压缩包**——只要把修改推送到 `main` 分支，Cloudflare Pages 就会自动拉取最新代码重新构建并替换线上页面。
+## 把源文件交给 GitHub 前
 
-## 5. 可复制提示词（推送前让 AI 检查配置）
+新项目可在 GitHub 的 New repository 页面创建空仓库。确认可见范围，再决定谁能看到源码。已有项目直接检查当前分支和远程关联，别重复初始化。
+
+```bash
+git status --short
+git diff --stat
+git diff --cached --name-only
+```
+
+暂存清单里出现本机环境文件、数据库快照或包含账号的截图，先停下来。忽略规则不会自动移走已跟踪的文件。
+
+选定文件后逐项暂存，在独立分支提交。推送前先核对目标仓库的构建规则，有的分支会触发预览或正式发布。
+
+## 静态知识库走 Pages
+
+在 Cloudflare 控制台进入 Workers & Pages，创建应用，选择继续使用 Pages，导入已有 Git 仓库。进入构建设置后，检查 VitePress 预设和你实际的目录是否吻合。
+
+| 项目 | 本例的静态副本 | 怎么核对 |
+| --- | --- | --- |
+| 根目录 | 仓库根目录 | 能找到 package.json |
+| 构建命令 | `npm run docs:build` | 本机运行过 |
+| 输出目录 | `docs/.vitepress/dist` | 里面有 index.html 和 assets |
+| 生产分支 | 由仓库维护者指定 | 确认推送到哪条分支会影响读者 |
+
+提交部署设置会产生外部发布。先确认内容允许公开，别拿真实用户资料做第一次尝试。
+
+## 带账户的站点看 Workers
+
+XP Studio AI 的 `wrangler.jsonc` 同时声明了静态资源目录和 `worker/index.ts`。`run_worker_first` 让 `/api/*` 优先进入 Worker。D1 绑定给程序提供数据库，单独复制 `dist` 不会复制这些能力。
+
+若维护的是已经建好的 Worker，在 Workers & Pages 选中对应项目，依次检查 Settings、Builds 和仓库关联。配置文件的服务名称要和所选 Worker 对得上。不要为了消除报错擅自换数据库标识或域名。
+
+<ChatCompare bad-prompt="网站能开了，你帮我发布。" bad-result="只检查了首页，遗漏接口和真实部署分支。" good-prompt="只读检查构建脚本、静态目录和接口入口。列出本机可以验证的 URL，标明哪些仍需授权。不要连接生产库或发布。" good-result="先验证文章直达和刷新，再在本机检查健康接口、访客会话和测试账户的收藏回读。" />
+
+## 听懂浏览器的报错
+
+打开开发者工具的 Network，刷新页面，找到相应请求。先看状态码，再看响应类型和前几个字符。排查时不要分享 Cookie 或完整请求头。
+
+- **接口 200，内容以 HTML 开头。** 可能回到了应用首页。检查是否误用了静态预览地址，再查路由优先级。
+- **静态资源 404。** 核对构建目录、部署根目录和站点基础路径，别先去改数据库。
+- **健康检查异常。** 看本地迁移是否应用、绑定名是否匹配。没有确认前不要操作远程数据库。
+- **样式还是旧的。** 对照部署记录的提交编号，再核对浏览器请求的资源文件，区分构建版本和缓存。
 
 ```text
-我准备把当前 VitePress 项目推送到 GitHub 并部署到 Cloudflare Pages。
-请帮我检查：
-1. .gitignore 是否已经排除 node_modules 和 docs/.vitepress/dist？
-2. package.json 里的 docs:build 脚本和 Node 版本要求是否正常？
-3. Cloudflare Pages 的 Build command 和 Output directory 分别该填什么？
+给我一份发布前核对单。只读，不推送、不部署、不修改任何云端配置。
+分开写静态页面、接口、会话和数据读写。
+每项写清本机测试路径、预期现象、失败时首先查看的位置。
+没有实际运行过的项目请写“未测”。
 ```
 
-## 6. 常见错误与解决方法
+[回到本地构建](/kb/deploy-build-local) · [继续了解域名](/kb/deploy-domain-ops)
 
-| 常见问题 | 原因 | 解决方法 |
-| :--- | :--- | :--- |
-| **`git push` 提示超时连接不上 `github.com:443`** | 终端未走系统代理 | 在代理软件中开启 **TUN 虚拟网卡模式**，或配置终端代理环境变量后重试 |
-| **Cloudflare 构建成功但打开是 404** | Output directory 填成了 `dist` 而非 `docs/.vitepress/dist` | 进入 Pages → Settings → Builds & deployments 修改输出目录后点 Retry deployment |
-| **Build failed 报内存或语法错** | Markdown 中 Vue 标签语法错误 | 先在本地跑通 `npm run docs:build` 确认 0 报错后再推送 |
-
-## 7. 下一步学习
-
-* 下一篇：[网站开发与部署（下）：域名解析、HTTPS、日常更新与故障回滚](/kb/deploy-domain-ops)
-
-## 8. 参考来源
-
-* Cloudflare Pages Git 集成官方文档｜https://developers.cloudflare.com/pages/configuration/git-integration/ ｜核验日期：2026-12-25
-* GitHub CLI 官方手册｜https://cli.github.com/manual/ ｜核验日期：2026-12-25
+::: details 官方文档 · 2026-12-26 核对
+[Pages 与 VitePress](https://developers.cloudflare.com/pages/framework-guides/deploy-a-vitepress-site/) · [Workers 静态资源](https://developers.cloudflare.com/workers/static-assets/) · [已有 Worker 连接 Git](https://developers.cloudflare.com/workers/ci-cd/builds/) · [Wrangler 配置](https://developers.cloudflare.com/workers/wrangler/configuration/)
+:::

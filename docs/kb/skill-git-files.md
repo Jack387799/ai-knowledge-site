@@ -1,70 +1,70 @@
-# Git、GitHub 与项目文件管理
+# 暂停按钮坏了，怎么只撤掉那一次修改？
 
-## 1. 学完能做什么
+> 你刚写好深色主题，才发现上一轮把番茄钟的暂停弄坏了。如果把整个文件夹换回昨天的备份，今天调好的颜色也会丢。
 
-* **学习目标**：掌握不会写代码也必须会的 Git 存档术，分清 Git 与 GitHub 的关系，并学会理顺项目文件夹结构。
-* **适用人群**：所有使用 TRAE、Cursor、Codex、Claude Code 做项目的人。
+先在图里撤一次。这里的 A、B、C 是简写，实际操作要看自己仓库里的提交编号。
 
-## 2. 通俗解释：游戏存档器 vs 云端保险箱
+<AiConceptsLab mode="git-revert" />
 
-* **Git**：装在你自己电脑上的**“时间机器 / 游戏存档器”**，负责记录你每次改了什么，改坏了一键回滚。
-* **GitHub**：网上的**“代码云盘与协作广场”**，把你本地的 Git 存档推上去备份，还能自动触发 Cloudflare Pages 更新网站。
+## 看看修改现在在哪一层
 
-## 3. 实际操作：日常只需记住这 5 个动作
+<FlowSteps :steps="[
+  {step:'工作区',title:'手里这份文件',desc:'git diff 看还没有暂存的行。'},
+  {step:'暂存区',title:'下一份快照的候选',desc:'git diff --cached 检查准备提交的改动。'},
+  {step:'本地历史',title:'有编号的快照',desc:'git log 查看提交。推送是另一件事。'}
+]" />
+
+Git 负责记录项目历史。GitHub 可以托管仓库，但一次本地提交不会自己跑到 GitHub。站点是否随推送发布，还要看接入的构建服务和分支设置。
+
+在项目根目录打开终端，从只读检查开始。
 
 ```bash
-# 1. 新项目第一次初始化（只需 1 次）
-git init
-
-# 2. 查看哪些文件被改过了（随时检查）
-git status
-
-# 3. 把当前所有满意的改动存成一个档
-git add .
-git commit -m "说明这次改了什么，例如：新增工具筛选功能"
-
-# 4. 推送到 GitHub 云端同步
-git push
+git status --short --branch
+git diff --stat
+git diff --cached --stat
+git log -5 --oneline
 ```
 
-::: tip 进阶好习惯：改大功能前先开“试验分支”
-如果你想尝试一个大改版，又怕弄坏现在好好的线上版，先执行 `git checkout -b feat/new-idea` 切到一个新分支去改；改满意了再合回 `main`，改砸了随时切回 `main` 毫无损失。
+看到 `??` 是尚未跟踪的文件，普通 `git diff` 看不到其内容。碰到 `not a git repository` 先确认当前目录，别在陌生目录里顺手初始化另一个仓库。
+
+## 给能运行的版本存档
+
+在独立练习仓库里，把一次改动缩到一个目的。例如只修暂停按钮，不动颜色。先确认没有别人已经暂存的文件。
+
+```bash
+git switch -c practice/fix-pause
+git add -- index.html
+git diff --cached
+```
+
+读完差异，确认只有要存的内容，再执行 `git commit -m "fix: pause the timer once"`。如果同一个文件混着两件事，用 `git add -p` 分块查看，遇到不懂的块先跳过。
+
+## 在自己的练习分支撤回一条提交
+
+工作区干净、已确认目标是普通提交时，先用 `git show` 看它到底做了什么。以下命令里的 `BAD_COMMIT` 要换成真实编号。
+
+```bash
+git show --stat BAD_COMMIT
+git show BAD_COMMIT -- index.html
+```
+
+确认只需要撤那一次，再运行 `git revert BAD_COMMIT`。它尝试生成反向修改并新增一条记录。之后的提交仍在，但如果两次碰了同一行，Git 可能需要你解决冲突。
+
+遇到冲突先看 `git status`。不确定该保留哪段，且这次撤销仍在进行中，可以用 `git revert --abort` 退出本次操作。不要把合并提交或未保存的改动照搬进这个练习。
+
+## 回来查两件事
+
+重新打开页面，暂停后等两秒。再切深色，检查今天做的颜色还在。只做第一项就看不出有没有误伤。
+
+```text
+先只读检查分支、工作区、暂存区和最近五次提交。
+我的目标是恢复【按钮行为】，保留【后续修改】。
+请指出可能相关的提交、涉及文件和冲突风险。
+未经确认，不修改文件、不提交、不推送。
+```
+
+[接着写一份项目规则](/kb/skill-prd-rules) · [看发布前的检查](/kb/deploy-github-cloudflare)
+
+::: details Git 命令依据
+[git add](https://git-scm.com/docs/git-add) · [git revert](https://git-scm.com/docs/git-revert)
 :::
-
-## 4. 典型案例：一个清晰的项目文件夹该长什么样？
-
-以 XP Studio AI 知识库为例，把不同职责的文件分门别类放好，AI 找文件才不会迷路：
-
-```text
-ai-knowledge-site/
-├── package.json            # 项目依赖与启动脚本清单
-├── README.md               # 给人类看的快速上手说明
-└── docs/
-    ├── .vitepress/         # 网站核心配置与 Vue 组件
-    ├── public/images/      # 统一存放配图与 Logo
-    ├── kb/                 # 知识库图文教程
-    ├── prompts/            # 提示词专区
-    └── tools/              # 工具导航页
-```
-
-## 5. 可复制提示词（让 AI 帮你整理或恢复 Git）
-
-```text
-我刚才让 AI 改乱了代码，目前还没提交（git commit）。
-请先运行 git status 和 git diff --stat 告诉我哪些文件被改了，
-不要直接删文件，告诉我怎么安全恢复到上一次提交的正常状态。
-```
-
-## 6. 常见错误与解决方法
-
-1. **错误：把 `node_modules`（几万个依赖包文件）也传到了 GitHub** → 务必在根目录放 `.gitignore` 文件，写上 `node_modules` 和 `docs/.vitepress/dist`（部署平台会自动重新安装打包）。
-2. **错误：中文终端连不上 `github.com`** → 开启代理软件的 TUN 模式，并用官方 `gh auth login` 浏览器授权登录一次即可。
-
-## 7. 下一步学习
-
-* 下一篇：[需求文档（PRD）、AGENTS.md 与项目规则](/kb/skill-prd-rules)
-
-## 8. 参考来源
-
-* Git 官方基础文档｜https://git-scm.com/doc ｜核验日期：2026-12-25
-* GitHub CLI 官方文档｜https://cli.github.com/manual/ ｜核验日期：2026-12-25
