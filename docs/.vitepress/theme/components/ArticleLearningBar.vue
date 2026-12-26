@@ -262,7 +262,10 @@ watch(
     </div>
     <div class="xp-article-bar-right">
       <span v-if="feedbackMsg" role="status" class="xp-bar-feedback">{{ feedbackMsg }}</span>
-      <a class="xp-bar-link" href="/account/?tab=learning">查看学习路线 →</a>
+      <a v-if="articleId === '/kb/roadmap'" class="xp-bar-link" href="/account/?tab=learning">查看个人进度 →</a>
+      <a v-else class="xp-bar-link" :href="learningPath ? '/kb/roadmap#path-' + learningPath.key : '/kb/roadmap'">
+        {{ learningPath ? '查看' + learningPath.shortTitle + '路线' : '查看学习路线' }} →
+      </a>
     </div>
   </div>
 </template>

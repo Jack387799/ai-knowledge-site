@@ -175,7 +175,7 @@ const totalPromptCategories = computed(() => new Set(promptsData.map((p) => p.ca
           <div class="xp-footer-col">
             <h4>学习路径</h4>
             <a href="/kb/">AI 知识库</a>
-            <a href="/kb/roadmap">零基础路线</a>
+            <a href="/kb/roadmap">六条学习路线</a>
             <a href="/kb/topics/coding">AI 编程实战</a>
             <a href="/kb/topics/deployment">建站与部署</a>
           </div>

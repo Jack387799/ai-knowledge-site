@@ -51,7 +51,7 @@
 
 访客计划保存在创建它的浏览器中。登录后看到账户里的另一份列表，新任务随账户保存。本机计划不会随收藏合并；需要保留时，先把任务文字另存，再在账户里创建。
 
-[看六条学习路线](/account/?tab=learning) · [回到数学实验室](/edu/math-lab)
+[看六条学习路线](/kb/roadmap) · [回到数学实验室](/edu/math-lab)
 
 ::: details 资料与延伸阅读
 [浏览器本地存储的范围](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
