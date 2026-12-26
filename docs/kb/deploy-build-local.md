@@ -1,15 +1,18 @@
 # 网站开发与部署（上）：定位规划、AI 生成与本地预览
 
-## 1. 学完能做什么
+> 开发服务器上刚写好的文章，构建时却找不到配图。先确认打开的是源码预览还是构建产物。
 
-* **学习目标**：掌握从零做个人网站的前半段——如何定清楚定位、规划栏目、用 AI 生成 VitePress 网站骨架，并在自己电脑上实时预览和修改。
-* **真实案例**：以 **XP Studio AI 知识库（`xpstudioai.bond`）** 本身采用的 `VitePress + Vue + Markdown` 架构为例。
+## 追踪一张图从哪里来到哪里去
 
-## 2. 通俗解释：为什么做个人知识库推荐用 VitePress？
+把练习图片放到 docs/public/images，文章里从 /images/ 引用。构建后在 docs/.vitepress/dist/images 核对文件名和大小写。
+
+打开构建预览，直接访问图片路径。若返回 HTML，检查是否误写成 /public/images 或被默认页面接管。
+
+## 为什么做个人知识库推荐用 VitePress？
 
 很多新手做网站容易一上来就用复杂的全栈后台，结果光搭数据库就放弃了。**VitePress** 是专门做文档和知识库的静态建站框架：你只需要写 `.md`（Markdown）文本，它会自动帮你生成好看的左侧目录树、右侧大纲、全站搜索、暗黑模式和手机端适配页面，而且**打包出来全是静态文件，不需要买服务器**。
 
-## 3. 实际操作：4 步完成本地建站
+## 4 步完成本地建站
 
 <FlowSteps :steps="[
   { step: '第 1 步', title: '定好网站定位', desc: '写清服务谁、解决什么问题（如面向大众与师生的 AI 科普与工具库）。' },
@@ -31,13 +34,13 @@ npm run docs:dev
 npm run docs:build
 ```
 
-## 4. 典型案例：XP Studio AI 的栏目规划逻辑
+## XP Studio AI 的栏目规划逻辑
 
 * **首页（`/`）**：放品牌主视觉 + 3 步学习路线 + 热门专区卡片。
 * **分频道独立侧边栏**：把顶栏拆为 `AI 工具` / `AI 知识库` / `AI 提示词` / `MCP & Agent` / `学习资源` 等独立路径，互不拥挤。
 * **自定义组件增强可读性**：用轻量 Vue 组件做工具筛选卡片、提示词一键复制与对比气泡，而不引入重型后端。
 
-## 5. 可复制提示词
+## 可以这样问
 
 ```text
 请帮我规划一个基于 VitePress 的个人网站【填写你的网站主题】：
@@ -46,16 +49,17 @@ npm run docs:build
 3. 全程保持简体中文、开启本地搜索（local search）和移动端自适应
 ```
 
-## 6. 常见错误与解决方法
+## 遇到问题先查哪里
 
 1. **错误：`npm install` 卡住或报网络错误** → 检查电脑网络/代理，或使用国内镜像源后重试。
 2. **错误：页面图片在本地不显示** → VitePress 的静态图片统一放在 `docs/public/` 下（例如 `docs/public/images/demo.png`），Markdown 里引用路径写 `/images/demo.png`（不要带 `/public`）。
 
-## 7. 下一步学习
+## 接下来可以试
 
 * 下一篇：[网站开发与部署（中）：GitHub 托管与 Cloudflare Pages 部署](/kb/deploy-github-cloudflare)
 
-## 8. 参考来源
+::: details 参考资料
 
 * VitePress 官方快速上手文档｜https://vitepress.dev/guide/getting-started ｜核验日期：2026-12-25
 * XP Studio AI 开源项目结构（`Jack387799/ai-knowledge-site`）｜https://github.com/Jack387799/ai-knowledge-site ｜核验日期：2026-12-25
+:::

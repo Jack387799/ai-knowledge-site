@@ -1,50 +1,47 @@
-# 环境变量与 API Key 安全
+# 放进环境变量，为什么网页里仍能看见？
 
-## 1. 学完能做什么
+> 你把一段配置从源码移到了本机文件，但构建时又把它塞回了浏览器脚本。判断一项配置能不能公开，关键要看最后由谁读取。
 
-* **学习目标**：搞懂什么是 API Key 与 `.env` 环境变量，学会保护自己的大模型接口密钥，避免传到 GitHub 后被人盗刷账单。
-* **适用人群**：准备调用大模型 API 或给网站接联网功能的开发者。
-
-## 2. 通俗解释：为什么密钥绝对不能直接写进代码里？
-
-**API Key** 就像你绑定了银行卡的“门禁卡 + 付款码”。一旦你把它直接写进网页代码并推送到公开的 GitHub 仓库，全网自动化扫描脚本可能在**几分钟内**就能抓到这串密钥，拿去疯狂刷大模型接口，造成高额账单。
-
-**环境变量（`.env` 文件）** 的做法是：把真密钥单独锁在本地一个叫 `.env` 的文件里，代码里只写“去读环境变量里的名字”，并且**绝对不把 `.env` 传上 GitHub**。
-
-## 3. 实际操作：保护 API Key 的 4 条铁律
+## 顺着请求走一遍
 
 <FlowSteps :steps="[
-  { step: '铁律 1', title: '放进 .env 文件', desc: '在本地根目录建 .env 文件存密钥，例如 DEEPSEEK_API_KEY=你的密钥。' },
-  { step: '铁律 2', title: '写进 .gitignore', desc: '在 .gitignore 里加上 .env，确保 git add . 时永远不会上传它。' },
-  { step: '铁律 3', title: '只在后端读取', desc: '绝不在前端 HTML/Vue/React 页面代码里直接请求带 Key 的付费接口。' },
-  { step: '铁律 4', title: '设好预算上限', desc: '在模型后台开启每月消费上限和余额告警，防止意外跑飞。' }
+  {step: '01', title: '浏览器', desc: '只能拿到可公开的配置和必要的业务结果。'},
+  {step: '02', title: '服务端', desc: '验证请求，在受控环境读取外部服务需要的凭据。'},
+  {step: '03', title: '外部服务', desc: '限定用途和权限，监测异常调用。'}
 ]" />
 
-## 4. 典型案例：如果已经不小心把 Key 推到 GitHub 怎么办？
+Vite 默认把带 `VITE_` 前缀的环境变量暴露给客户端代码。即使文件没有进入 Git，打包进前端的值仍可被读到。公开的站点标识可以放在客户端，私有凭据不能。
 
-不要以为“删掉那一行再提交一次”就安全了——Git 历史记录里依然留着旧快照！正确做法只有 2 步：
-1. **立刻去原平台（如 DeepSeek / OpenAI / 阿里云）后台吊销（Revoke / Delete）这把泄露的 Key**，并重新生成一把新的。
-2. 检查 `.gitignore` 是否已包含 `.env`，再把新 Key 放回本地 `.env` 或部署平台的环境变量面板（如 Cloudflare Pages → Settings → Environment variables）。
+## 本机开发时分开三份东西
 
-## 5. 可复制提示词（让 AI 帮你体检有没有泄露敏感信息）
+| 内容 | 放在哪里 | 检查方式 |
+| --- | --- | --- |
+| 参数说明 | 示例文件 | 只列名称、用途，不含真实值 |
+| 本机私有值 | 本机开发环境 | 确认没有被跟踪 |
+| 线上私有值 | 部署平台的秘密存储 | 查看绑定是否存在，不展示内容 |
 
-```text
-请帮我检查当前整个项目目录（排除 node_modules 和 dist）：
-1. 代码或 Markdown 里有没有硬编码的 API Key、Token、密码或个人隐私信息？
-2. .gitignore 里是否已经正确排除了 .env 文件？
-只列出检查结果和风险点，不要输出任何真实密钥内容。
+在 Cloudflare Worker 项目里，本机开发可以使用受忽略的 `.dev.vars`。普通静态网页没有安全保存服务端凭据的位置。离线计算能解决的需求，就先不接付费接口。
+
+```bash
+git check-ignore .dev.vars .env
+git ls-files -- .dev.vars .env
+git diff --cached --name-only
 ```
 
-## 6. 常见错误与解决方法
+第一条看忽略规则是否覆盖文件，第二条看它是否已经进入跟踪。结果只显示文件名。新加忽略规则不会让历史提交消失。
 
-1. **错误：把 `.env` 里的真密钥截图发给别人或贴进公共论坛** → 分享教程或配置示例时，一定要改成 `.env.example`（里面只写 `API_KEY=your_key_here`）。
-2. **错误：以为私有仓库（Private Repo）绝对安全** → 依然建议统一用 `.env` + 平台环境变量管理，养成规范习惯。
+## 如果已经公开了怎么办？
 
-## 7. 下一步学习
+立即通过服务提供方撤销或轮换受影响的凭据，按组织流程告知维护者，检查使用记录和费用。再评估相关副本、日志与历史提交。不要把凭据贴进聊天、问题单或演示录像里。
 
-* 下一篇：[在编程中用好 Skills、MCP、Agent 与自动化排查](/kb/skill-agent-mcp-test)
+```text
+请只读检查客户端与服务端配置边界。
+只报告路径、变量名和风险类别，不输出值，也不读取本机秘密文件。
+列出哪些配置会随构建进入公开页面，哪些需要服务端绑定。
+```
 
-## 8. 参考来源
+[给练习项目列预算](/kb/coding-safety-cost) · [理解前后端分工](/kb/skill-architecture)
 
-* GitHub 官方敏感信息防护指南（Secret Scanning）｜https://docs.github.com/en/code-security/secret-scanning ｜核验日期：2026-12-25
-* Cloudflare Pages 环境变量配置文档｜https://developers.cloudflare.com/pages/configuration/build-configuration/ ｜核验日期：2026-12-25
+::: details 资料与延伸阅读
+2026-12-26 查阅 [Vite 环境变量](https://vite.dev/guide/env-and-mode) · [Workers Secrets](https://developers.cloudflare.com/workers/configuration/secrets/) · [GitHub 凭据泄露处理](https://docs.github.com/en/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/remediating-a-leaked-secret)。
+:::

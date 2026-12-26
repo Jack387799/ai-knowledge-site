@@ -1,73 +1,48 @@
-# 网站开发与部署（下）：域名解析、HTTPS、日常更新与故障回滚
+# 绑定域名后，为什么首页能开，文章打不开？
 
-## 1. 学完能做什么
+> 首页出来了，收藏夹里的旧文章却报 404。先把域名、证书、页面路由分开验证，没必要把所有 DNS 记录重新配一遍。
 
-* **学习目标**：完成个人域名购买与 DNS 解析绑定、确认 HTTPS 小锁生效，并掌握网站上线后的**日常更新、部署失败排查与版本回滚**方法。
-* **真实案例**：以阿里云购买的域名 `xpstudioai.bond` 绑定 Cloudflare Pages 为例。
+## 写下你准备提供的三个地址
 
-## 2. 通俗解释：为什么不能直接用 Cloudflare 送的 `.pages.dev` 网址？
+列出主域名、带 www 的地址和一篇能独立访问的文章。确定哪个地址作为主要入口，另一个是否需要跳转。若有邮箱，提前向维护者核对相关记录，别把它们当作多余内容清掉。
 
-Cloudflare Pages 部署完会送一个类似 `xxx.pages.dev` 的免费二级域名，但在国内大部分网络环境下这个默认后缀很难直接打开。**绑定你自己的独立域名**，不仅好记、显得专业，而且能让国内大众更顺畅地访问。
+<FlowSteps :steps="[
+  {step: '01', title: '解析', desc: '先用服务提供的预览地址验证构建，再看域名解析。'},
+  {step: '02', title: '证书', desc: '核对浏览器访问的主机名与证书覆盖范围。'},
+  {step: '03', title: '路由', desc: '把文章地址粘进新的标签页，直接刷新。'}
+]" />
 
-## 3. 实际操作：买域名、配 DNS、测 HTTPS
+## Pages 和 Workers 选对入口
 
-### 第 1 步：购买域名与实名认证
-* 在阿里云（或腾讯云、Cloudflare Registrar）选购域名（如 `.bond` / `.cn` / `.com`）。
-* **注意**：买便宜后缀（如 `.bond`）时，下单前留意一下**第二年续费价格**；国内注册商购买的域名需完成**实名认证**，否则解析可能无法生效。
+对 Pages 项目，先在项目的 Custom domains 添加目标主机名，再按提示设置 DNS。根域与子域的接入条件不同，已有服务的域名先和维护者确认切换计划。
 
-### 第 2 步：域名解析与自定义域名绑定（二选一）
-1. **方式 A（推荐：用二级域名，如 `ai.你的域名.com` 或 `www.你的域名.com`）**：
-   * 在 Cloudflare Pages 项目 → **Custom domains** → **Set up a custom domain** 输入你的二级域名。
-   * 打开阿里云「云解析 DNS」→ 添加一条 **`CNAME`** 记录，主机记录填 `ai`（或 `www`），记录值填 Cloudflare 给你的 `项目名.pages.dev`。
-2. **方式 B（用裸主域名，如 `xpstudioai.bond`）**：
-   * 在 Cloudflare 首页点 **Add a site** 添加主域名（选 Free 免费计划），拿到 Cloudflare 分配的两个 NS 服务器地址。
-   * 去阿里云域名管理 → **修改 DNS 服务器**，换成那两个地址；生效后去 Pages → **Custom domains** 添加主域名与 `www`，Cloudflare 会自动配好解析。
+对 Worker，在 Workers & Pages 选中目标 Worker，查 Settings 的 Domains & Routes。仓库若已经用 Wrangler 管理自定义域名，先核对代码与控制台是否一致。改动会影响真实流量。
 
-### 第 3 步：HTTPS 证书与访问测试
-* 解析生效后，Cloudflare Pages 会在几分钟到几小时内**自动签发免费 SSL/TLS 证书**，Custom domains 状态变为绿色 **Active**。
-* 用 **手机流量（关闭 Wi-Fi）** 与电脑分别打开 `https://你的域名`，确认地址栏显示安全小锁且无报错。
+## 出问题先写一条观察
 
----
+| 看到的现象 | 首先核对 | 继续看 |
+| --- | --- | --- |
+| 所有路径都无法解析 | 拼写和 DNS 状态 | 权威 DNS 是否正确 |
+| 浏览器警告证书问题 | 实际访问的主机名 | 证书状态和覆盖范围 |
+| 首页正常，文章刷新 404 | 构建产物相对路径 | cleanUrls 与 HTML 处理规则 |
+| 网页正常，接口返回 HTML | 请求目标和响应头 | Worker 路由优先级 |
 
-## 4. 日常更新、部署失败与版本恢复
+在 Network 里保留失败请求的路径、状态码和时间，截图前遮去账号和请求凭据。证书警告未解决前不要继续输入登录信息。
 
-### 1. 日常怎么更新网站内容？
-在本地改好 Markdown 文章并跑过 `npm run docs:build` 后，只需执行：
+## 更新失败和回退是两件事
 
-```bash
-git add .
-git commit -m "docs: 更新教程内容"
-git push
-```
+先查部署记录里当前生效的提交。新构建失败，旧页面可能仍然在工作。核对线上版本后再决定是否需要回退。
 
-### 2. 部署失败怎么处理？
-* 打开 Cloudflare Pages → **Deployments** → 点开红色 **Failed** 的那次构建，查看 **Build log** 最后 20 行报错。
-* 绝大多数失败是因为 Markdown 里写了未闭合的 HTML/Vue 标签或引号错误，把报错日志复制给 AI 修复，本地重新 `npm run docs:build` 通过后再推。
-
-### 3. 线上版本异常，怎么一秒恢复到正常版本？
-* **最快救火（Cloudflare 后台秒回滚）**：打开 Cloudflare Pages → **Deployments**，找到上一次绿色的 **Success** 部署，点右侧 `···` → **Rollback to this deployment**，几秒钟线上就恢复正常！
-* **本地代码同步回滚**：先用 `git log --oneline` 查出上一次正常提交的编号（如 `82fbcc9`），用 `git revert <新提交编号>` 安全撤回错误修改并推送。
-
-## 5. 可复制提示词（修改域名或配置 Sitemap）
+如果新版本已经影响读者，先查对应项目的部署历史，确认可用的前一版和数据兼容性。代码回退不会跟着还原数据库写入。涉及数据结构的变更需要单独制定恢复方案。
 
 ```text
-我已经绑定了正式自定义域名 https://【你的域名】。
-请帮我检查 VitePress 项目的 config.mts：
-1. sitemap.hostname 是否已经更新为这个正式域名？
-2. 页面里的绝对链接和站内跳转有没有写死旧的测试域名？
+只读核查主域、www、一个深层链接和一个接口。
+按解析、证书、路由、构建版本四栏列出证据与缺口。
+不要修改记录、域名绑定或发布版本。把需要授权的步骤另列。
 ```
 
-## 6. 常见错误与解决方法
+[回看构建目录与 Worker 入口](/kb/deploy-github-cloudflare)
 
-1. **错误：绑定完域名打开提示“重定向次数过多（ERR_TOO_MANY_REDIRECTS）”** → 进入 Cloudflare 站点面板 → **SSL/TLS → Overview**，把加密模式从 Flexible 改为 **Full (strict)** 即可。
-2. **错误：提示“连接不是私密连接”** → SSL 证书还在签发中，等待 10～30 分钟刷新，或检查域名实名与 DNS 是否已生效。
-
-## 7. 下一步学习
-
-* 上一篇：[网站开发与部署（中）：GitHub 托管与 Cloudflare Pages 部署](/kb/deploy-github-cloudflare)
-* 进入第五部分：[典型项目实战与常见问题排查](/kb/coding-projects-faq)
-
-## 8. 参考来源
-
-* Cloudflare Pages Custom Domains 官方文档｜https://developers.cloudflare.com/pages/configuration/custom-domains/ ｜核验日期：2026-12-25
-* Cloudflare Pages Rollbacks 官方文档｜https://developers.cloudflare.com/pages/configuration/rollbacks/ ｜核验日期：2026-12-25
+::: details 资料与延伸阅读
+2026-12-26 查阅 [Pages 域名](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Workers 域名](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) · [版本回退](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/)。
+:::
