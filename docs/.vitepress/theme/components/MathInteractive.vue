@@ -214,7 +214,8 @@ async function loadSavedExperiments() {
   expLoading.value = false
   try {
     const raw = localStorage.getItem(EXP_LOCAL_KEY)
-    savedExps.value = raw ? JSON.parse(raw) : []
+    const list = raw ? JSON.parse(raw) : []
+    savedExps.value = Array.isArray(list) ? list : []
   } catch {
     savedExps.value = []
   }
@@ -313,7 +314,8 @@ async function deleteExperiment(id: string) {
     try {
       localStorage.setItem(EXP_LOCAL_KEY, JSON.stringify(savedExps.value))
     } catch {
-      // ignore
+      showExpToast('本机存储不可用，刷新后记录可能仍在')
+      return
     }
   }
   showExpToast('已删除实验记录')
@@ -327,33 +329,30 @@ onMounted(loadSavedExperiments)
     <div class="xp-math-tabs" role="group" aria-label="数学实验切换">
       <button
         type="button"
-
         :aria-pressed="activeTab === 'quadratic'"
         class="xp-pill"
         :class="{ active: activeTab === 'quadratic' }"
         @click="activeTab = 'quadratic'"
       >
-        1. 二次函数图像与参数
+        二次函数
       </button>
       <button
         type="button"
-
         :aria-pressed="activeTab === 'derivative'"
         class="xp-pill"
         :class="{ active: activeTab === 'derivative' }"
         @click="activeTab = 'derivative'"
       >
-        2. 导数与切线斜率
+        导数切线
       </button>
       <button
         type="button"
-
         :aria-pressed="activeTab === 'probability'"
         class="xp-pill"
         :class="{ active: activeTab === 'probability' }"
         @click="activeTab = 'probability'"
       >
-        3. 抛硬币与大数定律
+        抛硬币
       </button>
     </div>
 
@@ -392,8 +391,8 @@ onMounted(loadSavedExperiments)
             <line v-for="gy in gridLinesY" :key="'gy' + gy" x1="0" :y1="toSvgY(gy)" x2="480" :y2="toSvgY(gy)" stroke="var(--xp-border)" stroke-width="1" />
             <line x1="0" y1="160" x2="480" y2="160" stroke="#94a3b8" stroke-width="1.5" />
             <line x1="240" y1="0" x2="240" y2="320" stroke="#94a3b8" stroke-width="1.5" />
-            <text x="466" y="154" font-size="11" fill="#64748b">x</text>
-            <text x="246" y="14" font-size="11" fill="#64748b">y</text>
+            <text x="466" y="154" font-size="15" fill="var(--xp-text-2)">x</text>
+            <text x="246" y="16" font-size="15" fill="var(--xp-text-2)">y</text>
             <path :d="qPath" fill="none" stroke="var(--xp-brand)" stroke-width="2.6" />
             <circle v-if="qVertex" :cx="toSvgX(qVertex.x)" :cy="toSvgY(qVertex.y)" r="5" fill="#dc2626" />
             <circle v-for="(rx, i) in qRoots" :key="i" :cx="toSvgX(rx)" :cy="toSvgY(0)" r="4.5" fill="var(--xp-teal)" />
@@ -417,7 +416,7 @@ onMounted(loadSavedExperiments)
           <div><strong>顶点（红点）：</strong>({{ qVertex!.x.toFixed(2) }}, {{ qVertex!.y.toFixed(2) }})</div>
           <div><strong>判别式 Δ = b² - 4ac：</strong>{{ qDiscriminant.toFixed(2) }}</div>
           <div>
-            <strong>实数根（绿点）：</strong>
+            <strong>实数根（蓝点）：</strong>
             <span v-if="qRoots.length === 0">无实数根（与 x 轴无交点）</span>
             <span v-else>{{ qRoots.map((r) => r.toFixed(2)).join(' , ') }}</span>
           </div>
@@ -506,7 +505,7 @@ onMounted(loadSavedExperiments)
         <div class="xp-math-canvas-wrap">
           <svg viewBox="0 0 480 240" class="xp-math-svg" role="img" aria-label="抛硬币频率收敛折线图">
             <line x1="20" y1="120" x2="460" y2="120" stroke="var(--xp-teal)" stroke-width="1.6" stroke-dasharray="5 5" />
-            <text x="24" y="114" font-size="11" fill="var(--xp-teal)">理论概率 0.50</text>
+            <text x="24" y="114" font-size="15" fill="var(--xp-teal)">理论概率 0.50</text>
             <text x="20" y="225" font-size="15" fill="var(--xp-text-3)">横轴：实验点击批次（非等比例累计样本量）</text>
             <line x1="20" y1="200" x2="460" y2="200" stroke="#94a3b8" stroke-width="1.2" />
             <path v-if="probPath" :d="probPath" fill="none" stroke="var(--xp-brand)" stroke-width="2.4" />
@@ -529,6 +528,7 @@ onMounted(loadSavedExperiments)
         <span>{{ user ? '已登录：保存至云端账户' : '未登录：保存至本机浏览器' }}</span>
       </div>
       <textarea
+        aria-label="实验笔记"
         v-model="expNotes"
         rows="2"
         maxlength="1000"
@@ -718,7 +718,9 @@ onMounted(loadSavedExperiments)
     grid-template-columns: minmax(0,1fr);
   }
   .xp-math-canvas-wrap { grid-row:1; padding:8px; }
-  .xp-slider { display:grid; grid-template-columns: 80px 1fr; align-items:center; margin:0; }
+  .xp-math-tabs { gap:6px; }
+  .xp-math-tabs button { flex:1; padding-inline:4px; }
+  .xp-slider { display:grid; grid-template-columns: 145px 1fr; align-items:center; margin:0; }
   .xp-math-controls {
     padding:14px;
     border-right: none;

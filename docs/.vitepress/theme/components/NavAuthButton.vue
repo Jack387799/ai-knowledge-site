@@ -23,6 +23,7 @@ function onDocClick(e: MouseEvent) {
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && menuOpen.value) {
     menuOpen.value = false
+    rootRef.value?.querySelector<HTMLButtonElement>('.xp-nav-user-btn')?.focus()
   }
 }
 

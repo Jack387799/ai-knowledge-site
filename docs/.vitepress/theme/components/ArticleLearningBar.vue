@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useData, useRoute } from 'vitepress'
+import { useData } from 'vitepress'
+import { LEARNING_PATHS } from '../lib/learningPaths'
 import {
   apiRequest,
   isHistoryRecordingEnabled,
@@ -14,7 +15,6 @@ import {
   type ProgressStatus
 } from '../lib/api'
 
-const route = useRoute()
 const { page } = useData()
 const { user, authLoaded, refreshSession, cloudFavorites, cloudProgress, refreshCloudFavorites, refreshCloudProgress } =
   useSession()
@@ -27,6 +27,15 @@ const localFav = ref(false)
 // Use the source path so /agent and /agent/ share the learning-path ID on Workers.
 const articleId = computed(() => '/' + page.value.relativePath.replace(/(?:^|\/)index\.md$/, '/').replace(/\.md$/, ''))
 const isTrackableArticle = computed(() => /^\/(kb|agent|edu|prompts)\//.test(articleId.value))
+
+const localProgress = ref<ReturnType<typeof readLocalProgress>>({})
+const learningPath = computed(() => LEARNING_PATHS.find(path =>
+  path.items.some(item => item.id === articleId.value)
+))
+const completedCount = computed(() => {
+  const progress = user.value ? cloudProgress.value : localProgress.value
+  return learningPath.value?.items.filter(item => progress[item.id]?.status === 'completed').length || 0
+})
 
 const articleTitle = computed(() => page.value?.title || articleId.value)
 
@@ -48,8 +57,8 @@ const isFavorited = computed(() => {
 
 function syncLocalState() {
   if (typeof window === 'undefined') return
-  const prog = readLocalProgress()
-  localStatus.value = prog[articleId.value]?.status || 'not_started'
+  localProgress.value = readLocalProgress()
+  localStatus.value = localProgress.value[articleId.value]?.status || 'not_started'
   const favs = readLocalExtraFavorites()
   localFav.value = favs.some(
     (f) => f.resource_type === 'article' && f.resource_id === articleId.value
@@ -86,6 +95,7 @@ async function setProgress(status: ProgressStatus) {
         updated_at: new Date().toISOString()
       }
       writeLocalProgress(map)
+      localProgress.value = map
       localStatus.value = status
       showMsg(status === 'completed' ? '已本地标记为已完成（登录后可同步云端）' : status === 'review' ? '已本地加入待复习' : '已改为学习中')
     }
@@ -205,8 +215,9 @@ onMounted(() => {
 })
 
 watch(
-  () => route.path,
+  articleId,
   () => {
+    feedbackMsg.value = ''
     syncLocalState()
     recordVisit()
   }
@@ -215,6 +226,10 @@ watch(
 
 <template>
   <div v-if="isTrackableArticle" class="xp-article-bar" aria-label="学习进度与收藏操作">
+    <div class="path-meter" v-if="learningPath && authLoaded">
+      <span>{{ learningPath.title }} · 已完成 {{ completedCount }}/{{ learningPath.items.length }}</span>
+      <progress :value="completedCount" :max="learningPath.items.length" :aria-label="learningPath.title + '完成篇数'" />
+    </div>
     <div class="xp-article-bar-left">
       <span class="xp-bar-label">学习记录</span>
       <button
@@ -264,6 +279,8 @@ watch(
   flex-wrap: wrap;
 }
 
+.path-meter { flex-basis:100%; display:flex; align-items:center; gap:16px; font-size:13px; color:var(--xp-text-2); }
+.path-meter progress { min-width:48px; flex:1; height:6px; accent-color:var(--xp-brand); }
 .xp-article-bar-left {
   display: flex;
   align-items: center;

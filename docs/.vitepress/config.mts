@@ -6,6 +6,14 @@ export default defineConfig({
   description: '分区分模块的 AI 科普知识库、实用提示词与精选工具导航站',
   lastUpdated: true,
   markdown: {
+    // Keep syntax highlighting legible on the paper and charcoal surfaces.
+    codeTransformers: [{
+      name: 'xp-code-contrast',
+      postprocess(html) {
+        return html.replaceAll('--shiki-light:#E36209', '--shiki-light:#974600')
+          .replaceAll('--shiki-dark:#6A737D', '--shiki-dark:#ADB6C3')
+      }
+    }],
     config(md) {
       md.renderer.rules.table_open = () => '<div class="xp-table"><table>'
       md.renderer.rules.table_close = () => '</table></div>\n'

@@ -344,7 +344,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
     <div v-else-if="mode === 'temperature'">
       <div class="xp-lab-head">
         <strong>互动演示 · Temperature（温度）如何决定 AI 稳重还是发散？</strong>
-        <span>切换温度观察下一个词的概率分布</span>
+        <span>切换温度观察候选词分布 · 教学示意值</span>
       </div>
       <div class="xp-seg-row" role="group" aria-label="Temperature 档位切换">
         <button type="button" class="xp-seg-btn" :class="{ active: activeTemp === '0' }" @click="activeTemp = '0'">0.0 严谨</button>
@@ -559,7 +559,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
         <span>核心价值：角色隔离与精简交接，不盲目堆数量</span>
       </div>
       <div class="xp-seg-row" style="grid-template-columns: 1fr 1fr;" role="group" aria-label="Agent 架构选择">
-        <button type="button" class="xp-seg-btn" :class="{ active: agentMode === 'single' }" @click="agentMode = 'single'">单 Agent 足够（80% 日常任务）</button>
+        <button type="button" class="xp-seg-btn" :class="{ active: agentMode === 'single' }" @click="agentMode = 'single'">单个助手</button>
         <button type="button" class="xp-seg-btn" :class="{ active: agentMode === 'multi' }" @click="agentMode = 'multi'">多 Agent 分工（复杂/高风险任务）</button>
       </div>
       <div v-if="agentMode === 'single'" class="xp-lab-detail">

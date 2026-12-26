@@ -21,6 +21,7 @@ const targetDate = ref('')
 const filterStatus = ref<'all' | 'todo' | 'doing' | 'done'>('all')
 const toast = ref('')
 const busy = ref(false)
+const updating = ref('')
 const loading = ref(true)
 const loadError = ref('')
 
@@ -44,7 +45,8 @@ const doneRate = computed(() => {
 function loadLocal(): StudyPlanItem[] {
   try {
     const raw = localStorage.getItem(LOCAL_KEY)
-    return raw ? JSON.parse(raw) : []
+    const list = raw ? JSON.parse(raw) : []
+    return Array.isArray(list) ? list : []
   } catch {
     return []
   }
@@ -119,17 +121,20 @@ async function addPlan() {
 
 async function updateStatus(item: StudyPlanItem, status: 'todo' | 'doing' | 'done') {
   if (user.value) {
+    if (updating.value) return
+    updating.value = item.id
     const res = await apiRequest(`/api/edu/plans/${encodeURIComponent(item.id)}`, {
       method: 'PATCH',
       body: JSON.stringify({ status })
     })
+    updating.value = ''
     if (!res.ok) {
       showToast(res.message)
       return
     }
   }
   item.status = status
-  if (!user.value) saveLocal(items.value)
+  if (user.value || saveLocal(items.value)) showToast('任务状态已更新')
 }
 
 async function removePlan(id: string) {
@@ -190,6 +195,8 @@ onMounted(() => {
         </div>
         <div class="xp-plan-actions">
           <select
+            :key="item.status + updating"
+            :disabled="!!updating"
             :value="item.status"
             aria-label="任务状态"
             @change="updateStatus(item, ($event.target as HTMLSelectElement).value as 'todo' | 'doing' | 'done')"
@@ -198,7 +205,7 @@ onMounted(() => {
             <option value="doing">进行中</option>
             <option value="done">已完成</option>
           </select>
-          <button type="button" class="xp-btn-del" @click="removePlan(item.id)">删除</button>
+          <button type="button" class="xp-btn-del" :disabled="!!updating" @click="removePlan(item.id)">删除</button>
         </div>
       </div>
     </div>

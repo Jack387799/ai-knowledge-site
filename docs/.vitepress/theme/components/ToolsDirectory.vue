@@ -444,7 +444,7 @@ onUnmounted(() => {
           >
             {{ isToolFavorited(activeTool.name) ? '★ 已收藏工具' : '☆ 收藏工具' }}
           </button>
-          <span v-if="favToast" style="font-size: 12.5px; color: var(--xp-brand); margin-left: 6px;">{{ favToast }}</span>
+          <span v-if="favToast" role="status" style="font-size: 12.5px; color: var(--xp-brand); margin-left: 6px;">{{ favToast }}</span>
         </div>
       </div>
     </div>

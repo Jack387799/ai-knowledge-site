@@ -3,7 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vitepress'
 import {
   apiRequest,
-  getLocalPendingMergeCount,
+  readLocalExtraFavorites,
+  readLocalPromptIds,
   isHistoryRecordingEnabled,
   readLocalHistory,
   readLocalProgress,
@@ -106,7 +107,6 @@ async function loadAccountData() {
   loading.value = true
   dataError.value = false
   historyEnabled.value = isHistoryRecordingEnabled()
-  pendingLocalCount.value = getLocalPendingMergeCount()
 
   const u = await refreshSession()
   if (!u) {
@@ -115,6 +115,12 @@ async function loadAccountData() {
     return
   }
 
+  // A successful sign-in may already have merged these local backups.
+  const synced = new Set(cloudFavorites.value.map(f => f.resource_type + ':' + f.resource_id))
+  pendingLocalCount.value =
+    readLocalPromptIds().filter(id => !synced.has('prompt:' + id)).length +
+    readLocalExtraFavorites().filter(f => !synced.has(f.resource_type + ':' + f.resource_id)).length +
+    Object.keys(readLocalProgress()).filter(id => !cloudProgress.value[id]).length
   editName.value = u.displayName
   const [profRes, histRes] = await Promise.all([
     apiRequest<{ stats: typeof profileStats.value }>('/api/user/profile'),
@@ -146,7 +152,8 @@ async function removeFavorite(item: FavoriteRecord) {
 
 async function deleteHistoryItem(articleId: string) {
   if (user.value) {
-    await apiRequest(`/api/history/${encodeURIComponent(articleId)}`, { method: 'DELETE' })
+    const res = await apiRequest(`/api/history/${encodeURIComponent(articleId)}`, { method: 'DELETE' })
+    if (!res.ok) return showToast(res.message)
   }
   const next = historyItems.value.filter((h) => h.article_id !== articleId)
   historyItems.value = next
@@ -156,7 +163,8 @@ async function deleteHistoryItem(articleId: string) {
 
 async function clearAllHistory() {
   if (user.value) {
-    await apiRequest('/api/history', { method: 'DELETE' })
+    const res = await apiRequest('/api/history', { method: 'DELETE' })
+    if (!res.ok) return showToast(res.message)
   }
   historyItems.value = []
   writeLocalHistory([])
@@ -468,7 +476,19 @@ onMounted(() => {
 .xp-inline-form { display: flex; gap: 10px; flex-wrap: wrap; }
 .danger-zone { border-color: #fecaca; }
 @media (max-width: 820px) {
-  .xp-account-grid { grid-template-columns: 1fr; }
+  .xp-account-grid { grid-template-columns: minmax(0, 1fr); gap:14px; }
+  .xp-account-nav { grid-template-columns: repeat(2,minmax(0,1fr)); gap:4px; padding:12px; }
+  .xp-account-nav .xp-user-brief { grid-column:1/-1; }
+  .xp-user-brief span { max-width:230px; white-space:nowrap; }
+  .xp-account-nav .xp-side-btn { padding:6px 8px; }
+  .xp-account-nav .xp-side-links { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; }
+  .xp-side-links a { display:inline-flex; align-items:center; min-height:42px; }
+  .xp-side-links .xp-side-logout { margin-left:auto; }
+  .xp-account-main { padding:16px; }
+  .xp-guest-box { padding:18px; }
+  .xp-guest-box h1, .xp-account-main h1 { font-size:22px; line-height:1.45; }
+  .xp-guest-box h2 { font-size:18px; }
+  .xp-guest-box p { margin:12px 0; color:var(--xp-text-2); line-height:1.75; }
   .xp-stat-grid { grid-template-columns: repeat(2, 1fr); }
   .xp-paths-grid { grid-template-columns: 1fr; }
 }

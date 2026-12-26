@@ -377,7 +377,7 @@ async function copyText(text: string, id: string) {
 
           <div v-if="detectedPlaceholders.length > 0" class="xp-param-box">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <strong style="font-size: 13.5px;">填空 · 还差 {{ missing.length }} 项</strong>
+              <strong style="font-size: 13.5px;">{{ missing.length ? '待填写 ' + missing.length + ' 项' : '已全部填写' }}</strong>
               <button type="button" class="xp-reset-link" @click="resetParams">恢复原始模板</button>
             </div>
             <div v-for="ph in detectedPlaceholders" :key="ph" class="xp-param-row">
@@ -609,6 +609,8 @@ async function copyText(text: string, id: string) {
   margin-bottom: 16px;
 }
 
+.xp-param-box > button { margin-top:10px; }
+
 .xp-param-row {
   display: flex;
   flex-direction: column;
@@ -625,8 +627,7 @@ async function copyText(text: string, id: string) {
 .xp-param-row textarea {
   min-height: 64px;
   resize: vertical;
-  height: 36px;
-  padding: 0 10px;
+  padding: 9px 10px;
   border-radius: 8px;
   border: 1px solid var(--xp-border);
   background: var(--xp-surface);
@@ -696,7 +697,7 @@ async function copyText(text: string, id: string) {
   padding: 10px 14px;
   border-radius: 8px;
   background: rgba(245, 158, 11, 0.12);
-  color: #b45309;
+  color: var(--xp-amber);
   font-size: 13px;
   margin-bottom: 14px;
 }
@@ -704,7 +705,9 @@ async function copyText(text: string, id: string) {
 .xp-toast {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  bottom: max(108px, calc(96px + env(safe-area-inset-bottom)));
+  max-width:calc(100vw - 48px);
+  pointer-events:none;
   z-index: 950;
   padding: 10px 16px;
   border-radius: 10px;
