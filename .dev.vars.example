@@ -10,3 +10,7 @@ TURNSTILE_SECRET_KEY=
 
 # 可选：Turnstile 前端站点公钥（通过 VitePress 构建环境变量传入）
 VITE_TURNSTILE_SITE_KEY=
+
+# 邮件发送服务（Resend HTTP API，免费额度 100 封/天、3000 封/月）
+RESEND_API_KEY=
+EMAIL_FROM=XP Studio AI <noreply@mail.xpstudioai.bond>

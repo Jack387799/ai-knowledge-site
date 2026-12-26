@@ -1,7 +1,16 @@
 import type { Env } from './types'
 import { jsonErr } from './types'
 import { verifyCsrf } from './lib/security'
-import { handleLogin, handleLogout, handleMe, handleRegister } from './routes/auth'
+import {
+  handleForgotPassword,
+  handleLogin,
+  handleLogout,
+  handleMe,
+  handleRegister,
+  handleResendVerification,
+  handleResetPassword,
+  handleVerifyEmail
+} from './routes/auth'
 import { handleDeleteAccount, handleGetProfile, handlePatchProfile } from './routes/user'
 import {
   handleAddFavorite,
@@ -46,6 +55,16 @@ async function routeApi(request: Request, env: Env, pathname: string): Promise<R
 
   // Auth routes
   if (pathname === '/api/auth/register' && method === 'POST') return handleRegister(request, env)
+  if (pathname === '/api/auth/verify-email' && method === 'POST') return handleVerifyEmail(request, env)
+  if (pathname === '/api/auth/resend-verification' && method === 'POST') {
+    return handleResendVerification(request, env)
+  }
+  if (pathname === '/api/auth/forgot-password' && method === 'POST') {
+    return handleForgotPassword(request, env)
+  }
+  if (pathname === '/api/auth/reset-password' && method === 'POST') {
+    return handleResetPassword(request, env)
+  }
   if (pathname === '/api/auth/login' && method === 'POST') return handleLogin(request, env)
   if (pathname === '/api/auth/logout' && method === 'POST') return handleLogout(request, env)
   if (pathname === '/api/auth/me' && method === 'GET') return handleMe(request, env)

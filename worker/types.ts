@@ -8,6 +8,9 @@ export interface Env {
   REQUIRE_INVITE_CODE?: string
   TURNSTILE_SITE_KEY?: string
   TURNSTILE_SECRET_KEY?: string
+  RESEND_API_KEY?: string
+  EMAIL_FROM?: string
+  LOCAL_EMAIL_TEST?: string
 }
 
 export interface AuthUser {
@@ -28,6 +31,7 @@ export interface UserRow {
   avatar_url: string
   role: 'user' | 'admin'
   status: 'active' | 'disabled'
+  email_verified?: number
   created_at: string
   updated_at: string
 }

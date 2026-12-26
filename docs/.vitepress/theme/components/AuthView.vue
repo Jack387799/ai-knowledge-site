@@ -31,17 +31,22 @@ const {
   mergeLocalDataToCloud
 } = useSession()
 
-const mode = ref<'login' | 'register'>('login')
+type AuthMode = 'login' | 'register' | 'forgot' | 'reset'
+const mode = ref<AuthMode>('login')
 const email = ref('')
 const password = ref('')
+const newPassword = ref('')
+const confirmPassword = ref('')
 const displayName = ref('')
 const inviteCode = ref('')
+const resetToken = ref('')
 const turnstileToken = ref('')
 const turnstileEl = ref<HTMLElement | null>(null)
 let turnstileWidgetId: string | undefined
 const loading = ref(false)
 const errorMsg = ref('')
 const successMsg = ref('')
+const showResendBtn = ref(false)
 
 function loadTurnstileScript(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve()
@@ -95,6 +100,13 @@ async function mountTurnstile() {
   }
 }
 
+function resetTurnstileWidget() {
+  if (typeof window !== 'undefined' && window.turnstile && turnstileWidgetId) {
+    window.turnstile.reset(turnstileWidgetId)
+    turnstileToken.value = ''
+  }
+}
+
 watch([turnstileEnabled, turnstileSiteKey, mode], () => {
   if (turnstileEnabled.value && turnstileSiteKey.value) {
     mountTurnstile()
@@ -107,15 +119,148 @@ onUnmounted(() => {
   }
 })
 
+function switchMode(next: AuthMode) {
+  mode.value = next
+  errorMsg.value = ''
+  successMsg.value = ''
+  showResendBtn.value = false
+}
+
+async function verifyEmailToken(token: string) {
+  loading.value = true
+  errorMsg.value = ''
+  successMsg.value = ''
+  try {
+    const res = await apiRequest<{ verified: boolean; user: { displayName: string } | null }>(
+      '/api/auth/verify-email',
+      {
+        method: 'POST',
+        body: JSON.stringify({ token })
+      }
+    )
+    if (!res.ok) {
+      errorMsg.value = res.message
+      return
+    }
+    await refreshSession(true)
+    if (getLocalPendingMergeCount() > 0) {
+      await mergeLocalDataToCloud()
+    }
+    successMsg.value = '邮箱验证成功！正在进入个人学习中心...'
+    setTimeout(() => router.go('/account/'), 600)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function resendVerification() {
+  errorMsg.value = ''
+  successMsg.value = ''
+  const trimmedEmail = email.value.trim()
+  if (!trimmedEmail || !trimmedEmail.includes('@')) {
+    errorMsg.value = '请先在上方填写需要重发验证邮件的邮箱地址'
+    return
+  }
+  if (turnstileEnabled.value && !turnstileToken.value) {
+    errorMsg.value = '请先完成下方人机安全验证'
+    return
+  }
+  loading.value = true
+  try {
+    const res = await apiRequest<{ message: string }>('/api/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: trimmedEmail,
+        turnstileToken: turnstileToken.value
+      })
+    })
+    resetTurnstileWidget()
+    if (!res.ok) {
+      errorMsg.value = res.message
+      return
+    }
+    successMsg.value = res.data.message
+    showResendBtn.value = false
+  } finally {
+    loading.value = false
+  }
+}
+
 async function submit() {
   errorMsg.value = ''
   successMsg.value = ''
+  showResendBtn.value = false
+
+  if (mode.value === 'reset') {
+    if (newPassword.value.length < 8) {
+      errorMsg.value = '新密码至少需要 8 位字符'
+      return
+    }
+    if (newPassword.value !== confirmPassword.value) {
+      errorMsg.value = '两次输入的新密码不一致'
+      return
+    }
+    if (turnstileEnabled.value && !turnstileToken.value) {
+      errorMsg.value = '请先完成下方人机安全验证'
+      return
+    }
+    loading.value = true
+    try {
+      const res = await apiRequest<{ message: string }>('/api/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({
+          token: resetToken.value,
+          newPassword: newPassword.value,
+          turnstileToken: turnstileToken.value
+        })
+      })
+      resetTurnstileWidget()
+      if (!res.ok) {
+        errorMsg.value = res.message
+        return
+      }
+      successMsg.value = res.data.message
+      newPassword.value = ''
+      confirmPassword.value = ''
+      setTimeout(() => switchMode('login'), 1200)
+    } finally {
+      loading.value = false
+    }
+    return
+  }
 
   const trimmedEmail = email.value.trim()
   if (!trimmedEmail || !trimmedEmail.includes('@')) {
     errorMsg.value = '请输入有效的邮箱地址'
     return
   }
+
+  if (mode.value === 'forgot') {
+    if (turnstileEnabled.value && !turnstileToken.value) {
+      errorMsg.value = '请先完成下方人机安全验证'
+      return
+    }
+    loading.value = true
+    try {
+      const res = await apiRequest<{ message: string }>('/api/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: trimmedEmail,
+          turnstileToken: turnstileToken.value
+        })
+      })
+      resetTurnstileWidget()
+      if (!res.ok) {
+        errorMsg.value = res.message
+        return
+      }
+      successMsg.value = res.data.message
+    } finally {
+      loading.value = false
+    }
+    return
+  }
+
   if (password.value.length < 8) {
     errorMsg.value = '密码至少需要 8 位字符'
     return
@@ -143,48 +288,67 @@ async function submit() {
             turnstileToken: turnstileToken.value
           }
 
-    const res = await apiRequest<{ user: { displayName: string } }>(endpoint, {
+    const res = await apiRequest<{
+      user?: { displayName: string }
+      needsVerification?: boolean
+      message?: string
+    }>(endpoint, {
       method: 'POST',
       body: JSON.stringify(payload)
     })
 
     if (!res.ok) {
       errorMsg.value = res.message
-      if (window.turnstile && turnstileWidgetId) {
-        window.turnstile.reset(turnstileWidgetId)
-        turnstileToken.value = ''
+      if (res.code === 'EMAIL_NOT_VERIFIED') {
+        showResendBtn.value = true
       }
+      resetTurnstileWidget()
+      return
+    }
+
+    if (res.data.needsVerification) {
+      resetTurnstileWidget()
+      successMsg.value =
+        res.data.message || '验证邮件已发送，请在 15 分钟内点击邮件里的链接完成验证。'
+      showResendBtn.value = true
       return
     }
 
     await refreshSession(true)
-
-    const pendingCount = getLocalPendingMergeCount()
-    if (pendingCount > 0) {
+    if (getLocalPendingMergeCount() > 0) {
       await mergeLocalDataToCloud()
     }
 
-    successMsg.value =
-      mode.value === 'login'
-        ? `欢迎回来，${res.data.user.displayName}`
-        : `注册成功，欢迎加入 XP Studio AI，${res.data.user.displayName}`
-
-    setTimeout(() => {
-      router.go('/account/')
-    }, 350)
+    successMsg.value = `欢迎回来，${res.data.user?.displayName || '同学'}`
+    setTimeout(() => router.go('/account/'), 350)
   } finally {
     loading.value = false
   }
 }
 
 onMounted(async () => {
+  const params = new URLSearchParams(window.location.search)
+  const vToken = params.get('verify_token')
+  const rToken = params.get('reset_token')
+  const invite = params.get('invite')
+
+  await refreshSession()
+
+  if (vToken) {
+    await verifyEmailToken(vToken.trim())
+    return
+  }
+  if (rToken) {
+    mode.value = 'reset'
+    resetToken.value = rToken.trim()
+    return
+  }
+
   const existing = await refreshSession()
   if (existing) {
     router.go('/account/')
     return
   }
-  const params = new URLSearchParams(window.location.search)
-  const invite = params.get('invite')
   if (invite) {
     mode.value = 'register'
     inviteCode.value = invite.trim()
@@ -198,14 +362,14 @@ onMounted(async () => {
 <template>
   <div class="xp-auth-shell">
     <div class="xp-auth-card">
-      <div class="xp-auth-tabs" role="tablist">
+      <div v-if="mode === 'login' || mode === 'register'" class="xp-auth-tabs" role="tablist">
         <button
           type="button"
           role="tab"
           :aria-selected="mode === 'login'"
           class="xp-auth-tab"
           :class="{ active: mode === 'login' }"
-          @click="mode = 'login'; errorMsg = ''"
+          @click="switchMode('login')"
         >
           登录账户
         </button>
@@ -215,20 +379,32 @@ onMounted(async () => {
           :aria-selected="mode === 'register'"
           class="xp-auth-tab"
           :class="{ active: mode === 'register' }"
-          @click="mode = 'register'; errorMsg = ''"
+          @click="switchMode('register')"
         >
           注册新账号
         </button>
       </div>
 
       <h1 class="xp-auth-title">
-        {{ mode === 'login' ? '登录 XP Studio AI' : '创建学习账户' }}
+        {{
+          mode === 'login'
+            ? '登录 XP Studio AI'
+            : mode === 'register'
+              ? '创建学习账户'
+              : mode === 'forgot'
+                ? '找回 / 重置密码'
+                : '设置新密码'
+        }}
       </h1>
       <p class="xp-auth-sub">
         {{
           mode === 'login'
             ? '登录后可跨设备同步工具/提示词收藏、文章学习进度、阅读历史与数学实验笔记。'
-            : '不强制注册也可免费阅读全站内容；注册后支持云端同步与个人学习计划管理。'
+            : mode === 'register'
+              ? '注册后将向你的邮箱发送一次性验证链接（15 分钟内有效），验证后即可登录。'
+              : mode === 'forgot'
+                ? '输入你的注册邮箱，我们会发送一次性密码重置链接（15 分钟内有效）。'
+                : '请输入你的新密码（8～72 位），重置后所有旧登录会话将自动失效。'
         }}
       </p>
 
@@ -245,19 +421,6 @@ onMounted(async () => {
           />
         </div>
 
-        <div class="xp-field">
-          <label for="xp-auth-email">邮箱</label>
-          <input
-            id="xp-auth-email"
-            v-model="email"
-            type="email"
-            required
-            maxlength="120"
-            placeholder="name@example.com"
-            autocomplete="email"
-          />
-        </div>
-
         <div v-if="mode === 'register' && inviteRequired" class="xp-field">
           <label for="xp-auth-invite">注册邀请码（内测/管理员注册必填）</label>
           <input
@@ -270,7 +433,20 @@ onMounted(async () => {
           />
         </div>
 
-        <div class="xp-field">
+        <div v-if="mode !== 'reset'" class="xp-field">
+          <label for="xp-auth-email">邮箱</label>
+          <input
+            id="xp-auth-email"
+            v-model="email"
+            type="email"
+            required
+            maxlength="120"
+            placeholder="name@example.com"
+            autocomplete="email"
+          />
+        </div>
+
+        <div v-if="mode === 'login' || mode === 'register'" class="xp-field">
           <label for="xp-auth-pass">密码（8～72 位）</label>
           <input
             id="xp-auth-pass"
@@ -284,6 +460,35 @@ onMounted(async () => {
           />
         </div>
 
+        <template v-if="mode === 'reset'">
+          <div class="xp-field">
+            <label for="xp-auth-new-pass">新密码（8～72 位）</label>
+            <input
+              id="xp-auth-new-pass"
+              v-model="newPassword"
+              type="password"
+              required
+              minlength="8"
+              maxlength="72"
+              placeholder="至少 8 位字符"
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="xp-field">
+            <label for="xp-auth-confirm-pass">确认新密码</label>
+            <input
+              id="xp-auth-confirm-pass"
+              v-model="confirmPassword"
+              type="password"
+              required
+              minlength="8"
+              maxlength="72"
+              placeholder="再次输入新密码"
+              autocomplete="new-password"
+            />
+          </div>
+        </template>
+
         <div v-if="turnstileEnabled" class="xp-turnstile-wrap">
           <div ref="turnstileEl" />
         </div>
@@ -292,8 +497,46 @@ onMounted(async () => {
         <div v-if="successMsg" class="xp-auth-alert ok" role="status">{{ successMsg }}</div>
 
         <button type="submit" class="xp-auth-submit" :disabled="loading">
-          {{ loading ? '提交中...' : mode === 'login' ? '立即登录' : '注册并登录' }}
+          {{
+            loading
+              ? '处理中...'
+              : mode === 'login'
+                ? '立即登录'
+                : mode === 'register'
+                  ? '发送验证邮件并注册'
+                  : mode === 'forgot'
+                    ? '发送重置密码邮件'
+                    : '确认重置密码'
+          }}
         </button>
+
+        <div class="xp-auth-links">
+          <button
+            v-if="mode === 'login'"
+            type="button"
+            class="xp-link-btn"
+            @click="switchMode('forgot')"
+          >
+            忘记密码？
+          </button>
+          <button
+            v-if="mode === 'forgot' || mode === 'reset'"
+            type="button"
+            class="xp-link-btn"
+            @click="switchMode('login')"
+          >
+            ← 返回登录
+          </button>
+          <button
+            v-if="showResendBtn"
+            type="button"
+            class="xp-link-btn"
+            :disabled="loading"
+            @click="resendVerification"
+          >
+            重新发送验证邮件
+          </button>
+        </div>
       </form>
 
       <p class="xp-auth-foot">
@@ -430,6 +673,28 @@ onMounted(async () => {
 .xp-auth-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.xp-auth-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.xp-link-btn {
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  color: var(--xp-brand);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xp-link-btn:hover {
+  text-decoration: underline;
 }
 
 .xp-auth-foot {
