@@ -18,14 +18,6 @@ import {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-function isAdminEmail(email: string, env: Env): boolean {
-  if (!env.ADMIN_EMAILS) return false
-  const allowed = env.ADMIN_EMAILS.split(',')
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean)
-  return allowed.includes(email.toLowerCase())
-}
-
 async function createSession(
   request: Request,
   env: Env,
@@ -95,7 +87,7 @@ export async function handleRegister(request: Request, env: Env): Promise<Respon
 
   const userId = crypto.randomUUID()
   const passwordHash = await hashPassword(password)
-  const role: 'user' | 'admin' = isAdminEmail(email, env) ? 'admin' : 'user'
+  const role: 'user' = 'user'
   const nowIso = new Date().toISOString()
 
   await env.DB.prepare(

@@ -54,13 +54,21 @@ export async function requireUser(
   return { user }
 }
 
+function isEmailInAdminAllowlist(email: string, env: Env): boolean {
+  if (!env.ADMIN_EMAILS) return false
+  const allowed = env.ADMIN_EMAILS.split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean)
+  return allowed.includes(email.toLowerCase())
+}
+
 export async function requireAdmin(
   request: Request,
   env: Env
 ): Promise<{ user: AuthUser } | { response: Response }> {
   const auth = await requireUser(request, env)
   if ('response' in auth) return auth
-  if (auth.user.role !== 'admin') {
+  if (auth.user.role !== 'admin' || !isEmailInAdminAllowlist(auth.user.email, env)) {
     return { response: jsonErr('仅管理员可访问此接口', 403, 'FORBIDDEN') }
   }
   return auth
