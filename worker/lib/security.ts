@@ -223,7 +223,10 @@ export async function verifyTurnstile(
       method: 'POST',
       body: form
     })
-    const data = (await res.json()) as { success?: boolean }
+    const data = (await res.json()) as { success?: boolean; 'error-codes'?: string[] }
+    if (data.success !== true) {
+      console.error('[turnstile-fail]', res.status, JSON.stringify(data['error-codes'] || []))
+    }
     return data.success === true
   } catch {
     return false
