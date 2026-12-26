@@ -55,6 +55,7 @@ export async function handleRegister(request: Request, env: Env): Promise<Respon
     email?: unknown
     password?: unknown
     displayName?: unknown
+    inviteCode?: unknown
     turnstileToken?: unknown
   }>(request)
   if (!body) {
@@ -69,12 +70,48 @@ export async function handleRegister(request: Request, env: Env): Promise<Respon
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
   const password = typeof body.password === 'string' ? body.password : ''
   const rawName = typeof body.displayName === 'string' ? body.displayName.trim() : ''
+  const inviteCode = typeof body.inviteCode === 'string' ? body.inviteCode.trim() : ''
 
   if (!EMAIL_RE.test(email) || email.length > 120) {
     return jsonErr('请输入有效的邮箱地址', 400, 'INVALID_EMAIL')
   }
   if (password.length < 8 || password.length > 72) {
     return jsonErr('密码长度需在 8 到 72 个字符之间', 400, 'INVALID_PASSWORD')
+  }
+
+  const adminList = (env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+  const isProtectedAdminEmail = adminList.includes(email)
+  const inviteRequired = env.REQUIRE_INVITE_CODE === 'true' || isProtectedAdminEmail
+
+  if (inviteRequired && env.ADMIN_INVITE_CODE && env.ADMIN_INVITE_CODE.trim()) {
+    const expected = env.ADMIN_INVITE_CODE.trim()
+    const enc = new TextEncoder()
+    const a = enc.encode(inviteCode)
+    const b = enc.encode(expected)
+    let match = a.length === b.length && a.length > 0
+    if (match) {
+      let diff = 0
+      for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i]
+      match = diff === 0
+    }
+    if (!match) {
+      return jsonErr('当前为受限测试注册阶段，需要有效的一次性邀请码', 403, 'INVITE_REQUIRED')
+    }
+    const consumeKey = `invite_consumed:${await sha256Hex(expected)}`
+    const used = await env.DB.prepare('SELECT key FROM rate_limits WHERE key = ? LIMIT 1')
+      .bind(consumeKey)
+      .first<{ key: string }>()
+    if (used) {
+      return jsonErr('该一次性邀请码已被使用，已失效', 403, 'INVITE_ALREADY_USED')
+    }
+    await env.DB.prepare('INSERT INTO rate_limits (key, count, reset_at) VALUES (?, 1, 9999999999)')
+      .bind(consumeKey)
+      .run()
+  } else if (isProtectedAdminEmail) {
+    return jsonErr('管理员邮箱受保护，当前未开放直接注册', 403, 'ADMIN_EMAIL_PROTECTED')
   }
 
   const displayName = (rawName || email.split('@')[0] || '学习者').slice(0, 32)

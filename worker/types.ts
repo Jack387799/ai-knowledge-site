@@ -4,6 +4,8 @@ export interface Env {
   APP_ENV?: string
   SITE_URL?: string
   ADMIN_EMAILS?: string
+  ADMIN_INVITE_CODE?: string
+  REQUIRE_INVITE_CODE?: string
   TURNSTILE_SECRET_KEY?: string
 }
 

@@ -10,6 +10,7 @@ const mode = ref<'login' | 'register'>('login')
 const email = ref('')
 const password = ref('')
 const displayName = ref('')
+const inviteCode = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
 const successMsg = ref('')
@@ -37,7 +38,8 @@ async function submit() {
         : {
             email: trimmedEmail,
             password: password.value,
-            displayName: displayName.value.trim()
+            displayName: displayName.value.trim(),
+            inviteCode: inviteCode.value.trim()
           }
 
     const res = await apiRequest<{ user: { displayName: string } }>(endpoint, {
@@ -74,6 +76,13 @@ onMounted(async () => {
   const existing = await refreshSession()
   if (existing) {
     router.go('/account/')
+    return
+  }
+  const params = new URLSearchParams(window.location.search)
+  const invite = params.get('invite')
+  if (invite) {
+    mode.value = 'register'
+    inviteCode.value = invite.trim()
   }
 })
 </script>
@@ -138,6 +147,18 @@ onMounted(async () => {
             maxlength="120"
             placeholder="name@example.com"
             autocomplete="email"
+          />
+        </div>
+
+        <div v-if="mode === 'register'" class="xp-field">
+          <label for="xp-auth-invite">注册邀请码（内测/管理员注册必填）</label>
+          <input
+            id="xp-auth-invite"
+            v-model="inviteCode"
+            type="text"
+            maxlength="64"
+            placeholder="测试阶段请输入一次性邀请码"
+            autocomplete="off"
           />
         </div>
 

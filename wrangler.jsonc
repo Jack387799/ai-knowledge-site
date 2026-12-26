@@ -19,7 +19,8 @@
     }
   ],
   "vars": {
-    "APP_ENV": "development",
-    "SITE_URL": "https://xpstudioai.bond"
+    "APP_ENV": "staging",
+    "SITE_URL": "https://xpstudioai.bond",
+    "REQUIRE_INVITE_CODE": "true"
   }
 }
