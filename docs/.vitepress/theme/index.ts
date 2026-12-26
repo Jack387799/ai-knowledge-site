@@ -18,6 +18,9 @@ import AccountCenter from './components/AccountCenter.vue'
 import AdminDashboard from './components/AdminDashboard.vue'
 import StudyPlanManager from './components/StudyPlanManager.vue'
 import FeedbackBox from './components/FeedbackBox.vue'
+import CatalogSearch from './components/CatalogSearch.vue'
+import TopicTrail from './components/TopicTrail.vue'
+import TopicReading from './components/TopicReading.vue'
 import './tokens.css'
 import './custom.css'
 
@@ -26,10 +29,13 @@ export default {
   Layout() {
     return h(DefaultTheme.Layout, null, {
       'nav-bar-content-after': () => h(NavAuthButton),
+      'sidebar-nav-before': () => h(CatalogSearch),
+      'doc-before': () => h(TopicTrail),
       'doc-after': () => h(ArticleLearningBar)
     })
   },
   enhanceApp({ app }) {
+    app.component('TopicReading', TopicReading)
     app.component('ToolCardGrid', ToolCardGrid)
     app.component('ToolsDirectory', ToolsDirectory)
     app.component('HomeHero', HomeHero)

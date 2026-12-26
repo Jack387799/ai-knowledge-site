@@ -668,3 +668,25 @@ body:has(.xp-drawer-backdrop) { overflow: hidden; }
   .xp-article-bar .xp-bar-btn { padding-inline: 9px; }
   .xp-article-bar .xp-article-bar-right { flex-wrap:wrap; }
 }
+
+/* One collapsible topic per group. Preserve VitePress active state and keyboard controls. */
+#VPSidebarNav .catalog-search.filtering ~ .group { display: none; }
+#VPSidebarNav .group { border: 0; padding: 0; }
+#VPSidebarNav .catalog-search + .group { padding-top: 4px; }
+#VPSidebarNav .level-0 { padding: 0; }
+#VPSidebarNav .level-0 > .item { align-items: center; min-height: 44px; }
+#VPSidebarNav .level-0 > .item .text { font-weight: 600; line-height: 1.5; }
+#VPSidebarNav .level-0.has-active > .item .text { color: var(--xp-brand); }
+#VPSidebarNav .item .caret { height: 40px; width: 40px; flex-shrink: 0; }
+#VPSidebarNav .item a { min-height: 40px; }
+#VPSidebarNav .level-1 > .item { padding-inline: 10px 6px; }
+#VPSidebarNav .level-1.is-active > .item { background: var(--xp-brand-soft); border-radius: 6px; }
+#VPSidebarNav .level-1.is-active .indicator { left: 0; background: var(--xp-brand); width: 3px; }
+#VPSidebarNav .level-1 .text { line-height: 1.5; }
+#VPSidebarNav .level-1 a:hover .text { color: var(--xp-brand); }
+.xp-topic-page .vp-doc li { margin-block: 10px; }
+.xp-topic-page .vp-doc li a, .xp-reading-route a { font-weight: 600; }
+.xp-reading-route { scroll-margin-top: 120px; }
+@media (max-width: 767px) {
+  .xp-topic-page .vp-doc li a, .xp-reading-route a { display: flex; align-items: center; width: fit-content; min-height: 40px; }
+}
