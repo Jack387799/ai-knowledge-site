@@ -48,14 +48,29 @@ const errorMsg = ref('')
 const successMsg = ref('')
 const showResendBtn = ref(false)
 
+let turnstileScriptPromise: Promise<void> | null = null
+
 function loadTurnstileScript(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve()
   if (window.turnstile) return Promise.resolve()
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[data-xp-turnstile]')
+  if (turnstileScriptPromise) return turnstileScriptPromise
+
+  turnstileScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-xp-turnstile]')
     if (existing) {
+      if (window.turnstile) {
+        resolve()
+        return
+      }
       existing.addEventListener('load', () => resolve(), { once: true })
-      existing.addEventListener('error', () => reject(new Error('load failed')), { once: true })
+      existing.addEventListener(
+        'error',
+        () => {
+          turnstileScriptPromise = null
+          reject(new Error('load failed'))
+        },
+        { once: true }
+      )
       return
     }
     const script = document.createElement('script')
@@ -64,9 +79,14 @@ function loadTurnstileScript(): Promise<void> {
     script.defer = true
     script.dataset.xpTurnstile = '1'
     script.onload = () => resolve()
-    script.onerror = () => reject(new Error('load failed'))
+    script.onerror = () => {
+      turnstileScriptPromise = null
+      script.remove()
+      reject(new Error('load failed'))
+    }
     document.head.appendChild(script)
   })
+  return turnstileScriptPromise
 }
 
 async function mountTurnstile() {
