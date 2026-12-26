@@ -12,7 +12,7 @@
 
 ## 先跑一回，看七秒怎么变成五秒
 
-<a href="/practice/timer.html" target="_blank" rel="noopener">在浏览器里打开成品</a>，点「开始」。看到 `00:03` 就暂停，数两拍，点「开始」继续。
+<a href="/practice/timer.html" target="_blank" rel="noopener">在浏览器里打开成品</a>，点「开始」。看到 `00:03` 就暂停，数两拍，点「开始」继续。想跟着改，可以<a href="/practice/timer.html" download="timer.html">下载单文件源码</a>。
 
 <figure class="xp-field">
   <a href="/images/field/timer.png" target="_blank" rel="noopener" aria-label="打开原图，开始、暂停、重置三个按钮，暂停时显示三秒"><img src="/images/field/timer.png" width="726" height="405" alt="开始、暂停、重置三个按钮，暂停时显示三秒" loading="lazy" decoding="async" /></a>
