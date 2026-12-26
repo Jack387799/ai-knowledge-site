@@ -3,8 +3,9 @@
 
 ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0;
 
--- Only Cloudflare-verified admin account(s) are pre-marked verified; any unverified users must verify email
+-- Only Cloudflare-verified admin account(s) are pre-marked verified; revoke any unverified sessions
 UPDATE users SET email_verified = 1 WHERE role = 'admin';
+UPDATE sessions SET revoked_at = datetime('now') WHERE user_id IN (SELECT id FROM users WHERE email_verified = 0) AND revoked_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS email_tokens (
   id TEXT PRIMARY KEY,

@@ -17,6 +17,7 @@ export async function getAuthUser(request: Request, env: Env): Promise<AuthUser 
        AND s.revoked_at IS NULL
        AND s.expires_at > ?
        AND u.status = 'active'
+       AND u.email_verified = 1
      LIMIT 1`
   )
     .bind(tokenHash, nowIso)
