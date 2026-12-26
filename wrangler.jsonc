@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xp-studio-ai",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-25",
+  "routes": [
+    { "pattern": "xpstudioai.bond", "custom_domain": true },
+    { "pattern": "www.xpstudioai.bond", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./docs/.vitepress/dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "xp-studio-db",
+      "database_id": "50b0094a-b876-40fa-a6a1-ad8da05d8df8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "production",
+    "SITE_URL": "https://xpstudioai.bond",
+    "REQUIRE_INVITE_CODE": "false",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHB2p8W98o_CxGtQ"
+  }
+}

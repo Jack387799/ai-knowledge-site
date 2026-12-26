@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { PromptItem } from '../../data/prompts'
+import { apiRequest, useSession } from '../lib/api'
 
 const props = defineProps<{
   items: PromptItem[]
@@ -23,6 +24,7 @@ const copiedId = ref('')
 const toastText = ref('')
 const storageBlocked = ref(false)
 const favoriteIds = ref<Set<string>>(new Set())
+const { user, cloudFavorites, refreshCloudFavorites } = useSession()
 
 // Drawer state
 const activePrompt = ref<PromptItem | null>(null)
@@ -89,9 +91,46 @@ function saveFavorites() {
   }
 }
 
-function toggleFavorite(id: string) {
+async function toggleFavorite(id: string) {
   const next = new Set(favoriteIds.value)
-  if (next.has(id)) {
+  const removing = next.has(id)
+  const item = props.items.find((p) => p.id === id)
+
+  if (user.value) {
+    if (removing) {
+      const res = await apiRequest(`/api/favorites/${encodeURIComponent(id)}?type=prompt`, {
+        method: 'DELETE'
+      })
+      if (!res.ok) {
+        showToast(res.message)
+        return
+      }
+      next.delete(id)
+      showToast('已取消云端收藏')
+    } else {
+      const res = await apiRequest('/api/favorites', {
+        method: 'POST',
+        body: JSON.stringify({
+          resourceType: 'prompt',
+          resourceId: id,
+          title: item?.title || `提示词 #${id}`,
+          url: `/prompts/square?prompt=${encodeURIComponent(id)}`
+        })
+      })
+      if (!res.ok) {
+        showToast(res.message)
+        return
+      }
+      next.add(id)
+      showToast('已同步收藏到云端')
+    }
+    favoriteIds.value = next
+    saveFavorites()
+    await refreshCloudFavorites()
+    return
+  }
+
+  if (removing) {
     next.delete(id)
     showToast('已取消收藏')
   } else {
@@ -101,6 +140,19 @@ function toggleFavorite(id: string) {
   favoriteIds.value = next
   saveFavorites()
 }
+
+watch(
+  () => cloudFavorites.value,
+  (list) => {
+    if (!user.value) return
+    const next = new Set(favoriteIds.value)
+    for (const f of list) {
+      if (f.resource_type === 'prompt') next.add(f.resource_id)
+    }
+    favoriteIds.value = next
+  },
+  { immediate: true }
+)
 
 const filteredItems = computed(() => {
   const q = keyword.value.trim().toLowerCase()
