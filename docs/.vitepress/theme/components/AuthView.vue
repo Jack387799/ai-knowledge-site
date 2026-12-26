@@ -1,19 +1,111 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vitepress'
 import { apiRequest, getLocalPendingMergeCount, useSession } from '../lib/api'
 
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        el: HTMLElement,
+        opts: {
+          sitekey: string
+          theme?: 'light' | 'dark' | 'auto'
+          callback: (token: string) => void
+          'expired-callback'?: () => void
+          'error-callback'?: () => void
+        }
+      ) => string
+      reset: (widgetId?: string) => void
+      remove: (widgetId?: string) => void
+    }
+  }
+}
+
 const router = useRouter()
-const { user, refreshSession, mergeLocalDataToCloud } = useSession()
+const {
+  turnstileEnabled,
+  turnstileSiteKey,
+  inviteRequired,
+  refreshSession,
+  mergeLocalDataToCloud
+} = useSession()
 
 const mode = ref<'login' | 'register'>('login')
 const email = ref('')
 const password = ref('')
 const displayName = ref('')
 const inviteCode = ref('')
+const turnstileToken = ref('')
+const turnstileEl = ref<HTMLElement | null>(null)
+let turnstileWidgetId: string | undefined
 const loading = ref(false)
 const errorMsg = ref('')
 const successMsg = ref('')
+
+function loadTurnstileScript(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve()
+  if (window.turnstile) return Promise.resolve()
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-xp-turnstile]')
+    if (existing) {
+      existing.addEventListener('load', () => resolve(), { once: true })
+      existing.addEventListener('error', () => reject(new Error('load failed')), { once: true })
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    script.async = true
+    script.defer = true
+    script.dataset.xpTurnstile = '1'
+    script.onload = () => resolve()
+    script.onerror = () => reject(new Error('load failed'))
+    document.head.appendChild(script)
+  })
+}
+
+async function mountTurnstile() {
+  if (!turnstileEnabled.value || !turnstileSiteKey.value) return
+  await nextTick()
+  if (!turnstileEl.value) return
+  try {
+    await loadTurnstileScript()
+    if (!window.turnstile || !turnstileEl.value) return
+    if (turnstileWidgetId) {
+      window.turnstile.remove(turnstileWidgetId)
+      turnstileWidgetId = undefined
+    }
+    turnstileToken.value = ''
+    const isDark = document.documentElement.classList.contains('dark')
+    turnstileWidgetId = window.turnstile.render(turnstileEl.value, {
+      sitekey: turnstileSiteKey.value,
+      theme: isDark ? 'dark' : 'light',
+      callback: (token: string) => {
+        turnstileToken.value = token
+      },
+      'expired-callback': () => {
+        turnstileToken.value = ''
+      },
+      'error-callback': () => {
+        turnstileToken.value = ''
+      }
+    })
+  } catch {
+    errorMsg.value = '人机验证组件加载失败，请刷新页面重试'
+  }
+}
+
+watch([turnstileEnabled, turnstileSiteKey, mode], () => {
+  if (turnstileEnabled.value && turnstileSiteKey.value) {
+    mountTurnstile()
+  }
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined' && window.turnstile && turnstileWidgetId) {
+    window.turnstile.remove(turnstileWidgetId)
+  }
+})
 
 async function submit() {
   errorMsg.value = ''
@@ -28,18 +120,27 @@ async function submit() {
     errorMsg.value = '密码至少需要 8 位字符'
     return
   }
+  if (turnstileEnabled.value && !turnstileToken.value) {
+    errorMsg.value = '请先完成下方人机安全验证'
+    return
+  }
 
   loading.value = true
   try {
     const endpoint = mode.value === 'login' ? '/api/auth/login' : '/api/auth/register'
     const payload =
       mode.value === 'login'
-        ? { email: trimmedEmail, password: password.value }
+        ? {
+            email: trimmedEmail,
+            password: password.value,
+            turnstileToken: turnstileToken.value
+          }
         : {
             email: trimmedEmail,
             password: password.value,
             displayName: displayName.value.trim(),
-            inviteCode: inviteCode.value.trim()
+            inviteCode: inviteCode.value.trim(),
+            turnstileToken: turnstileToken.value
           }
 
     const res = await apiRequest<{ user: { displayName: string } }>(endpoint, {
@@ -49,6 +150,10 @@ async function submit() {
 
     if (!res.ok) {
       errorMsg.value = res.message
+      if (window.turnstile && turnstileWidgetId) {
+        window.turnstile.reset(turnstileWidgetId)
+        turnstileToken.value = ''
+      }
       return
     }
 
@@ -83,6 +188,9 @@ onMounted(async () => {
   if (invite) {
     mode.value = 'register'
     inviteCode.value = invite.trim()
+  }
+  if (turnstileEnabled.value && turnstileSiteKey.value) {
+    mountTurnstile()
   }
 })
 </script>
@@ -150,7 +258,7 @@ onMounted(async () => {
           />
         </div>
 
-        <div v-if="mode === 'register'" class="xp-field">
+        <div v-if="mode === 'register' && inviteRequired" class="xp-field">
           <label for="xp-auth-invite">注册邀请码（内测/管理员注册必填）</label>
           <input
             id="xp-auth-invite"
@@ -174,6 +282,10 @@ onMounted(async () => {
             placeholder="至少 8 位字符"
             :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
           />
+        </div>
+
+        <div v-if="turnstileEnabled" class="xp-turnstile-wrap">
+          <div ref="turnstileEl" />
         </div>
 
         <div v-if="errorMsg" class="xp-auth-alert error" role="alert">{{ errorMsg }}</div>
@@ -277,6 +389,12 @@ onMounted(async () => {
 .xp-field input:focus {
   outline: 2px solid var(--xp-brand);
   outline-offset: 1px;
+}
+
+.xp-turnstile-wrap {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
 }
 
 .xp-auth-alert {

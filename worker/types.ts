@@ -6,6 +6,7 @@ export interface Env {
   ADMIN_EMAILS?: string
   ADMIN_INVITE_CODE?: string
   REQUIRE_INVITE_CODE?: string
+  TURNSTILE_SITE_KEY?: string
   TURNSTILE_SECRET_KEY?: string
 }
 

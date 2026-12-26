@@ -235,8 +235,12 @@ export async function handleLogout(request: Request, env: Env): Promise<Response
 
 export async function handleMe(request: Request, env: Env): Promise<Response> {
   const user = await getAuthUser(request, env)
+  const siteKey = (env.TURNSTILE_SITE_KEY || '').trim()
+  const secretConfigured = Boolean(env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SECRET_KEY.trim())
   return jsonOk({
     user,
-    turnstileEnabled: Boolean(env.TURNSTILE_SECRET_KEY && env.TURNSTILE_SECRET_KEY.trim())
+    turnstileEnabled: Boolean(secretConfigured && siteKey),
+    turnstileSiteKey: secretConfigured ? siteKey : '',
+    inviteRequired: env.REQUIRE_INVITE_CODE === 'true'
   })
 }

@@ -45,6 +45,8 @@ export const LOCAL_HISTORY_ENABLED_KEY = 'xp_studio_history_enabled_v1'
 const currentUser = ref<SessionUser | null>(null)
 const authLoaded = ref(false)
 const turnstileEnabled = ref(false)
+const turnstileSiteKey = ref('')
+const inviteRequired = ref(false)
 const cloudFavorites = ref<FavoriteRecord[]>([])
 const cloudProgress = ref<Record<string, ProgressRecord>>({})
 
@@ -220,13 +222,18 @@ export async function refreshSession(force = false): Promise<SessionUser | null>
   if (inflightMe && !force) return inflightMe
 
   inflightMe = (async () => {
-    const res = await apiRequest<{ user: SessionUser | null; turnstileEnabled: boolean }>(
-      '/api/auth/me'
-    )
+    const res = await apiRequest<{
+      user: SessionUser | null
+      turnstileEnabled: boolean
+      turnstileSiteKey?: string
+      inviteRequired?: boolean
+    }>('/api/auth/me')
     authLoaded.value = true
     if (res.ok) {
       currentUser.value = res.data.user
       turnstileEnabled.value = res.data.turnstileEnabled
+      turnstileSiteKey.value = res.data.turnstileSiteKey || ''
+      inviteRequired.value = Boolean(res.data.inviteRequired)
       if (res.data.user) {
         await Promise.all([refreshCloudFavorites(), refreshCloudProgress()])
       } else {
@@ -319,6 +326,8 @@ export function useSession() {
     user: currentUser,
     authLoaded,
     turnstileEnabled,
+    turnstileSiteKey,
+    inviteRequired,
     cloudFavorites,
     cloudProgress,
     refreshSession,
