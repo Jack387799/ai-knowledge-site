@@ -19,9 +19,9 @@
     }
   ],
   "vars": {
-    "APP_ENV": "staging",
+    "APP_ENV": "production",
     "SITE_URL": "https://xpstudioai.bond",
-    "REQUIRE_INVITE_CODE": "true",
+    "REQUIRE_INVITE_CODE": "false",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAHB2p8W98o_CxGtQ"
   }
 }
