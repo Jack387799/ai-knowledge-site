@@ -31,23 +31,23 @@ import GlossaryLookup from '../.vitepress/theme/components/GlossaryLookup.vue'
 | <span id="term-aigc"></span>**AIGC（生成式 AI）** | 能主动写出文章、画出图片、做出音频和视频的 AI | 从“只会识别”变成“会创作” |
 | <span id="term-llm"></span>**LLM（大语言模型）** | 读过海量文本、擅长理解和生成文字的核心大脑 | 博学多才的文字大脑 |
 | <span id="term-prompt"></span>**Prompt（提示词）** | 你发给 AI 的需求说明、背景资料和约束条件 | 你下达给助手的任务书 |
-| <span id="term-token"></span>**Token** | AI 处理文字的最小计价切片（1 个汉字约 1～2 个 Token） | AI 干活计费的“字数单位” |
-| <span id="term-context"></span>**Context Window（上下文窗口）** | 单次对话里 AI 最多能同时看到并记住的内容容量 | 书桌上能同时摊开的纸张上限 |
-| <span id="term-multimodal"></span>**多模态（Multimodal）** | 同时能看懂文字、图片、音频、视频和表格的能力 | 不只长了大脑，还长了眼睛耳朵 |
-| <span id="term-reasoning"></span>**推理模型（Reasoning）** | 回答前会先在后台“打草稿想几步、验算再开口”的模型 | 先列草稿纸再答题的理科生 |
-| <span id="term-open-source"></span>**Open Source（开源模型）** | 模型权重或代码公开、允许下载到本地或自己改的模型 | 配方公开，自己买锅就能炒 |
-| <span id="term-local"></span>**本地部署（如 Ollama）** | 把模型装在自己电脑上运行，断网可用、隐私不出门 | 把厨师请进自家厨房 |
+| <span id="term-token"></span>**Token** | 分词器切出的处理单位，中文、英文和代码的切法都可能不同 | 不能按汉字数固定换算 |
+| <span id="term-context"></span>**Context Window（上下文窗口）** | 模型一次处理时可用的上下文容量 | 桌上能同时摊开的材料有上限 |
+| <span id="term-multimodal"></span>**多模态（Multimodal）** | 可处理文字、图像、声音等多种形式的信息 | 能看图的入口未必能听录音 |
+| <span id="term-reasoning"></span>**推理模型（Reasoning）** | 针对多步分析、规划等任务优化的模型 | 适合拿约束多的题测试，结果仍要复核 |
+| <span id="term-open-source"></span>**Open Source（开源模型）** | 先看开放了代码、权重还是训练资料，再看许可允许怎样使用 | 可下载不等于可任意改发 |
+| <span id="term-local"></span>**本地部署（如 Ollama）** | 让模型在自己的设备运行，插件和联网检索还要单独检查 | 看完整个数据流向再放入资料 |
 
 ## 提问技巧与原理类
 
 | 名词 | 大白话解释 | 一句话记住它 |
 | :--- | :--- | :--- |
 | <span id="term-hallucination"></span>**幻觉（Hallucination）** | AI 不知道答案时，按概率一本正经编出假话 | 怕冷场、顺嘴瞎编 |
-| <span id="term-temperature"></span>**Temperature（温度）** | 控制 AI 回答有多“放飞”还是有多“严谨”的参数 | 0 偏严谨复述，1 偏脑洞创意 |
+| <span id="term-temperature"></span>**Temperature（温度）** | 影响采样时不同候选的概率分布 | 调低可以减少变化，不能保证事实正确 |
 | <span id="term-system-prompt"></span>**System Prompt（系统提示）** | 预先定好的全局角色和总规矩，用户看不到但一直生效 | 贴在工位墙上的总准则 |
 | <span id="term-zero-shot"></span>**Zero-shot（零样本）** | 不给任何例子，直接把需求丢给 AI 让它做 | 不给样板直接开干 |
 | <span id="term-few-shot"></span>**Few-shot（少样本示例）** | 提问时顺手贴 1～3 个参考样本，让 AI 照着学 | “照着这个样板来写” |
-| <span id="term-cot"></span>**CoT（思维链）** | 让 AI “一步一步思考并写出推理过程”的提示方法 | 要求写解题步骤，准确率更高 |
+| <span id="term-cot"></span>**CoT（思维链）** | 在处理中间问题时使用一系列推理步骤 | 验收时要可复算的步骤和依据 |
 | <span id="term-rag"></span>**RAG（检索增强生成）** | 先从指定资料库里翻出原文，再让 AI 照着原文回答 | 开卷考试，先翻书再答题 |
 | <span id="term-embedding"></span>**Embedding（向量嵌入）** | 把文字意思变成一串数字坐标，方便比较两句话像不像 | 给每段话贴上“语义坐标” |
 | <span id="term-vector-db"></span>**Vector DB（向量数据库）** | 专门存上面那种数字坐标、用来按意思搜资料的数据库 | 装满语义坐标的图书馆书架 |

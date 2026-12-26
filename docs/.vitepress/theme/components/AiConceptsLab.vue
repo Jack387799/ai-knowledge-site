@@ -238,10 +238,10 @@ const activeKnowledgeMode = ref<'prompt' | 'rag' | 'finetune'>('rag')
 const knowledgeModeMap = {
   prompt: {
     title: '纯提示词（临时塞进对话框）',
-    badge: '最简单 · 零成本',
+    badge: '直接提供材料',
     analogy: '就像进考场前临时背几张小纸条。',
-    fit: '适合单份 30 页以内的合同、简历、课程大纲或单次任务规则。',
-    limit: '超过窗口容量就塞不下了，且每次新开对话都要重新上传。'
+    fit: '适合能在本轮完整提供的短材料，例如一份课程大纲。',
+    limit: '长材料可能只传入一部分。开新对话时要确认资料仍可用。'
   },
   rag: {
     title: 'RAG 知识库（先查资料再作答）',
@@ -334,7 +334,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
             <text x="172" y="45" text-anchor="middle" font-size="11" fill="var(--xp-text-1)">at</text>
             <text x="232" y="45" text-anchor="middle" font-size="11" fill="var(--xp-text-1)">the</text>
             <text x="291" y="45" text-anchor="middle" font-size="11" fill="var(--xp-brand)" font-weight="700">bank</text>
-            <text x="160" y="78" text-anchor="middle" font-size="11" fill="var(--xp-brand)">所有词同时关联，直接分辨 bank 是“银行”还是“河岸”</text>
+            <text x="160" y="78" text-anchor="middle" font-size="11" fill="var(--xp-brand)">借前文判断 bank 的含义，仍可能有歧义</text>
           </svg>
         </div>
       </div>
@@ -580,7 +580,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
           <text x="390" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--xp-teal)">Agent B · 审校者</text>
           <text x="390" y="61" text-anchor="middle" font-size="10" fill="var(--xp-text-3)">独立挑刺不护短</text>
         </svg>
-        <p><strong>为什么有效：</strong>干净的“审校者”没有上一轮的思考包袱，不会替原草稿自我辩护；传递“精简交接单”也能避免上下文爆满失忆。</p>
+        <p><strong>为什么有效：</strong>另开对话可以减少旧稿的干扰。记得把原文和核查标准一起带去，只看摘要也可能漏掉关键条件。</p>
       </div>
     </div>
 
@@ -798,12 +798,12 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
     <!-- 16. Batch 1: Context Window Memory Demo -->
     <div v-else-if="mode === 'context-window'">
       <div class="xp-lab-head">
-        <strong>交互演示 · 为什么聊久了 AI 会“忘记开头说过的话”？</strong>
-        <span>拖动滑块模拟对话轮次增长</span>
+        <strong>30 格的上下文，哪些内容能留下？</strong>
+        <span>教学假设，每轮占一格，规则占六格</span>
       </div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
         <label for="xp-turn-slider" style="font-size:13.5px;font-weight:600;color:var(--xp-text-1);">
-          当前对话已进行：{{ turnCount }} 轮（系统规则固定占 6 份空间）
+          当前对话 {{ turnCount }} 轮
         </label>
         <input
           id="xp-turn-slider"
@@ -827,13 +827,13 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
       <div class="xp-lab-detail">
         <div class="xp-detail-top">
           <strong>上下文窗口占用率：{{ usedPct }}%</strong>
-          <span class="xp-detail-pill">{{ isOverflow ? '已触发遗忘：早期对话被挤出窗口' : '记忆充裕：开头约定仍清晰可见' }}</span>
+          <span class="xp-detail-pill">{{ isOverflow ? '超出 ' + (turnCount + 6 - windowCapacity) + ' 格' : '还剩 ' + (windowCapacity - turnCount - 6) + ' 格' }}</span>
         </div>
         <p v-if="!isOverflow">
-          AI 每次回答都会把“系统规则 + 前 {{ turnCount }} 轮对话 + 你的新问题”一起打包重读。现在桌子还放得下，你的要求它都记得。
+          这轮能装进全部模拟材料。请在滑块上试试 24 轮和 26 轮，找出第一次超出容量的位置。
         </p>
         <p v-else>
-          桌子已经放不下了！最早的几轮需求、你上传的参考资料会被“挤出窗口”或被强行压缩——这就是为什么改代码改到第 30 轮时，AI 突然开始“失忆”或乱改。<strong>解决办法：把关键结论总结成 5 行，新开一个对话继续。</strong>
+          这里假定优先保留新消息，最早的 {{ turnCount + 6 - windowCapacity }} 轮将被移出。实际产品还可能做摘要或选取片段，每轮占用也不同。
         </p>
       </div>
     </div>

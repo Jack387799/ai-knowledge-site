@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" height="434" role="img" aria-labelledby="title">
+<title id="title">三张课表里，哪一张能交给模型？</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style>
+<rect x="0" y="0" width="760" height="434" rx="0" fill="#f7f1df" stroke="none" stroke-width="2"/>
+<rect x="28" y="23" width="52" height="44" rx="12" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="54" y="54" font-size="23" fill="#fffbef" font-weight="600" text-anchor="middle">03</text>
+<text x="97" y="56" font-size="32" fill="#193b3b" font-weight="730" text-anchor="start">三张课表里，哪一张能交给模型？</text>
+<path d="M29 88H730" fill="none" stroke="#193b3b" stroke-width="1.8" />
+<g transform="translate(134 205) rotate(-4)">
+<rect x="-85" y="-66" width="180" height="144" rx="14" fill="#193b3b" stroke="none" stroke-width="2"/>
+<rect x="-90" y="-72" width="180" height="144" rx="14" fill="#f8e2d1" stroke="#193b3b" stroke-width="2.5"/>
+<rect x="-48" y="-82" width="96" height="18" rx="3" fill="#ffe2a6" stroke="none" stroke-width="2"/>
+<text x="0" y="-23" font-size="26" fill="#193b3b" font-weight="600" text-anchor="middle">甲　A101</text>
+<text x="0" y="19" font-size="24" fill="#193b3b" font-weight="500" text-anchor="middle">青松 · 1–4 周</text>
+<path d="M-54 41H54" fill="none" stroke="#193b3b" stroke-width="2" />
+</g>
+<g transform="translate(380 205) rotate(1)">
+<rect x="-85" y="-66" width="180" height="144" rx="14" fill="#193b3b" stroke="none" stroke-width="2"/>
+<rect x="-90" y="-72" width="180" height="144" rx="14" fill="#cfe9dc" stroke="#193b3b" stroke-width="2.5"/>
+<rect x="-48" y="-82" width="96" height="18" rx="3" fill="#ffe2a6" stroke="none" stroke-width="2"/>
+<text x="0" y="-23" font-size="26" fill="#193b3b" font-weight="600" text-anchor="middle">乙　B202</text>
+<text x="0" y="19" font-size="24" fill="#193b3b" font-weight="500" text-anchor="middle">青松 · 5–8 周</text>
+<path d="M-54 41H54" fill="none" stroke="#193b3b" stroke-width="2" />
+</g>
+<g transform="translate(626 205) rotate(4)">
+<rect x="-85" y="-66" width="180" height="144" rx="14" fill="#193b3b" stroke="none" stroke-width="2"/>
+<rect x="-90" y="-72" width="180" height="144" rx="14" fill="#dbdef5" stroke="#193b3b" stroke-width="2.5"/>
+<rect x="-48" y="-82" width="96" height="18" rx="3" fill="#ffe2a6" stroke="none" stroke-width="2"/>
+<text x="0" y="-23" font-size="26" fill="#193b3b" font-weight="600" text-anchor="middle">丙　C303</text>
+<text x="0" y="19" font-size="24" fill="#193b3b" font-weight="500" text-anchor="middle">白杨 · 5–8 周</text>
+<path d="M-54 41H54" fill="none" stroke="#193b3b" stroke-width="2" />
+</g>
+<text x="132" y="331" font-size="24" fill="#86351d" font-weight="600" text-anchor="middle">周次不符</text>
+<text x="380" y="331" font-size="25" fill="#08735c" font-weight="750" text-anchor="middle">同时符合</text>
+<text x="622" y="331" font-size="24" fill="#86351d" font-weight="600" text-anchor="middle">班级不符</text>
+<rect x="22" y="365" width="716" height="50" rx="11" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="380" y="399" font-size="23" fill="#fffbef" font-weight="560" text-anchor="middle">问题里有两个条件，青松班和第 6 周。两条都要保留。</text>
+</svg>
