@@ -184,6 +184,33 @@ body {
   margin: 18px 0;
 }
 
+/* Article exercises and full-resolution screenshots */
+.vp-doc .xp-field {
+  margin: 24px 0;
+}
+
+.vp-doc .xp-field a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  cursor: zoom-in;
+}
+
+.vp-doc .xp-field img {
+  display: block;
+  margin: 0;
+  box-shadow: none;
+}
+
+.vp-doc .xp-field figcaption {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+
 /* Tables (Notion / Linear hairline-only style) */
 .vp-doc table {
   display: block;

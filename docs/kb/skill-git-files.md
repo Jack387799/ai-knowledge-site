@@ -6,6 +6,59 @@
 
 <AiConceptsLab mode="git-revert" />
 
+<figure class="xp-field">
+  <a href="/images/field/restore.png" target="_blank" rel="noopener" aria-label="打开原图，提交 A 可用、B 暂停失效、C 撤销 B 后暂停恢复"><img src="/images/field/restore.png" width="1032" height="566" alt="提交 A 可用、B 暂停失效、C 撤销 B 后暂停恢复" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 站内模拟器只演示三个版本的关系，不会动你的仓库。</figcaption>
+</figure>
+
+## 真动手，做一条可以放心撤的提交
+
+在站点项目之外新建一个**空的练习文件夹**，把<a href="/practice/timer.html" download="index.html">五秒钟源码</a>存成 `index.html`。以下练习假设你已安装 Git、配置好自己的本地提交身份。打开这个新文件夹的终端。先确认路径，尤其不要在手头的正式项目里跟着做。
+
+```bash
+git init
+git add -- index.html
+git diff --cached --stat
+git commit -m "A: timer"
+```
+
+现在故意改坏一处。在编辑器里找到暂停按钮的绑定，把单击改成双击。右侧的函数体一行也别碰。
+
+```diff
+-document.querySelector('#pause').onclick = () => {
++document.querySelector('#pause').ondblclick = () => {
+```
+
+保存并刷新网页。点开始，再单击暂停。如果数字继续走，你就有了一份可复现的故障。回到刚才的终端。
+
+```bash
+git diff -- index.html
+git add -- index.html
+git commit -m "B: double click"
+git status --short
+git log -2 --oneline
+```
+
+确认状态没有列出意外文件，且第一条是刚才的 B。下面的 `HEAD` 指当前提交，**只在 B 确实排第一的这份练习里使用**。
+
+```bash
+git revert --no-edit HEAD
+git log -3 --oneline
+git diff HEAD~2 HEAD -- index.html
+```
+
+这组命令在独立练习仓库跑过一遍。最上面出现 `Revert "B: double click"`，下面依次是 B 和 A。最后一条命令没有输出。它比较了两步之前和现在的同一个文件，内容相同，历史上却多了两件事。
+
+再开一次网页试单击。代码差异、版本历史、用户能不能按暂停，三个问题分别验完了。
+
+| 结果和预期不同 | 优先查什么 |
+| --- | --- |
+| 日志只有一条 | 看第二次提交是否提示没有可提交的内容，确认编辑器保存的是本目录的文件 |
+| 第一条已经是别的改动 | 停下，按下面的方法找 B 的具体编号 |
+| 比较没有输出，浏览器还是坏的 | 核对地址栏中的文件名，关闭旧副本再打开刚恢复的文件 |
+
+[对照 Git 的撤销说明](https://git-scm.com/docs/git-revert) · [查比较两个版本的写法](https://git-scm.com/docs/git-diff)
+
 ## 看看修改现在在哪一层
 
 <FlowSteps :steps="[

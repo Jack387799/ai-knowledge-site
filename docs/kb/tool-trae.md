@@ -18,6 +18,37 @@
 03 小周
 ```
 
+## 请把第二个小林留下来
+
+有一种设计，第一眼看很体贴。有人重复粘贴了名单，程序自动帮你去重。可只要拿昵称当依据，它就会安静地少掉一个学生。少掉的那个人连出错提示都看不见。
+
+<figure class="xp-field">
+  <a href="/images/field/keys.svg" target="_blank" rel="noopener" aria-label="打开原图，按名字合并两个小林会漏掉一人，按 01 和 02 编号则保留两人"><img src="/images/field/keys.svg" width="760" height="434" alt="按名字合并两个小林会漏掉一人，按 01 和 02 编号则保留两人" loading="lazy" decoding="async" /></a>
+  <figcaption>原创图解 · 先决定什么算「同一个」，再决定怎么去重。</figcaption>
+</figure>
+
+<a href="/practice/roll-call.html" target="_blank" rel="noopener">打开点名练习</a>。沿用页面里的三行虚构数据，连续按三次「随机点名」。不用跟下面的顺序相同。读出三个编号，看看有没有漏掉谁。
+
+<figure class="xp-field">
+  <a href="/images/field/roll.png" target="_blank" rel="noopener" aria-label="打开原图，抽满三名后本轮结束，01 和 02 两位小林都有记录"><img src="/images/field/roll.png" width="900" height="738" alt="抽满三名后本轮结束，01 和 02 两位小林都有记录" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 一次实际抽取的顺序。验收时只比编号集合和人数，不比先后。</figcaption>
+</figure>
+
+下面换一张有问题的名单。把第三行的编号改成 `01`，名字仍是小周。
+
+```text
+01 小林
+02 小林
+01 小周
+```
+
+<figure class="xp-field">
+  <a href="/images/field/roll-error.png" target="_blank" rel="noopener" aria-label="打开原图，第三行的 01 与第一行重复，点名被阻止"><img src="/images/field/roll-error.png" width="900" height="669" alt="第三行的 01 与第一行重复，点名被阻止" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 同名允许，同编号拦住。把第三行改回 03 就可重新开始。</figcaption>
+</figure>
+
+改一个字就要重新开始一轮吗？这个样例选择重新开始，所以在名单下写了提醒。正式课堂上若需要临时补录迟到的同学，就该先和老师商量要不要保留本轮历史。这条产品决定会直接改变代码。
+
 ## 先让它回答三个问题
 
 ```text
@@ -39,6 +70,36 @@
 先显示剩余人数，再给出抽取和开始下一轮按钮。
 错误时保留输入，指出重复编号所在行。操作按钮不小于 40px。
 ```
+
+## 从第三次点击倒着检查代码
+
+<a href="/practice/roll-call.html" download="index.html">保存练习源码</a>，在 TRAE 打开。搜 `remaining.splice`，看被抽走的学生去了哪里。
+
+```js
+const index = Math.floor(Math.random() * remaining.length)
+const [student] = remaining.splice(index, 1)
+```
+
+第一行只在剩下的人里挑一个位置。第二行把那个位置的人取出来，原来的数组也缩短了一位。抽到第三个人时，名单长度已经变成 0，按钮要在这时禁用。
+
+拿笔写一遍，比盯着随机结果猜要快。假定每次都选当前位置 0。
+
+| 点击 | 抽之前 | 这一回 | 抽之后 |
+| --- | --- | --- | --- |
+| 第一次 | 01、02、03 | 01 | 02、03 |
+| 第二次 | 02、03 | 02 | 03 |
+| 第三次 | 03 | 03 | 空 |
+
+若代码只把记录显示在页面上，下一次仍从完整名单里抽，就有机会重复。若抽到重名一直重抽，等只剩同名同学时还可能找不到出口。要求助手逐步写出这张表，能快速暴露它操作的是哪一份名单。
+
+```text
+请用 01 小林、02 小林、03 小周推演你的实现，不修改文件。
+假定每次都选当前列表的第一个位置。
+每轮列出候选编号、取走的编号、下一次还能选的编号。
+再输入重复编号，说明错误提示能否让我直接找到该改的两行。
+```
+
+在 [TRAE IDE 项目规则](https://docs.trae.cn/ide/rules)里，适合长期保留的是「演示资料只用虚构编号，错误给行号，姓名不作唯一标识」。本轮三个人和指定位置只是验收用例，别把它们写死在抽取逻辑里。
 
 ## 四次点击就能抓到一个常见错误
 

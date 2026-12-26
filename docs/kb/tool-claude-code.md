@@ -14,6 +14,60 @@
   {step: '03', title: '查真实结果', desc: '点击入口，再刷新落地页，对比标题。'}
 ]" />
 
+## 更难抓的一类错链，打开了，内容却不对
+
+<a href="/practice/links.html" target="_blank" rel="noopener">试试这三个入口</a>。假设明天要上公开课，你得从首页进入「备课」，拿到「准备一张函数图」这条任务。先点首页卡片。
+
+<figure class="xp-field">
+  <a href="/images/field/wrong-route.png" target="_blank" rel="noopener" aria-label="打开原图，点击首页卡片后显示全部主题，查询参数是 lessons"><img src="/images/field/wrong-route.png" width="855" height="456" alt="点击首页卡片后显示全部主题，查询参数是 lessons" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 页面有标题、有正文，还能继续点。你仍然没拿到明天的任务。</figcaption>
+</figure>
+
+再点目录链接。把地址复制到一个新标签里打开，刷新一次。对比两张图，哪个字母不一样？
+
+<figure class="xp-field">
+  <a href="/images/field/right-route.png" target="_blank" rel="noopener" aria-label="打开原图，目录链接打开备课，定位到准备一张函数图"><img src="/images/field/right-route.png" width="855" height="456" alt="目录链接打开备课，定位到准备一张函数图" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 正确地址里的主题是单数 lesson，后面保留了定位用的井号和 plan。</figcaption>
+</figure>
+
+| 从哪里来 | 查询参数 | 锚点 | 实际内容 |
+| --- | --- | --- | --- |
+| 正文 | `topic=lesson` | 无 | 备课，有任务 |
+| 目录 | `topic=lesson` | `#plan` | 备课，有任务和定位目标 |
+| 首页 | `topic=lessons` | `#plan` | 兜底页，定位目标也不存在 |
+
+三个入口用的是同一个 HTML。问「这个文件在不在」会得到三个肯定答复。这里需要把地址拆成三层。路径让浏览器拿到页面，参数交给页面选主题，锚点要在选出来的内容里找到目标。
+
+### 把证据递给 Claude Code
+
+<a href="/practice/links.html" download="index.html">下载这个单文件复现</a>，放到独立目录。先让它沿着读参数的地方往回找。不要给它「全局替换 lessons」这种指令，其他页面可能真有复数这个分类。
+
+```text
+首页卡片打开后显示「全部主题」，目录能看到「准备一张函数图」。
+在 index.html 里分别找参数消费者、构造地址的地方、生成定位目标的条件。
+按这三个位置各抄一行代码给我。哪一处改动影响最小？
+要求保留正文链接和目录链接，不得把所有未知主题重定向到备课。
+```
+
+关键证据在读取端。它只在 `key === 'lesson'` 成立时给结果元素设置 `id="plan"`。因此滚动失效和主题错误其实是同一件事。先改卡片的输入，再试定位，省得又加一段滚动脚本。
+
+```diff
+-const topic = 'lessons'
++const topic = 'lesson'
+```
+
+还要补一个反例。把查询值换成 `unknown`，预期仍显示「全部主题」。如果连拼错的东西也一律跳去备课，程序只是把故障藏了起来。
+
+### 换成真正的 Vue 项目，先找哪三个地方？
+
+| 单文件中的线索 | 项目中常见的对应位置 |
+| --- | --- |
+| `const topic` | 首页推荐数据的 slug 或分类字段 |
+| 生成 `href` 的那行 | 卡片组件的链接绑定、路由拼接函数 |
+| 读取 `topic` 后的判断 | 目标页解析参数、筛选内容的逻辑 |
+
+把这三处实际文件名交给助手，要求同时报告哪一处**没有改**。如果连正文入口都失灵，再去查公共逻辑。只有一张卡片出错时，先别碰所有人共用的路由。
+
 ## 哪些内容适合写进 CLAUDE.md？
 
 ```markdown

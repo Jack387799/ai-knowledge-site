@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>链接能打开，内容却不对 · 入口排查</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; padding:20px; color:#20364d; font:16px/1.65 system-ui; background:#f4f2e9 }
+main { max-width:650px; margin:auto }
+h1 { font:700 25px serif }
+a { display:inline-block; min-height:44px; padding:8px 12px; border:1px solid #aabdc5; border-radius:8px; margin:3px; color:inherit; background:white }
+output { display:block; margin-top:20px; padding:22px; background:#fff; border-radius:14px; overflow-wrap:anywhere }
+strong { background:#fff1bf; color:#69350c }
+</style>
+<main>
+<small>XP STUDIO　 /　链接练习</small>
+<h1>三条入口，应该都能打开「备课」</h1>
+<nav>
+  <a href="?topic=lesson">正文链接</a>
+  <a id="card">首页卡片</a>
+  <a href="?topic=lesson#plan">目录链接</a>
+</nav>
+<output></output>
+<p>验收条件　看见 <strong>备课</strong> 和 <strong>准备一张函数图</strong>，刷新后仍能定位。</p>
+</main>
+<script>
+const topic = 'lessons' // 练习故障：只改这个值
+document.querySelector('#card').href = '?topic=' + topic + '#plan'
+const key = new URLSearchParams(location.search).get('topic')
+const report = document.querySelector('output')
+report.textContent = key === 'lesson' ? '备课 · 准备一张函数图' : '全部主题 · 请选择一份教案'
+if (key === 'lesson') report.id = 'plan'
+if (key) report.append(document.createElement('br'), location.search + location.hash)
+</script>
+</html>
