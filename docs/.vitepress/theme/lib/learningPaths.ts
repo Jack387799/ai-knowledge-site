@@ -69,7 +69,7 @@ export const LEARNING_PATHS: LearningPath[] = [
       { id: '/agent/mcp', title: '02 MCP 原理与安装配置', url: '/agent/mcp' },
       { id: '/agent/skills', title: '03 Skills 规范与编写实战', url: '/agent/skills' },
       { id: '/agent/automation-hooks', title: '05 Hooks 自动化与安全权限', url: '/agent/automation-hooks' },
-      { id: '/agent/cases', title: '06 经验证的 3 个实战案例', url: '/agent/cases' }
+      { id: '/agent/cases', title: '06 3 个可复做的实战案例', url: '/agent/cases' }
     ]
   },
   {

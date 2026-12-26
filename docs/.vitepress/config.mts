@@ -178,7 +178,7 @@ export default defineConfig({
             { text: '03 Skills 规范与编写实战', link: '/agent/skills' },
             { text: '04 开源助手 OpenClaw 科普', link: '/agent/openclaw' },
             { text: '05 Hooks 自动化与安全权限', link: '/agent/automation-hooks' },
-            { text: '06 经验证的 3 个实战案例', link: '/agent/cases' }
+            { text: '06 3 个可复做的实战案例', link: '/agent/cases' }
           ]
         }
       ],
