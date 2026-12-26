@@ -31,6 +31,94 @@ Vibe Coding 常用来描述通过自然语言不断试做软件的方式。第�
 
 还有一种可能。页面只显示一行，刷新后变两行。这时要查加载时有没有把本机数据再次追加，光把按钮变灰解决不了问题。
 
+## 把这笔多出来的 12 元抓个现行
+
+新建一个空文件，叫 `sample.html`，把下面的代码完整保存进去。这里只演示一次表单动作，没接存储，刷新就能重新做。它有意留下了一个错误。
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<title>一笔还是两笔</title>
+<form>
+  <label>金额（元）<input name="amount" required></label>
+  <button type="submit">保存</button>
+</form>
+<ol></ol>
+<script>
+  const form = document.querySelector('form')
+  const list = document.querySelector('ol')
+  function save() {
+    const row = document.createElement('li')
+    row.textContent = new FormData(form).get('amount') + ' 元'
+    list.append(row)
+  }
+  form.querySelector('button').addEventListener('click', save)
+  form.addEventListener('submit', event => {
+    event.preventDefault()
+    save()
+  })
+</script>
+```
+
+双击打开，输入 `12`，只点一下「保存」。如果列表里出现两行，不必研究鼠标是不是坏了。我们在本地 Chrome 实际按了一次，也得到了两行。
+
+<figure class="xp-field">
+  <a href="/images/field/eng-sample.png" target="_blank" rel="noopener" aria-label="打开原图，金额输入框填 12，按一次保存出现两条 12 元记录"><img src="/images/field/eng-sample.png" width="780" height="240" alt="金额输入框填 12，按一次保存出现两条 12 元记录" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 故障版。只点了一次，列表已有两个序号。</figcaption>
+</figure>
+
+### 先别加「保存中」的动画
+
+找一遍 `save()`。除了函数定义以外，还有两个地方会让它运行。
+
+- 按钮收到 `click`，直接执行一次。
+- 这颗按钮的类型是 `submit`。表单通过浏览器校验后，又在 `submit` 处理函数里执行一次。
+
+`event.preventDefault()` 取消的是表单提交的默认行为，不能把第一行已经插入的记录撤掉。只加一颗「保存中」的旋转图标，仍可能让两条路径都跑完。
+
+一个更会暴露问题的动作是**什么都不填，直接点保存**。输入框明明要求必填，列表里却多了一条只有「元」的记录。第一个点击处理已经动了列表，随后表单校验才发现空值。
+
+### 改一行，原样测三遍
+
+在副本里只去掉下方这一行，让保存动作由表单统一处理。保留 `type="submit"`、输入框的 `required` 和下面的 `submit` 监听。
+
+```js
+form.querySelector('button').addEventListener('click', save)
+```
+
+保存文件，刷新网页，再输入 12 并点一次保存。
+
+<figure class="xp-field">
+  <a href="/images/field/eng-sample-fixed.png" target="_blank" rel="noopener" aria-label="打开原图，同样输入 12，只通过表单提交保存后列表仅一条"><img src="/images/field/eng-sample-fixed.png" width="780" height="240" alt="同样输入 12，只通过表单提交保存后列表仅一条" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 改完一处，只有第一行。再用空值和键盘试试。</figcaption>
+</figure>
+
+下面是我们用同一份代码在 Chrome 里实测的结果，每项都从刚打开的空网页开始。
+
+| 这一次只做 | 原来的代码 | 改完一行后 |
+| --- | --- | --- |
+| 输入 12，再点按钮 | 两条 12 元 | 一条 12 元 |
+| 输入 12，在输入框按回车 | 两条 12 元 | 一条 12 元 |
+| 什么都不填，再点按钮 | 一条空金额 | 零条，浏览器提示必填 |
+
+回车也可能触发表单的默认提交按钮。**两条路都重复，不能据此排除按钮与表单双重绑定。** 这正是做小样的好处，能打破我们对故障原因的第一个猜测。
+
+### 再给这次修复加一条反例
+
+同一杯奶茶 12 元，上午买一次，下午又买一次。你分两次有意按保存，应该留下两笔。若助手把「金额和上一次相同」当成重复依据，它会把真正的第二笔吃掉。
+
+```text
+请在不接入真实账单、不引入外部依赖的前提下，复查我的单页表单。
+目标是一次有效提交新增一行，重复金额允许分别记录。
+请按点击、回车、空值、连续两次有意提交列出测试结果。
+不要用按金额去重掩盖触发次数问题。
+只解释本次改动能解决什么，另列还没有实现的金额校验和持久化。
+```
+
+这一版仍会接受字母和多位小数，因为 `required` 只要求这个文本框有内容。下一步才轮到金额本身。
+
+[MDN 对表单提交事件的解释](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/submit_event) · [把这道练习做成个人支出工具](/kb/project-assistant-expense)
+
 ## 把「能保存」拆到一分钱
 
 再往表单里放三笔练习账，分别是 0.10 元、0.20 元和 12 元。先自己写下总额 12.30 元。金额字段如果用浮点数直接运算，要留意显示和舍入。
