@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import PracticeDiagram, { type Exercise } from './PracticeDiagram.vue'
 import { computed, ref } from 'vue'
 
 const props = defineProps<{
   mode:
+    | Exercise
     | 'timeline'
     | 'attention'
     | 'temperature'
@@ -25,11 +27,11 @@ const props = defineProps<{
 /* 1. Timeline (6 leaps) */
 const activeJump = ref(2)
 const jumps = [
-  { num: '01', year: '2018', title: '理解语言', tag: 'BERT', change: '从“只看左边”到“同时看前后文”', analogy: '就像做完形填空，不再只看前半句，而是通读前后再填词。' },
+  { num: '01', year: '2018', title: '理解语言', tag: 'BERT', change: '从“单向读取”到“同时看前后文”', analogy: '就像做完形填空，不再只看前半句，而是通读前后再填词。' },
   { num: '02', year: '2019–20', title: '生成语言', tag: 'GPT-2/3', change: '从“理解分类”到“直接创作”', analogy: '给几个例子就能学会翻译、写诗或改写，不再针对单一任务重头训练。' },
   { num: '03', year: '2022.11', title: '对话产品', tag: 'ChatGPT', change: '从“预测下一个词”到“按人类意图对话”', analogy: '通过人类反馈对齐（RLHF），学会听懂需求并多轮追问。' },
-  { num: '04', year: '2023', title: '多模态感知', tag: 'GPT-4V / Gemini', change: '从“只懂文字”到“能看图、听音频”', analogy: '拍一张冰箱照片或报错截图，不用打字描述就能直接分析。' },
-  { num: '05', year: '2024', title: '深度推理', tag: 'o1 / R1', change: '从“一口气脱口而出”到“先想再答”', analogy: '同一位学生做难题时多给 30 分钟打草稿、验算并自我纠错。' },
+  { num: '04', year: '2023', title: '多模态感知', tag: 'GPT-4V / Gemini', change: '从处理文字到结合图像等输入', analogy: '拍一张冰箱照片或报错截图，不用打字描述就能直接分析。' },
+  { num: '05', year: '2024–25', title: '深度推理', tag: 'o1 / R1', change: '从“一口气脱口而出”到“先想再答”', analogy: '同一位学生做难题时多给 30 分钟打草稿、验算并自我纠错。' },
   { num: '06', year: '2025–26', title: 'Agent 智能体', tag: 'ReAct / MCP', change: '从“你问它答”到“它自主规划并调用工具”', analogy: '从“百科全书”升级为“能按步骤查资料、写文件、核对结果的实习生”。' }
 ]
 const curJump = computed(() => jumps[activeJump.value])
@@ -39,7 +41,7 @@ const activeTemp = ref<'0' | '0.7' | '1.5'>('0.7')
 const tempMap = {
   '0': {
     label: '0.0 · 严谨考试模式',
-    desc: '几乎每次都选概率最高的那个词，回答最稳定、保守，适合数学推导、代码与事实整理。',
+    desc: '几乎总选高概率的词，结果可能更稳定，依然会出错。',
     bars: [
       { word: '叠加', pct: 92 },
       { word: '纠缠', pct: 6 },
@@ -261,10 +263,11 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
 
 <template>
   <div class="xp-lab-card">
+    <PracticeDiagram v-if="mode === 'prompt-builder' || mode === 'evidence' || mode === 'agent-loop' || mode === 'git-revert'" :key="mode" :mode="mode" />
     <!-- 1. Timeline -->
-    <div v-if="mode === 'timeline'">
+    <div v-else-if="mode === 'timeline'">
       <div class="xp-lab-head">
-        <strong>图解交互 · AI 六次关键能力跳跃（2018–2026）</strong>
+        <strong>六个能力侧面 · 年份为代表性应用时期</strong>
         <span>点击下方节点查看每次跃迁</span>
       </div>
       <div class="xp-jump-row" role="group" aria-label="AI 能力跳跃节点">
@@ -518,7 +521,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
     <!-- 9. C3: Verification Loop Interactive Checklist -->
     <div v-else-if="mode === 'verify-loop'">
       <div class="xp-lab-head">
-        <strong>验收交互卡 · 生成只要几秒，把关必须过三关</strong>
+        <strong>验收交互卡 · 逐项检查你的草稿</strong>
         <span>切换场景并逐项勾选自查</span>
       </div>
       <div class="xp-seg-row" role="group" aria-label="验收场景切换">
