@@ -31,7 +31,7 @@
 
 <figure class="xp-field">
   <a href="/images/field/right-route.png" target="_blank" rel="noopener" aria-label="打开原图，目录链接打开备课，定位到准备一张函数图"><img src="/images/field/right-route.png" width="855" height="456" alt="目录链接打开备课，定位到准备一张函数图" loading="lazy" decoding="async" /></a>
-  <figcaption>操作截图 · 正确的目录链接里参数写的是单数 lesson，这才把页面乖乖推到了带着 `#plan` 定位锚点那一行。</figcaption>
+  <figcaption>操作截图 · 正确的目录链接里参数写的是单数 lesson，这才把页面乖乖推到了带着 <code>#plan</code> 定位锚点那一行。</figcaption>
 </figure>
 
 把刚才点完三个入口的结果摊成三行看，门道彻底亮了：
