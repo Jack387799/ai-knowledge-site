@@ -1,7 +1,7 @@
 <a href="https://xpstudioai.bond/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/cover-dark.svg">
-    <img width="100%" src=".github/readme/cover-light.svg" alt="XP Studio AI 个人知识库 · 学会提问，动手编程，把数学画出来。">
+    <img width="100%" src=".github/readme/cover-light.svg" alt="XP Studio AI · 个人 AI 知识库，写给每一个想弄懂 AI 的人">
   </picture>
 </a>
 
@@ -9,34 +9,46 @@
   <strong><a href="https://xpstudioai.bond/">访问网站 ↗</a></strong> · <a href="https://xpstudioai.bond/kb/">知识库</a> · <a href="https://xpstudioai.bond/tools/">工具导航</a> · <a href="https://xpstudioai.bond/prompts/square">提示词广场</a>
 </p>
 
-**XP Studio AI** 是我的个人学习网站。我在这里记录怎样用 AI 写网页、备课和做数学演示。你可以直接读教程、改提示词、做实验。公开内容无需登录，想跨设备同步收藏和学习进度时再登录就好。
+**XP Studio AI 是我为大家整理的中文 AI 知识库。** 我用日常例子和交互图解，帮刚接触 AI 的人看懂它怎么工作，学会向它提问，也知道怎样判断回答靠不靠谱。
 
-## 两处切线都水平，为什么一处是山顶，一处是谷底？
+公开教程不要求编程基础，免登录就能读。第一次来，可以从[零基础学习路线](https://xpstudioai.bond/kb/roadmap)开始，或直接挑一个感兴趣的问题。
 
-打开[数学实验室](https://xpstudioai.bond/edu/math-lab)，选「导数与切线斜率」，保留默认的三次函数。依次点 **−1、0、1**，观察斜率，再把滑块向左右微调。
+## 你想先弄懂什么？
 
-<a href="https://xpstudioai.bond/edu/math-lab">
+| 你可能遇到的问题 | 推荐阅读 |
+| --- | --- |
+| 大模型、Token、上下文是什么意思？ | [AI 名词速查](https://xpstudioai.bond/kb/glossary) · [为什么聊久了会忘记开头](https://xpstudioai.bond/kb/ai-tokens-context) |
+| 为什么查不到 AI 引用的那篇论文？ | [认识 AI 幻觉](https://xpstudioai.bond/kb/ai-boundaries) · [核实回答和出处](https://xpstudioai.bond/kb/ai-verification) |
+| 同一份资料，怎样问才能得到有用的回答？ | [把问题说清楚](https://xpstudioai.bond/prompts/) · [带着问题读长文](https://xpstudioai.bond/kb/ai-search-reading) |
+| 想让 AI 根据自己的笔记回答，怎么做？ | [用自己的资料搭知识库](https://xpstudioai.bond/kb/ai-rag-kb) |
+| 想拿 AI 做点实用的事，从哪开始？ | [整理会议纪要](https://xpstudioai.bond/kb/office-efficiency) · [做一个网页番茄钟](https://xpstudioai.bond/kb/02-quick-start) |
+
+## AI 说「已添加到日历」，日程就建好了吗？
+
+> 把明晚七点的读书会加到日历，提前十分钟提醒我。
+
+读懂这句话，AI 就能帮你写出一条日程。要把它存进你的日历，还得能调用日历工具，并且有你的授权。这也是[智能体（Agent）](https://xpstudioai.bond/agent/)可以帮忙的地方。
+
+**怎么知道它做到了？** 打开日历，看看明天 19:00 有没有「读书会」，提醒时间是不是 18:50。
+
+<a href="https://xpstudioai.bond/kb/01-basics">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/tangent-dark.png">
-    <img width="100%" src=".github/readme/tangent-light.png" alt="数学实验室操作截图。切点在原点时，橙色切线向右下方倾斜，斜率为负一。">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/readme/ai-mobile-dark.png">
+    <source media="(max-width: 600px)" srcset=".github/readme/ai-mobile-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/ai-dark.png">
+    <img width="100%" src=".github/readme/ai-light.png" alt="站内交互图解，从理解语言、生成文字和多轮对话，到智能体调用工具。当前选中智能体。">
   </picture>
 </a>
 
-在 −1 附近，曲线先升后降。在 1 附近，它先降后升。只看切点那一刻的斜率，两个答案都是零。**把视线挪到切点两边，差别就出来了。**
+打开[《从对话到智能体》](https://xpstudioai.bond/kb/01-basics)，点一下「对话产品」，再点「Agent 智能体」，看看这两步之间多了哪些能力。
 
-试着把这个发现讲给 AI 听。打开[费曼学习法自测教练](https://xpstudioai.bond/prompts/square?prompt=le-03)，在「知识点」里填入 `导数与极值`，复制到常用的 AI 对话框，附上自己的解释，让它追问你。
+延伸阅读 · [AI 辅助学习与数学教学的小例子](https://xpstudioai.bond/edu/)
 
-## 带着一个问题来
+---
 
-| 想做的事 | 从这里开始 |
-| --- | --- |
-| AI 写得头头是道，怎么查出它编的数字？ | [核对一份 AI 生成的报告](https://xpstudioai.bond/kb/ai-verification)，逐条追到原始出处。 |
-| 没写过代码，能做个自己用的小工具吗？ | [做一个番茄钟](https://xpstudioai.bond/kb/02-quick-start)，把网页存成一个文件，试试暂停、重置和刷新。 |
-| 学生都会套公式，怎么判断他们真懂了？ | [设计课堂提问](https://xpstudioai.bond/edu/teacher-design)，再把一道题[做成可拖动的演示](https://xpstudioai.bond/kb/project-edu-tools)。 |
+<details>
+<summary><strong>开发者指南 · 本地运行、源码入口与 API 联调</strong></summary>
 
-想继续探索？从[智能体如何调用工具](https://xpstudioai.bond/agent/)读起，或到 [AI + 教育](https://xpstudioai.bond/edu/)试试错题分析和分层作业设计。
-
-## 在本地运行
 
 在仓库根目录执行以下命令，打开终端显示的地址即可预览文章和交互组件。
 
@@ -47,12 +59,9 @@ npm run docs:dev
 
 用 `npm run docs:build` 生成静态文件，再用 `npm run docs:preview` 预览构建结果。静态预览不提供 `/api/*`，仅查看公开内容无需配置云服务。
 
-<details>
-<summary><strong>开发者指南 · 源码入口与本地 API 联调</strong></summary>
-
 | 从哪里读代码 | 用到了什么 |
 | --- | --- |
-| [文章](docs/kb/) · [教育专区](docs/edu/) · [主题组件](docs/.vitepress/theme/components/) | VitePress、Vue 3、TypeScript 和 SVG |
+| [文章](docs/kb/) · [智能体](docs/agent/) · [主题组件](docs/.vitepress/theme/components/) | VitePress、Vue 3、TypeScript 和 SVG |
 | [工具与提示词数据](docs/data/) · [导航配置](docs/.vitepress/config.mts) | 结构化数据、站内搜索与目录 |
 | [API 路由](worker/routes/) · [数据迁移](migrations/) | Cloudflare Workers Static Assets、D1、Turnstile 与 Resend |
 
