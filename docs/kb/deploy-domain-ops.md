@@ -1,120 +1,85 @@
-# 绑定域名后，为什么首页能开，文章打不开？
+# 域名绑定、HTTPS 跳转与回退方案：上线翻车后怎么 1 分钟保命
 
-> 首页出来了，收藏夹里的旧文章却报 404。先把域名、证书、页面路由分开验证，没必要把所有 DNS 记录重新配一遍。
+> 代码推上去了、构建也绿了、测试域名点着挺香——偏偏绑上自己的正式域名之后，浏览器冷冰冰甩出一句“无法找到服务器”，或者一直转圈提示“重定向次数过多（`ERR_TOO_MANY_REDIRECTS`）”。更糟心的是发现线上刚发布了个严重漏字或者布局炸裂，手一抖乱删东西把老版本也一起埋没了。这一篇专门讲清楚域名怎么走通、跳转怎么看，以及真出事时怎么一分钟体面回退。
 
-## 写下你准备提供的三个地址
+很多同学对域名和服务器有个根深蒂固的误解，觉得绑定域名只是填一串好记的英文替代 IP 地址。其实你每在地址栏敲下一次回车，请求都得依次过三道关卡：解析寻址、加密握手、路由接盘。哪一环拧反了，页面都出不来。
 
-列出主域名、带 www 的地址和一篇能独立访问的文章。确定哪个地址作为主要入口，另一个是否需要跳转。若有邮箱，提前向维护者核对相关记录，别把它们当作多余内容清掉。
+## 请求到你的网站前经过的三道关
 
 <FlowSteps :steps="[
-  {step: '01', title: '解析', desc: '先用服务提供的预览地址验证构建，再看域名解析。'},
-  {step: '02', title: '证书', desc: '核对浏览器访问的主机名与证书覆盖范围。'},
-  {step: '03', title: '路由', desc: '把文章地址粘进新的标签页，直接刷新。'}
+  { step: '1. DNS 解析（查通讯录）', title: '把域名翻译成正确的云端出口', desc: '比如在 Cloudflare DNS 里把主机名指向对应的 Pages 或 Workers 服务。新改的解析通常几分钟到数十分钟内在全球生效。' },
+  { step: '2. HTTPS 证书握手（核对防伪牌）', title: '浏览器确认地址栏小锁安全有效', desc: 'Cloudflare 会为接入域名自动签发免费证书。切记加密模式不要乱配成会制造死循环的降级组合。' },
+  { step: '3. 自定义域绑定与路由接管', title: 'Cloudflare 认领这个域名归哪个项目管', desc: '光有 DNS 记录不够，必须在具体项目（Pages 或 Workers Custom Domains）里添加域名，平台才会真正响应你的请求。' }
 ]" />
 
-## Pages 和 Workers 选对入口
+## 一串域名拆开看，顶层和子域名解析不一样
 
-对 Pages 项目，先在项目的 Custom domains 添加目标主机名，再按提示设置 DNS。根域与子域的接入条件不同，已有服务的域名先和维护者确认切换计划。
+随便拿一个假想域名 `notes.example.com` 拆开三截看清各自的角色：
+- **最右侧 `com`**：顶级域名后缀（就像城市邮编大区）；
+- **中间 `example.com`**：**根域名（Apex Domain，比如咱们的主站 `xpstudioai.bond`）**，是你真正买下来的资产核心；
+- **最左侧 `notes`**：**子域名（Subdomain，比如咱们发邮件专用的 `mail.xpstudioai.bond`，或者常用来写博客的 `docs.example.com`）**，由你自由按需切分出来。
 
-对 Worker，在 Workers & Pages 选中目标 Worker，查 Settings 的 Domains & Routes。仓库若已经用 Wrangler 管理自定义域名，先核对代码与控制台是否一致。改动会影响真实流量。
+不同位置配域名解析时，规则有微小的区别：
 
-### 域名后面的斜杠，归谁管？
-
-拿 `https://notes.example.com/kb/02-quick-start` 当纸面例子。先把地址拆成三截。
-
-| 这一截 | 先问谁 | 这一步能回答的问题 |
+| 你想绑定哪一类地址 | 常见设置方式 | 在 Cloudflare 里的对应操作 |
 | --- | --- | --- |
-| `https` | 浏览器与提供连接的服务 | 连接是否安全，证书是否覆盖访问的主机名 |
-| `notes.example.com` | DNS 和托管端的域名绑定 | 请求准备送往哪里，哪个项目接收这个主机名 |
-| `/kb/02-quick-start` | 接收请求的程序和静态资源服务 | 返回哪一篇文章，是否要改写或跳转 |
+| **子域名（例如 `www.example.com`、`docs.example.com`）** | 标准 **CNAME 记录** | 在 Pages / Workers 控制台点「Custom Domains」直接添加，平台通常全自动补上托管 CNAME 记录 |
+| **根域名（不带 `www` 的 `example.com`）** | **CNAME Flattening（扁平化）** 或 Custom Domain 直接接管 | 传统 DNS 不允许给根域名设普通 CNAME，Cloudflare 会自动在底层帮你扁平化转接，别自己乱填陌生外部老 IP |
 
-一位同学能打开同一域名的首页，紧接着访问内页却收到 404。DNS 在这两次访问中面对的是同一个名字。先看第二次请求最终到了哪个主机和路径，比重新设置整份 DNS 更快。
+如果用的是 **Workers Static Assets**（像 XP Studio AI 这样带动态接口的架构），直接在 **Workers & Pages → 目标 Worker → Settings → Domains & Routes → Add Custom Domain** 里把域名挂上去，既顺带着签了 SSL 证书，又能让同一个域名既吐静态网页、又稳稳接住 `/api/*` 请求。
 
-### 根域和子域怎样填，先看项目类型
+## 看懂浏览器跳转链：为什么有时先返回 `307`，然后才是 `200`？
 
-| 你已有的项目 | 控制台里要核对的关系 |
-| --- | --- |
-| Pages，用 `example.com` 作为根域 | 对照官方根域接入要求，确认区域和名称服务器交给谁管理 |
-| Pages，用 `notes.example.com` 这个子域 | 先在项目里关联目标域名。外部 DNS 的 CNAME 目标通常是该项目的 `<项目名>.pages.dev`，不带协议与路径 |
-| Worker 自己处理整个主机名 | 查看该 Worker 绑定的自定义域名与证书状态 |
-| 现有站点只有特定路径交给 Worker | 先找对应的路由和程序入口，不要照搬整站自定义域名的方案 |
+平时逛站如果把 **Network** 面板打开并勾选上方那个超实用的「**Preserve log（保留日志）**」，经常会抓到这种一连两跳的动作：先是一条黄灰色的 **`307`（或者 `301`/`308`）**，紧跟着下面才跳出一条绿色的 **`200`**。
 
-先在纸上写出「目前由谁处理」与「计划由谁处理」。根域、www、邮箱等已有服务要各自核对。把整套名称服务器换掉会影响其他记录，未经维护者确认不要操作。
-
-## 同一个文件，怎么会留下两条请求？
-
-<a href="/practice/timer.html" target="_blank" rel="noopener">打开计时器</a>，准备好浏览器的网络面板。在地址栏重新输入这个练习的完整路径 `/practice/timer.html`。如果面板在跳转时自动清空，可以勾选「保留日志 / Preserve log」，然后再试一次。
+我们直接用练习页抓个现场对照图看看：
 
 <figure class="xp-field">
-  <a href="/images/field/eng-redirect.png" target="_blank" rel="noopener" aria-label="打开原图，浏览器发出 timer.html 请求得到 307，随后访问 timer 得到 200"><img src="/images/field/eng-redirect.png" width="1320" height="417" alt="浏览器发出 timer.html 请求得到 307，随后访问 timer 得到 200" loading="lazy" decoding="async" /></a>
-  <figcaption>操作截图 · 本地 Worker 的一次真实导航。顺着第二行的 Initiator 往前看，能找到第一行。</figcaption>
+  <a href="/images/field/eng-redirect.png" target="_blank" rel="noopener" aria-label="打开原图，Network 面板捕获访问后缀跳转 307 后再落到 200 的完整记录"><img src="/images/field/eng-redirect.png" width="1320" height="417" alt="Network 面板捕获访问后缀跳转 307 后再落到 200 的完整记录" loading="lazy" decoding="async" /></a>
+  <figcaption>对照现场 · 访问一个需要规范化路径的地址时，浏览器先收到重定向状态指引去新 Location，再由新地址稳稳拿回 200 正文。</figcaption>
 </figure>
 
-点第一行「标头 / Headers」，留意响应头中的 `Location`。它告诉浏览器下一步去哪。再看第二行的最终地址和正文。要是已经能启动计时器，这条跳转就完成了它的工作。
+**什么时候重定向会变成死循环（`ERR_TOO_MANY_REDIRECTS`）？**
+最常见只有两种情况：
+1. 你在后端路由写错了跳转条件，A 地址把访客踢到 B 地址，B 地址检查完条件又一脚把人踢回 A，浏览器转满二十圈直接气得停手报错；
+2. Cloudflare 域名后台的 **SSL/TLS 加密模式**被设成了过时的 `Flexible（灵活）`，导致 Cloudflare 用 HTTP 明文敲源站大门，而源站却强硬规定“非 HTTPS 不接待、立刻给我跳去 HTTPS”，两头互踢死循环！一般切换为 **`Full (strict)`**（配合官方 Origin 证书或平台自身托管 Worker/Pages 域名）就能当场解开死结。
 
-这次拿两套本地服务做了对照。数据只代表这份站点配置。
+## 收到域名故障报错？顺着 Network 对号入座
 
-| 输入地址的路径 | 静态预览 | Worker 静态资源 |
+| 浏览器抛出的症状 | 大概率问题出在哪 | 先下手怎么排查 |
 | --- | --- | --- |
-| `/practice/timer.html` | 直接 200 | 307 到 `/practice/timer`，最终 200 |
-| `/kb/02-quick-start.html` | 直接 200 | 307 到 `/kb/02-quick-start`，最终 200 |
+| **`DNS_PROBE_FINISHED_NXDOMAIN`**（找不到服务器） | 域名还没解析出去，或者少添了主机名记录 | 去 DNS 管理里查对应子域名或根域名有没有正确代理并生效 |
+| **SSL 证书报错 / 重定向次数过多** | TLS 模式不匹配，或刚刚绑定域名的免费证书还在签发队列 | 稍等 3～10 分钟；检查加密模式是不是选成了与源站冲突的策略 |
+| **正式网址打开却是老版页面** | 域名还指在旧 Worker / 旧服务上，或者本地和边缘缓存着旧版本 | 在项目控制台检查路由绑定的到底是不是最新版实例，用无痕窗口强制刷新（`Cmd+Shift+R`）核实 |
+| **页面能打开，`404` 却发生在某个页面或接口** | 地址改名没做兜底兼容，或接口没在静态资源前优先由 Worker 接管 | 用 Network 看准到底是哪个 URL 红了，再对照路由表核对文件名或 `run_worker_first` |
 
-这件事对旧书签特别重要。假如你只测了菜单里的短地址，可能没发现同学去年收藏的是带 `.html` 的版本。两种都验一次。若原地址还带章节定位，顺手确认最终停在正确的小节。
+## 更新失败和回退是两件事 {#更新失败和回退是两件事}
 
-### 什么样的跳转值得警惕？
+千万不要混淆这两件事情：“**更新失败没发布成功**”，和“**已经上线发布了才发现有 Bug 需要回退**”，处理手法截然不同！
 
-一条地址跳到另一条，最终拿到正文，和两条地址把读者来回推，是两种情况。下面只是用来练习找循环的例子。
+如果只是新改的代码在 GitHub 构建时报错卡死了，那旧的线上版本根本丝毫无损，安心留在原地改好再推一次就行。
 
-```text
-① /practice/timer.html   → /practice/timer
-② /practice/timer        → /practice/timer.html
-③ /practice/timer.html   → /practice/timer
-```
+可要是新版本已经顺顺利利替掉了线上的正式地址，结果你一点开发现某个核心交互崩了、或者样式彻底裂了——这时候最忌讳慌慌张张直接动手硬改线上源码再重新打包（一着急更容易二次写错）。先选最快的应急方案把服务切回上一秒正常的稳态：
 
-第三行和第一行完全相同。这时分别查哪一层在去后缀、哪一层在加后缀。也要留意主机名是否在带 www 和不带 www 之间来回变化。弄清冲突规则所在，再由维护者决定保留哪一条。
-
-[Worker 静态文件的 HTML 路径规则](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/) · [307 的响应含义](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/307)
-
-## 出问题先写一条观察
-
-| 看到的现象 | 首先核对 | 继续看 |
+| 紧急程度 | 你该选哪种回退方式 | 具体怎么动作 |
 | --- | --- | --- |
-| 所有路径都无法解析 | 拼写和 DNS 状态 | 权威 DNS 是否正确 |
-| 浏览器警告证书问题 | 实际访问的主机名 | 证书状态和覆盖范围 |
-| 首页正常，文章刷新 404 | 构建产物相对路径 | cleanUrls 与 HTML 处理规则 |
-| 网页正常，接口返回 HTML | 请求目标和响应头 | Worker 路由优先级 |
+| **十万火急，想 10 秒内恢复线上访问** | **Cloudflare Deployments 一键回滚 / 切换备用 Worker 路由** | 登录 Cloudflare → 进入对应 Worker/Pages 的 **Deployments** 历史列表 → 找到上一个确认健康的发布版本直接执行 **Rollback**，或者将正式域名重新挂回提前留存的备份 Worker，先让用户端瞬间止血。 |
+| **线上一恢复稳定，再慢慢修好源码** | **在本地分支敲 `git revert` 撤销坏提交** | 用我们在 [Git 存档指南](/kb/skill-git-files#在自己的练习分支撤回一条提交) 学会的安全反转法，在仓库生成一条反向修复记录，跑完 `npm run docs:build` 和浏览器回归检查后再从容重新部署。 |
 
-在 Network 里保留失败请求的路径、状态码和时间，截图前遮去账号和请求凭据。证书警告未解决前不要继续输入登录信息。
+> **给全栈升级做一次真演习建议**：就像 XP Studio AI 从老版平滑迁移到带数据库的新版一样——永远保留原有可用的老 Worker 作为热备回滚兜底；新版先在独立的 `.workers.dev` 测试域跑通注册、登录、权限、Turnstile 之后，再切正式域名！
 
-## 更新失败和回退是两件事
-
-先查部署记录里当前生效的提交。新构建失败，旧页面可能仍然在工作。核对线上版本后再决定是否需要回退。
-
-如果新版本已经影响读者，先查对应项目的部署历史，确认可用的前一版和数据兼容性。代码回退不会跟着还原数据库写入。涉及数据结构的变更需要单独制定恢复方案。
-
-### 先写回退卡，再讨论是否执行
-
-把下表当成准备交班时的记录。不要只发一句「回到昨天的版本」。
-
-| 必须说得清 | 怎么查 |
-| --- | --- |
-| 哪次发布影响了读者 | 对照正在提供服务的部署编号、时间与提交 |
-| 上次可用的是哪一版 | 找到有真实验证记录的版本，核对它的预览内容 |
-| 回退能否覆盖故障 | 若只是域名绑定有误，换代码版本可能毫无帮助 |
-| 哪些内容不能跟着回退 | 新写入的数据、独立配置、第三方服务状态要另查 |
-| 谁可以执行 | 由有权限的维护者确认环境、影响范围和具体动作 |
-| 恢复之后要看什么 | 首页、旧书签、新链接、图片和适用的健康检查各测一遍 |
-
-只写文章的 Pages 项目可以先看[可用的生产部署记录](https://developers.cloudflare.com/pages/configuration/rollbacks/)。带 Worker、数据库和其他绑定的应用，还得核实旧代码是否能读取现有数据。仅凭「上一次是绿色」不能回答这个问题。
-
-```text
-只读核查主域、www、一个深层链接和一个接口。
-按解析、证书、路由、构建版本四栏列出证据与缺口。
-不要修改记录、域名绑定或发布版本。把需要授权的步骤另列。
-```
-
-[回看构建目录与 Worker 入口](/kb/deploy-github-cloudflare)
-
-::: details 资料与延伸阅读
-2026-12-26 查阅 [Pages 域名](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Workers 域名](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) · [版本回退](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/)。
+::: details 上线前后的两条保命检查单
+1. **每次改了文章链接结构或去掉 `.html` 后缀**：一定要顺手拿几条老网址（比如带着 `.html` 的旧书签）测试一次，确认会稳稳重定向到对应页面（见 [timer.html 跳转测试](/practice/timer.html) 同理演示），别让站外搜索引擎收录和老用户收藏一夜之间变死链。
+2. **绝不在未备份数据库迁移前修改正在服务中的表字段**：线上结构变更和回退脚本务必事前对齐。
 :::
+
+**延伸阅读**：[部署实战：从 GitHub 到 Cloudflare 上线](/kb/deploy-github-cloudflare) ｜ [上线测试与自动化验收流](/kb/skill-agent-mcp-test)
+
+<details>
+<summary>参考来源（核验日期：2026-12-25）</summary>
+
+* Cloudflare Workers Custom Domains 官方文档：https://developers.cloudflare.com/workers/configuration/routing/custom-domains/
+* Cloudflare Pages Custom Domains 官方配置指南：https://developers.cloudflare.com/pages/configuration/custom-domains/
+* Cloudflare Rollbacks（一键版本回滚）文档：https://developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/
+
+</details>

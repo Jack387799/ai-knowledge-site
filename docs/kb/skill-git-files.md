@@ -1,142 +1,113 @@
-# 暂停按钮坏了，怎么只撤掉那一次修改？
+# 版本控制（Git）与文件管理：做错了也能一键倒流时间
 
-> 你刚写好深色主题，才发现上一轮把番茄钟的暂停弄坏了。如果把整个文件夹换回昨天的备份，今天调好的颜色也会丢。
+> 每个用 AI 写代码的人，迟早都要经历那个心跳停半拍的夜晚：原本好好跑着的网页，只因为你让 AI“顺手美化一下排版”，它大笔一挥删了半段关键函数，还顺手给你保存覆盖了。此刻 `Cmd+Z` 早就失效、窗口关掉了好几次——真正能把你从崩溃边缘拉回来的，只有提前按下的 Git 存档。
 
-先在图里撤一次。这里的 A、B、C 是简写，实际操作要看自己仓库里的提交编号。
+平时写 Word 报告，很多同学习惯干一件事：把文件存成 `终稿.docx`、`终稿_修改版.docx`、`终稿_绝对不改版.docx`、`终稿_导师看过打死不改版.docx`。最后哪个能用自己都分不清。
+
+写代码如果这么存，十个目录就能把你绕晕。
+
+**Git 本质上就是一个专业级“时光机 + 差异比对仪”。** 它不靠笨办法复制粘贴一百个文件夹，而是每次你在代码跑通的节点敲下提交（`commit`），就给你拍一张包含所有改动的全景快照。万一后面改砸了，随时指定编号把某个文件甚至整个项目安全倒带。
+
+## 为什么「直接撤销」不如留一条相反的记录？ {#给能运行的版本存档}
+
+很多新手一听“撤回错误提交”，总想着用 `reset` 把历史彻底抹掉，假装那个 Bug 从来没存在过。自己在单机小草稿里这么干倒没事，可一旦你的仓库准备推到 GitHub 备份，或者跟队友合作用，硬抹历史会把别人的时间线撞得稀碎。
+
+先用下面的互动图解，亲眼看看三种不同档位的安全操作到底在动谁：
 
 <AiConceptsLab mode="git-revert" />
 
+想真正搞懂，光看按钮不过瘾，我们把练习文件抱下来，亲手在自己电脑上做一次 **“故意写坏一条提交 → 稳稳把它逆转恢复”** 的全流程演习。
+
+1. 先看一眼安全状态图，心里有数——**好的历史线（A）→ 坏的提交（B）→ 新建一条相反的撤销记录（C）**：
+
 <figure class="xp-field">
-  <a href="/images/field/restore.png" target="_blank" rel="noopener" aria-label="打开原图，提交 A 可用、B 暂停失效、C 撤销 B 后暂停恢复"><img src="/images/field/restore.png" width="1032" height="566" alt="提交 A 可用、B 暂停失效、C 撤销 B 后暂停恢复" loading="lazy" decoding="async" /></a>
-  <figcaption>操作截图 · 站内模拟器只演示三个版本的关系，不会动你的仓库。</figcaption>
+  <a href="/images/field/restore.png" target="_blank" rel="noopener" aria-label="打开原图，git revert 在保留完整历史的基础上创建反向修复提交"><img src="/images/field/restore.png" width="1032" height="566" alt="git revert 在保留完整历史的基础上创建反向修复提交" loading="lazy" decoding="async" /></a>
+  <figcaption>操作图解 · <code>git revert</code> 不是毁尸灭迹，而是在坏版本 B 后面补一针正版“解药”C，既回到好代码状态，又完整留着每一步操作审计。</figcaption>
 </figure>
 
-## 真动手，做一条可以放心撤的提交
+2. 下载一份正常能跑的网页，假装它是你的宝贝作品：
 
-在站点项目之外新建一个**空的练习文件夹**，把<a href="/practice/timer.html" download="index.html">五秒钟源码</a>存成 `index.html`。以下练习假设你已安装 Git、配置好自己的本地提交身份。打开这个新文件夹的终端。先确认路径，尤其不要在手头的正式项目里跟着做。
+<a href="/practice/timer.html" target="_blank" rel="noopener">打开练习页 timer.html</a> · <a href="/practice/timer.html" download="index.html">下载并保存为 index.html</a>
 
-```bash
-git init
-git add -- index.html
-git diff --cached --stat
-git commit -m "A: timer"
-```
+## 三层仓储结构：别让文件卡在半空中
 
-现在故意改坏一处。在编辑器里找到暂停按钮的绑定，把单击改成双击。右侧的函数体一行也别碰。
-
-```diff
--document.querySelector('#pause').onclick = () => {
-+document.querySelector('#pause').ondblclick = () => {
-```
-
-保存并刷新网页。点开始，再单击暂停。如果数字继续走，你就有了一份可复现的故障。回到刚才的终端。
-
-```bash
-git diff -- index.html
-git add -- index.html
-git commit -m "B: double click"
-git status --short
-git log -2 --oneline
-```
-
-确认状态没有列出意外文件，且第一条是刚才的 B。下面的 `HEAD` 指当前提交，**只在 B 确实排第一的这份练习里使用**。
-
-```bash
-git revert --no-edit HEAD
-git log -3 --oneline
-git diff HEAD~2 HEAD -- index.html
-```
-
-这组命令在独立练习仓库跑过一遍。最上面出现 `Revert "B: double click"`，下面依次是 B 和 A。最后一条命令没有输出。它比较了两步之前和现在的同一个文件，内容相同，历史上却多了两件事。
-
-再开一次网页试单击。代码差异、版本历史、用户能不能按暂停，三个问题分别验完了。
-
-| 结果和预期不同 | 优先查什么 |
-| --- | --- |
-| 日志只有一条 | 看第二次提交是否提示没有可提交的内容，确认编辑器保存的是本目录的文件 |
-| 第一条已经是别的改动 | 停下，按下面的方法找 B 的具体编号 |
-| 比较没有输出，浏览器还是坏的 | 核对地址栏中的文件名，关闭旧副本再打开刚恢复的文件 |
-
-[对照 Git 的撤销说明](https://git-scm.com/docs/git-revert) · [查比较两个版本的写法](https://git-scm.com/docs/git-diff)
-
-## 看看修改现在在哪一层
+很多初学者执行 Git 命令时迷糊：`git add` 和 `git commit` 为啥非得分两步走？我直接全保存不香吗？看一眼下面这个收快递打包流程，一辈子都不会忘：
 
 <FlowSteps :steps="[
-  {step:'工作区',title:'手里这份文件',desc:'git diff 看还没有暂存的行。'},
-  {step:'暂存区',title:'下一份快照的候选',desc:'git diff --cached 检查准备提交的改动。'},
-  {step:'本地历史',title:'有编号的快照',desc:'git log 查看提交。推送是另一件事。'}
+  { step: '1. 工作区（桌面草稿摊）', title: '你眼下正在编辑的所有代码文件', desc: '平时用编辑器改完保存，变动先停在这里。此时 Git 只记录到“你动过文件”，还没给它上档案锁。' },
+  { step: '2. 暂存区（打包发货纸箱）', title: 'git add 挑出准备入档的改动', desc: '如果刚才顺手改了 A 功能，又试验性地写了半行 B，只想先给稳妥的 A 存档，就只把 A 放进纸箱里。' },
+  { step: '3. 本地历史库（贴封条入保险柜）', title: 'git commit 生成带编号的永久快照', desc: '附上一句清楚的中文备注（比如“feat: 完成暂停与重置状态区分”），生成一个随时能找回来的独立时光存档点。' }
 ]" />
 
-Git 负责记录项目历史。GitHub 可以托管仓库，但一次本地提交不会自己跑到 GitHub。站点是否随推送发布，还要看接入的构建服务和分支设置。
+## 动手实操：在自己的练习分支撤回一条提交 {#在自己的练习分支撤回一条提交}
 
-在项目根目录打开终端，从只读检查开始。
-
-```bash
-git status --short --branch
-git diff --stat
-git diff --cached --stat
-git log -5 --oneline
-```
-
-看到 `??` 是尚未跟踪的文件，普通 `git diff` 看不到其内容。碰到 `not a git repository` 先确认当前目录，别在陌生目录里顺手初始化另一个仓库。
-
-## 给能运行的版本存档
-
-在独立练习仓库里，把一次改动缩到一个目的。例如只修暂停按钮，不动颜色。先确认没有别人已经暂存的文件。
+在桌面新建一个空文件夹 `git-timer-drill`，把刚下载的 `index.html` 放进去，然后打开终端（Windows 用 Git Bash 或终端，Mac 用自带终端）跟着一行行敲。**先做对再故意搞砸，最后亲手救回来：**
 
 ```bash
-git switch -c practice/fix-pause
-git add -- index.html
-git diff --cached
+# 1. 初始化时光机，并切到一条安全独立的实验分支（别直接污染主线）
+git init
+git switch -b practice/revert-demo
+
+# 2. 存档第 1 版好用的代码（存档点 A）
+git add index.html
+git commit -m "存档 A：正常可点的开始与暂停按钮"
 ```
 
-读完差异，确认只有要存的内容，再执行 `git commit -m "fix: pause the timer once"`。如果同一个文件混着两件事，用 `git add -p` 分块查看，遇到不懂的块先跳过。
-
-## 在自己的练习分支撤回一条提交
-
-工作区干净、已确认目标是普通提交时，先用 `git show` 看它到底做了什么。以下命令里的 `BAD_COMMIT` 要换成真实编号。
+现在模拟翻车现场！打开 `index.html`，把开始按钮原本灵敏的 `onclick` 故意改坏成要双击才能触发的 `ondblclick`（或者让 AI 错手删掉了点击逻辑），保存文件。
 
 ```bash
-git show --stat BAD_COMMIT
-git show BAD_COMMIT -- index.html
+# 3. 看看坏了多少地方（养成提交前先验货的好习惯）
+git diff index.html
+
+# 4. 假装手滑把这版有 Bug 的代码也存进了档案（存档点 B）
+git add index.html
+git commit -m "失误提交 B：误把单击改成了双击"
 ```
 
-确认只需要撤那一次，再运行 `git revert BAD_COMMIT`。它尝试生成反向修改并新增一条记录。之后的提交仍在，但如果两次碰了同一行，Git 可能需要你解决冲突。
-
-遇到冲突先看 `git status`。不确定该保留哪段，且这次撤销仍在进行中，可以用 `git revert --abort` 退出本次操作。不要把合并提交或未保存的改动照搬进这个练习。
-
-## 如果同一条提交里有两种改动
-
-假设 B 既改了暂停逻辑，也做了你喜欢的颜色。整条撤销会同时撤掉两项。先不要执行撤销，试着查看 A 和 B 之间这一份文件的差异。
+打开网页试一下：单击「开始」果然失灵了！别抓瞎，现在只靠一条安全指令，不丢历史就把按钮修回存档 A 的样子：
 
 ```bash
-git log --oneline -- index.html
-git diff A_COMMIT B_COMMIT -- index.html
+# 5. 生成一条把 B 完整抵消掉的新提交（存档点 C）
+git revert --no-edit HEAD
+
+# 6. 看一眼时间线，验证是不是 A → B → C
+git log --oneline -n 5
 ```
 
-把 `A_COMMIT` 和 `B_COMMIT` 换成你的两个实际编号。找出负责按钮点击的那几行，再对照当前文件，手动恢复需要的部分。此时 `git diff` 应该只出现行为变化。
+回到浏览器按一下刷新：单击「开始」瞬间起死回生！并且将来你要是不服气，还能翻出档案 B 看看当初到底写错了哪一行。
 
-### 如果还没有提交
+## 日常跟着 AI 干活最常掏出来的 6 个保命指令
 
-`git revert` 需要一个已经存在的提交。未保存到历史里的工作，先保留一份副本，再把你想留和想放弃的部分分清楚。新建未跟踪文件尤其容易被忽略。
+不需要背两百条偏门参数，跟 AI 结对写网站时，99% 的情况你只用得上下面这几句：
 
-::: details 可以把哪几行交给助手看？
-给出目标行为、相关函数、脱敏后的差异片段和复现步骤就够了。如果差异里含有读者资料、凭据或私人路径，先手工移除。无需交出整个仓库或本机环境文件。
+| 遇到了什么情况 | 敲哪句指令 | 发生什么事 |
+| --- | --- | --- |
+| **开新实验前先圈一块试验田** | `git switch -c feat/try-dark-mode` | 哪怕里面改成一锅粥，切回 `main` 主线依旧一片岁月静好 |
+| **不知道自己刚才改烂了啥** | `git status` 和 `git diff` | 逐行标红删了哪几行、标绿加了哪几行，绝不盲目提交 |
+| **还没 `commit` 就改崩了，想原地扔掉重来** | `git checkout -- index.html` | 立即用上次稳定存档把单个文件盖回来（注意：未存的修改会清零，先想清楚！） |
+| **写完一轮功能想安全存个大档** | `git add . && git commit -m "说明做了啥"` | 为全套文件拍一张可随时检索的快照 |
+| **合并代码报错满屏 `<<<<<<< HEAD`** | 先深呼吸，在编辑器点选保留哪一半，或发给 AI 修冲突 | 这是两个分支改了同一行撞车了。留好正确逻辑、删光 `<<<<<<<`、`=======`、`>>>>>>>` 标记再重新提交 |
+| **不小心提交错了上次那步，且还没推送联网** | `git revert --no-edit HEAD` | 最稳妥的“反悔药”，零破坏还原成上一版好代码 |
+
+## 让 Cursor / Claude Code 帮你管 Git 的正确方式
+
+很多人图省事，直接跟 AI 说：“你帮我全部传上去吧。”千万小心——**永远别授权 AI 不经过你确认就直接 `git push --force` 或者合并 `main` 分支**。
+
+推荐把这条习惯变成每天的肌肉记忆：
+
+1. 每做完一个小目标（哪怕只有 1 个小按钮能用了），亲自看一眼改动 Diff，或者在聊天里要求 AI：“**请帮我查一下 `git status` 和 `git diff`，用三句话总结改动点，确认无误后再帮我创建一个阶段性 commit。**”
+2. 遇到重大实验（比如改网站主配色、切页面路由、试新组件）前，**先分出独立分支**。这相当于打单机游戏进 BOSS 房门前手动存个专属档位——赢了皆大欢喜，打崩了直接回城读档，零心理负担。
+
+::: details 排错自检：什么时候绝不该乱敲「强行退回」？
+只要一段代码已经敲过 `git push` 推送到 GitHub 线上仓库，或者已经被自动部署流程读取过，就绝对不要用 `git reset --hard` 去“篡改过去”，更不要接 `git push -f`！老老实实使用 **`git revert <坏提交编号>`** 追加反向修复记录。安全永远比“时间线看起来干不干净”重要一万倍。
 :::
 
-## 回来查两件事
+**延伸阅读**：[先写一份迷你 PRD，别让 AI 自由发挥跑偏](/kb/skill-prd-rules) ｜ [上线测试与多设备验证：交付前必跑的自检流](/kb/skill-agent-mcp-test)
 
-重新打开页面，暂停后等两秒。再切深色，检查今天做的颜色还在。只做第一项就看不出有没有误伤。
+<details>
+<summary>参考来源（核验日期：2026-12-25）</summary>
 
-```text
-先只读检查分支、工作区、暂存区和最近五次提交。
-我的目标是恢复【按钮行为】，保留【后续修改】。
-请指出可能相关的提交、涉及文件和冲突风险。
-未经确认，不修改文件、不提交、不推送。
-```
+* Git 官方文档：git-add 与暂存区工作原理：https://git-scm.com/docs/git-add
+* Git 官方文档：git-revert 安全反向回退说明：https://git-scm.com/docs/git-revert
 
-[接着写一份项目规则](/kb/skill-prd-rules) · [看发布前的检查](/kb/deploy-github-cloudflare)
-
-::: details Git 命令依据
-[git add](https://git-scm.com/docs/git-add) · [git revert](https://git-scm.com/docs/git-revert)
-:::
+</details>

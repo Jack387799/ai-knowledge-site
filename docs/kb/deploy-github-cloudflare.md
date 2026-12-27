@@ -1,163 +1,121 @@
-# 网页能打开，登录却返回 404
+# 部署到 GitHub 与 Cloudflare：分清 Pages、Workers 和数据库
 
-> 你把构建产物上传了，首页和文章都好好的。直到点开个人中心，才发现浏览器请求的登录接口也被当成了网页。
+> 如果把全栈部署里的故障排一个最让人摸不着头脑排行榜，冠军十有八九是这一条：**明明所有文章都能顺利打开，排版漂漂亮亮，结果一点“登录”或者“收藏”就全网报红 404！** 其实你压根没做坏页面，是你拿“只管发传单的门卫”，去接本该让“后厨接口”处理的工作了。
 
-先看仓库里有几种东西。只发布文章和浏览器里的小工具，一份静态目录就够了。若站点还会读写云端收藏，就要有处理请求的程序和对应的数据服务。
+静态文章能打开，和“账户系统、收藏同步、学习记录能不能跑”，根本是两套运转机制。
+
+在上一篇我们已经把本地 Markdown 烧制成了 `docs/.vitepress/dist/` 静态成品包。这一步要把成品交上互联网，顺带弄明白：什么时候放进 **Cloudflare Pages** 就够了，什么时候像 XP Studio AI 这样带着用户和数据库的平台，必须走 **Cloudflare Workers + D1**。
+
+## 一图看清 GitHub、构建与请求去向
+
+先对齐下面这三条齿轮怎么咬合，哪怕以后你换成别的云平台，思路也是相通的：
 
 <FlowSteps :steps="[
-  {step:'源文件',title:'GitHub 仓库',desc:'代码、文章和锁文件。不要放本机数据或密钥。'},
-  {step:'构建',title:'生成可访问的页面',desc:'VitePress 把 Markdown 和组件打包成静态目录。'},
-  {step:'请求',title:'看路径由谁响应',desc:'文章取静态文件，本站的 /api/ 请求交给 Worker。'}
+  { step: '1. 代码托管（GitHub）', title: '保管源码与版本档案的中央库', desc: '绝不把 dist 目录和秘密文件 .dev.vars 推上来。只传干净的 Markdown、Vue 组件、Worker 代码与数据库迁移文件。' },
+  { step: '2. 云端打包构建（Build）', title: '自动拉取源码生成静态包与后端入口', desc: '按 package.json 执行 npm run docs:build 生成静态页面，并将 worker/ 入口和 wrangler.jsonc 里的数据库绑定打进运行时。' },
+  { step: '3. 边缘请求分流（Routing）', title: '文章找静态资产，接口找后端 Worker', desc: '访客请求 /kb/xxx 时秒回静态 HTML；请求 /api/auth/me 时直接交由 Cloudflare Worker 去查 D1 数据库。' }
 ]" />
 
-## 本地先交两份答卷
+<ChatCompare
+  bad-prompt="我网站本地打包好了，直接扔静态托管上怎么登录按钮一点就报错，快帮我重改登录接口！"
+  bad-result="在本地静态预览里折腾半天修改接口路径，结果根本是因为预览服务器压根没启动 Workers 后端，所有 /api/* 请求全被当成了找不到的静态页面。"
+  good-prompt="我打算区分纯静态文章预览和完整 Worker + D1 环境来排错。先对比 4188 纯静态端口和 8789 本地 Worker 端口访问 /api/health 的返回码，确认究竟是环境没起对还是代码写坏了。"
+  good-result="一眼看出 4188 返回 404 HTML 回退页，而 8789 正常返回 200 JSON，两分钟定位环境边界，不走任何弯路。"
+/>
 
-在项目根目录打开 `package.json`。本例里 `docs:build` 对应 `vitepress build docs`。别人的仓库可能把站点放在根目录，先读脚本再填构建参数。
+## 静态知识库走 Pages {#静态知识库走-pages}
+
+如果你做的只是一个纯阅读站——比如下载好模板的个人技术博客、课程讲义公开站、不需要账号跨设备登录的单机小工具集合——那根本不必费力气折腾后端架构，**Cloudflare Pages** 就能免费稳跑得很舒服。
+
+在 Cloudflare Pages 里配置这类站点，核心就填三样：
+- **关联仓库**：选择你的 GitHub 仓库与要发布的分支（通常是 `main`）；
+- **构建命令**：填写 `npm run docs:build`；
+- **输出目录**：填写 `docs/.vitepress/dist`。
+
+只要推送一次代码，Pages 就在云端跑完构建，几分钟内生成公网可访问的高速静态网站，自带免费 HTTPS 证书和全球节点分发。
+
+## 带账户的站点看 Workers {#带账户的站点看-workers}
+
+一旦你的站进化到像 XP Studio AI 这样——既有上百页静态文章，又有登录注册、云端收藏、学习进度同步与管理员控制——纯静态托管立刻就够不着了，必须上 **Cloudflare Workers Static Assets + D1**。
+
+打开咱们项目的 `wrangler.jsonc` 文件，核心秘密其实全写在这两段配置里：
+1. **静态资产入口与路由优先级（`assets` 与 `run_worker_first`）**：告诉 Cloudflare 先把 `docs/.vitepress/dist/` 作为静态资源直接下发，但遇到 `/api/*` 开头的地址时，**优先交由 Worker 代码拦截执行**，千万别让静态页面兜底规则把 API 请求咽下去！
+2. **D1 数据库绑定（`d1_databases`）**：把线上的云数据库标识和代码里的 `DB` 绑定名连起来；在自己电脑本地调试时，只需在终端按顺序运行建表迁移和本地 Worker 预览：
 
 ```bash
-git status --short --branch
+# 1. 给本地隔离的小测试库建好最新数据表结构
+npm run db:migrate:local
+
+# 2. 打包静态页面并启动带 Worker + D1 能力的本地预览（8789 端口）
+npm run docs:build && npm run cf:dev -- --local
+```
+
+验证数据库通不通，不用猜，直接对本地测试库敲一条无害探路 SQL：
+
+| 检查动作 | 看什么结果才算通 | 这说明什么 |
+| --- | --- | --- |
+| `SELECT 1 AS ok;`（本地或远程 D1 查询） | 返回一行 `ok: 1` | D1 数据库链路与凭据正常 |
+| 打开 `http://127.0.0.1:8789/api/health` | 返回 `200` 与正常 JSON 状态 | Worker 后端路由接管成功，未跌落到静态 404 |
+
+## 亲手复现那场经典的「404 乌龙」，听懂浏览器的报错 {#听懂浏览器的报错}
+
+嘴上说十遍“静态预览没后端”，不如亲自打开浏览器 **Network（网络）** 面板拍四张现场对比照。你在自己电脑上同时观察 `4188`（纯静态 `docs:preview`）和 `8789`（完整 `cf:dev`），立刻豁然开朗：
+
+### 左手边：在 4188 纯静态预览里访问 `/api/health`
+
+因为 `docs:preview` 眼里根本没有 `worker/` 目录，它收到 `/api/health` 后，满磁盘翻找一个叫 `dist/api/health.html` 的文件——找不着，老老实实甩给你一个 **HTTP 404**，响应体还塞了一张美化过的网页“404 Not Found”页面！
+
+<figure class="xp-field">
+  <a href="/images/field/eng-h-static.png" target="_blank" rel="noopener" aria-label="打开原图，4188 静态预览请求 /api/health 返回 404"><img src="/images/field/eng-h-static.png" width="1320" height="720" alt="4188 静态预览请求 /api/health 返回 404" loading="lazy" decoding="async" /></a>
+  <figcaption>对照现场 1 · 纯静态预览服务中请求 /api/health，Network 状态直接变红报 404。</figcaption>
+</figure>
+
+<figure class="xp-field">
+  <a href="/images/field/eng-r-static.png" target="_blank" rel="noopener" aria-label="打开原图，4188 静态预览 /api/health 的 Response 是静态 HTML 页面而非 JSON"><img src="/images/field/eng-r-static.png" width="1320" height="720" alt="4188 静态预览 /api/health 的 Response 是静态 HTML 页面而非 JSON" loading="lazy" decoding="async" /></a>
+  <figcaption>对照现场 2 · 切到 Response 标签一看究竟，服务器塞回来的是整套 HTML 报错页，而不是后端 JSON！前端拿它当 JSON 解析当场崩溃。</figcaption>
+</figure>
+
+### 右手边：切到 8789 本地 Worker 环境访问同一地址
+
+到了启动完整的 `8789` 端口，请求 `/api/health` 直接被 Workers 路由稳稳截住、检查完数据库连通性，干净利落返回 **`200`** 和轻巧的 JSON 数据！
+
+<figure class="xp-field">
+  <a href="/images/field/eng-h-worker.png" target="_blank" rel="noopener" aria-label="打开原图，8789 Worker 环境请求 /api/health 返回 200"><img src="/images/field/eng-h-worker.png" width="1320" height="720" alt="8789 Worker 环境请求 /api/health 返回 200" loading="lazy" decoding="async" /></a>
+  <figcaption>对照现场 3 · 在 cf:dev 8789 端口访问同一个 /api/health，请求标绿返回 200 OK。</figcaption>
+</figure>
+
+<figure class="xp-field">
+  <a href="/images/field/eng-r-worker.png" target="_blank" rel="noopener" aria-label="打开原图，8789 Worker /api/health 返回正常 JSON 数据"><img src="/images/field/eng-r-worker.png" width="1320" height="720" alt="8789 Worker /api/health 返回正常 JSON 数据" loading="lazy" decoding="async" /></a>
+  <figcaption>对照现场 4 · 点开 Response 面板，清清楚楚拿回后端接口返回的 JSON 结构，这才是混合架构该有的正确心跳。</figcaption>
+</figure>
+
+> **顺手拆一颗常见迷雾弹：别被 `favicon.ico` 吓一跳！**
+> 每次开着 Network 面板刷新，你会发现浏览器常常顺手向根路径讨一次 `favicon.ico` 小图标。哪怕那个小图标返回了红色 404，只要你配了其它网页图标或者只是在本地测试，它压根不影响任何功能执行——查故障时盯紧真正发请求的 `/api/...` 或正文资源即可，别在 `favicon.ico` 上浪费半小时！
+
+## 推送代码前先跑两步自检
+
+准备把本地修改推上 GitHub 触发发布之前，先别急着点 Commit，过一遍这两步命令行检查能拦住九成的线上故障：
+
+```bash
+# 确认没有把 .dev.vars 或临时大包混入工作区
+git status
+
+# 确认静态站点能完整编译通过，不报死链或模板语法错
 npm run docs:build
-npm run docs:preview
 ```
 
-打开终端打印的本机地址。先点进一篇文章，再用浏览器刷新这篇文章。要是从首页能点进去，刷新却报错，要查的是子路径和托管端的 HTML 解析规则。
-
-**这一步只证明静态部分能读。** 如果仓库像本站一样已有 Worker，另外打开一个终端，在隔离的本地测试环境里启动它。
-
-```bash
-npm run cf:dev -- --local
-```
-
-`--local` 让 Wrangler 不连接远程绑定，但应用代码仍可能向外发请求。发信和第三方调用要另行隔离，别只看命令里的 local。
-
-含 D1 的项目测试业务功能前要先准备好本地表。本站的 `npm run db:migrate:local` 只用于本地，运行前仍要核对测试库和现有数据。练习用静态站无需照抄这部分。
-
-## 实拍一次最容易误判的 404
-
-先把「网站坏了」这句话拆成两个能在地址栏里验证的问题。一个问它能不能把番茄钟文章交给我，另一个问它能不能执行一条很小的数据库查询。
-
-下面是同一份构建产物在本机的两种打开方式。静态预览这次用 `4188`，Worker 用 `8789`。换到你的电脑，以终端实际显示的端口为准。复制路径时只取端口后面的部分。
-
-| 要打开的路径 | 静态预览 | 本地 Worker |
-| --- | --- | --- |
-| `/kb/02-quick-start` | 200，HTML 文章 | 200，HTML 文章 |
-| `/images/field/timer.png` | 200，PNG | 200，PNG |
-| `/api/health` | 404，错误页 | 200，JSON |
-
-### 第一次，先找对那条红字
-
-打开 Chrome 开发者工具，选「网络 / Network」，让筛选条件留在「全部 / All」。在地址栏打开静态预览下的 `/api/health`，然后在网络面板的 Filter 框里填 `health`。
-
-如果你习惯只看 Fetch/XHR，这次可能看不到。直接从地址栏访问会产生一次页面导航，列表里可以显示成 document。选中这行，点「标头 / Headers」，看最上面的地址和状态。
-
-<figure class="xp-field">
-  <a href="/images/field/eng-h-static.png" target="_blank" rel="noopener" aria-label="打开原图，Chrome 网络面板中 4188 端口的 GET api/health 返回 404 Not Found"><img src="/images/field/eng-h-static.png" width="1320" height="720" alt="Chrome 网络面板中 4188 端口的 GET api/health 返回 404 Not Found" loading="lazy" decoding="async" /></a>
-  <figcaption>操作截图 · 请求到了静态预览。网址的最后一段拼对了，提供内容的服务却不处理这条接口。</figcaption>
-</figure>
-
-再切到「响应 / Response」。从正文里找 `<title>`。这里返回了知识库的 404 网页。若前端把它当 JSON 读取，控制台还可能出现关于尖括号的解析错误。别为了消掉后一条报错就把解析失败都当成空数据。
-
-<figure class="xp-field">
-  <a href="/images/field/eng-r-static.png" target="_blank" rel="noopener" aria-label="打开原图，静态预览返回 HTML，页面标题是 404 和站点名称"><img src="/images/field/eng-r-static.png" width="1320" height="720" alt="静态预览返回 HTML，页面标题是 404 和站点名称" loading="lazy" decoding="async" /></a>
-  <figcaption>操作截图 · 看见熟悉的站名很有用，它告诉你收到了哪一个站点的错误页。</figcaption>
-</figure>
-
-### 第二次，保持路径不动，只换服务
-
-这次访问 Worker 端口下的同一路径。仍然点击 `health` 那一行，往下看响应头中的 `Content-Type`。
-
-<figure class="xp-field">
-  <a href="/images/field/eng-h-worker.png" target="_blank" rel="noopener" aria-label="打开原图，本地 Worker 的 GET api/health 状态为 200，响应头为 application/json"><img src="/images/field/eng-h-worker.png" width="1320" height="720" alt="本地 Worker 的 GET api/health 状态为 200，响应头为 application/json" loading="lazy" decoding="async" /></a>
-  <figcaption>操作截图 · 把端口、状态码和响应类型连起来看。这里已经接到了能处理接口的程序。</figcaption>
-</figure>
-
-<figure class="xp-field">
-  <a href="/images/field/eng-r-worker.png" target="_blank" rel="noopener" aria-label="打开原图，本地健康接口响应里 ok 为 true，状态 healthy，数据库字段 d1-connected"><img src="/images/field/eng-r-worker.png" width="1320" height="720" alt="本地健康接口响应里 ok 为 true，状态 healthy，数据库字段 d1-connected" loading="lazy" decoding="async" /></a>
-  <figcaption>操作截图 · 这里只证明本机的健康检查通过。截图中的时间随请求改变。</figcaption>
-</figure>
-
-右上角还有红色计数。清空筛选框后，本次直接打开 Worker 接口时另有一条 `favicon.ico` 的 404。它是浏览器请求站点小图标的结果。看着一个红点就断言数据库连不上，会把排查方向带偏。
-
-### 为什么显示数据库已连接，仍然不能宣布登录成功？
-
-本站处理健康检查的代码只需要执行 `SELECT 1 AS ok`。即使登录所需的业务表尚未建全，这条简单查询也可能成功。
-
-想进一步验证，应该把下面几次测试分开记录。只用隔离的本机测试数据，别给真实用户发邮件。
-
-| 你想证明什么 | 最小检查 | 仍不能证明什么 |
-| --- | --- | --- |
-| 接口路由可达 | 健康检查返回约定的 JSON | 账户存在、能登录 |
-| 访客会话处理正常 | 新开未登录窗口，查看 `/api/auth/me` 的访客结果 | 已登录用户能同步 |
-| 测试账户能保存收藏 | 登录测试账户，添加一项，再重新读取 | 另一账户能否被正确隔离 |
-| 数据按账户区分 | 两个独立测试浏览器，各用自己的测试账户查看 | 线上环境配置正确 |
-
-若你在做纯静态读书笔记站，前两条静态文件的检查已经足以开始检查排版。别为了让一个根本没设计过的接口变绿，临时增加账户服务。
-
-[Chrome 网络面板操作](https://developer.chrome.com/docs/devtools/network) · [Workers 本机开发](https://developers.cloudflare.com/workers/local-development/) · [D1 本机开发](https://developers.cloudflare.com/d1/best-practices/local-development/)
-
-## 把源文件交给 GitHub 前
-
-新项目可在 GitHub 的 New repository 页面创建空仓库。确认可见范围，再决定谁能看到源码。已有项目直接检查当前分支和远程关联，别重复初始化。
-
-```bash
-git status --short
-git diff --stat
-git diff --cached --name-only
-```
-
-暂存清单里出现本机环境文件、数据库快照或包含账号的截图，先停下来。忽略规则不会自动移走已跟踪的文件。
-
-选定文件后逐项暂存，在独立分支提交。推送前先核对目标仓库的构建规则，有的分支会触发预览或正式发布。
-
-## 静态知识库走 Pages
-
-在 Cloudflare 控制台进入 Workers & Pages，创建应用，选择继续使用 Pages，导入已有 Git 仓库。进入构建设置后，检查 VitePress 预设和你实际的目录是否吻合。
-
-| 项目 | 本例的静态副本 | 怎么核对 |
-| --- | --- | --- |
-| 根目录 | 仓库根目录 | 能找到 package.json |
-| 构建命令 | `npm run docs:build` | 本机运行过 |
-| 输出目录 | `docs/.vitepress/dist` | 里面有 index.html 和 assets |
-| 生产分支 | 由仓库维护者指定 | 确认推送到哪条分支会影响读者 |
-
-提交部署设置会产生外部发布。先确认内容允许公开，别拿真实用户资料做第一次尝试。
-
-### 一个会让目录多出一层的填法
-
-想象现场有两张便签。一张写「从仓库根目录开始」，另一张写「交付 docs/.vitepress/dist」。拼起来刚好找到成品。
-
-现在把第一张换成「从 docs 开始」，第二张没换。按相对路径拼，就会去找 `docs/docs/.vitepress/dist`。更早一步还可能找不到根目录里的 `package.json`。
-
-在构建日志里从第一条失败信息往前读，确认当时所在的目录、实际运行的脚本、输出目录内有没有 `index.html`。这三处一致以后，再去检查域名。改域名不能让一个没生成的目录出现。
-
-GitHub 保存代码和版本，托管服务负责从某次提交生成可访问的内容。打开仓库看到最新文章，只能说明那份源码在仓库中。正式站点还要核对**实际生效的部署**使用了哪条提交。
-
-## 带账户的站点看 Workers
-
-XP Studio AI 的 `wrangler.jsonc` 同时声明了静态资源目录和 `worker/index.ts`。`run_worker_first` 让 `/api/*` 优先进入 Worker。D1 绑定给程序提供数据库，单独复制 `dist` 不会复制这些能力。
-
-若维护的是已经建好的 Worker，在 Workers & Pages 选中对应项目，依次检查 Settings、Builds 和仓库关联。配置文件的服务名称要和所选 Worker 对得上。不要为了消除报错擅自换数据库标识或域名。
-
-<ChatCompare bad-prompt="网站能开了，你帮我发布。" bad-result="只检查了首页，遗漏接口和真实部署分支。" good-prompt="只读检查构建脚本、静态目录和接口入口。列出本机可以验证的 URL，标明哪些仍需授权。不要连接生产库或发布。" good-result="先验证文章直达和刷新，再在本机检查健康接口、访客会话和测试账户的收藏回读。" />
-
-## 听懂浏览器的报错
-
-打开开发者工具的 Network，刷新页面，找到相应请求。先看状态码，再看响应类型和前几个字符。排查时不要分享 Cookie 或完整请求头。
-
-- **接口 200，内容以 HTML 开头。** 可能回到了应用首页。检查是否误用了静态预览地址，再查路由优先级。
-- **静态资源 404。** 核对构建目录、部署根目录和站点基础路径，别先去改数据库。
-- **健康检查异常。** 看本地迁移是否应用、绑定名是否匹配。没有确认前不要操作远程数据库。
-- **样式还是旧的。** 对照部署记录的提交编号，再核对浏览器请求的资源文件，区分构建版本和缓存。
-
-```text
-给我一份发布前核对单。只读，不推送、不部署、不修改任何云端配置。
-分开写静态页面、接口、会话和数据读写。
-每项写清本机测试路径、预期现象、失败时首先查看的位置。
-没有实际运行过的项目请写“未测”。
-```
-
-[回到本地构建](/kb/deploy-build-local) · [继续了解域名](/kb/deploy-domain-ops)
-
-::: details 官方文档 · 2026-12-26 核对
-[Pages 与 VitePress](https://developers.cloudflare.com/pages/framework-guides/deploy-a-vitepress-site/) · [Workers 静态资源](https://developers.cloudflare.com/workers/static-assets/) · [已有 Worker 连接 Git](https://developers.cloudflare.com/workers/ci-cd/builds/) · [Wrangler 配置](https://developers.cloudflare.com/workers/wrangler/configuration/)
+::: details 线上部署与数据库迁移的两条高压线
+1. **代码推送不等于自动改库**：哪怕代码成功上线，只要加了新的数据表迁移（例如 `0002_*.sql`），也必须单独、且经过确认后用正式命令执行迁移，绝不能漏掉库结构更新直接把依赖新字段的代码放上去。
+2. **线上 Secrets 独立存放**：`RESEND_API_KEY`、`TURNSTILE_SECRET_KEY`、`ADMIN_EMAILS` 这些私密变量只在 Cloudflare 安全控制台或 `wrangler secret put` 管理，绝不允许出现在 GitHub 仓库的 `wrangler.jsonc` 明文配置里！
 :::
+
+**延伸阅读**：[域名绑定、HTTPS 重定向与安全回退实战](/kb/deploy-domain-ops) ｜ [环境变量隔离：为什么前端藏不住密码](/kb/skill-security-env)
+
+<details>
+<summary>参考来源（核验日期：2026-12-25）</summary>
+
+* Cloudflare Workers Static Assets 官方文档：https://developers.cloudflare.com/workers/static-assets/
+* Cloudflare D1 Serverless SQL 官方文档：https://developers.cloudflare.com/d1/
+* Cloudflare Wrangler CLI 配置与部署参考：https://developers.cloudflare.com/workers/wrangler/
+
+</details>
