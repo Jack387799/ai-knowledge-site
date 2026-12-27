@@ -49,7 +49,7 @@ const writingCompare = {
   :good-result="writingCompare.goodResult"
 />
 
-## 一段话改四遍，最该留的是那个「漏」字
+## 一段话改四遍，最该留的是那个「漏」字 {#revision}
 
 打开[提示词广场的改稿模板](/prompts/square?prompt=wr-01)，在「粘贴初稿」里填下面两句。它们是一份练习笔记，先别把前面的分析一起贴进去。
 

@@ -21,6 +21,42 @@
 
 不要在整个页面上强制隐藏溢出。那样虽然看不到横向滚动条，也可能把最后一列一起藏起来。
 
+## 真正撑破屏幕的，是一串没有空格的字
+
+<a href="/practice/profile.html" target="_blank" rel="noopener">打开手机简介卡</a>。在 390 像素宽的视口，勾选「复现旧样式的溢出」。先别看代码，顺着邮箱往右读。读到末尾时，手指得向左推一下。
+
+<figure class="xp-field">
+  <a href="/images/field/profile-overflow.png" target="_blank" rel="noopener" aria-label="打开原图，复现旧样式，邮箱越过卡片右边界，视口 390 而页面宽 489"><img src="/images/field/profile-overflow.png" width="585" height="810" alt="复现旧样式，邮箱越过卡片右边界，视口 390 而页面宽 489" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 这是故意打开的故障开关。本次浏览器里多出了 99 像素，换字体后数值可能不同。</figcaption>
+</figure>
+
+取消勾选，观察末尾的 `.invalid`。邮箱分成两行以后，下面的链接自然往下移动了。这里有个取舍，宁可让卡片高一行，也要把地址留全。
+
+<figure class="xp-field">
+  <a href="/images/field/profile.png" target="_blank" rel="noopener" aria-label="打开原图，关闭故障开关后，390 宽度能显示完整邮箱及所有入口"><img src="/images/field/profile.png" width="585" height="665" alt="关闭故障开关后，390 宽度能显示完整邮箱及所有入口" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 前后用的是同一行文字，仍然可以选中、复制和查阅。</figcaption>
+</figure>
+
+### 为什么「已经没有滚动条」还不算完成？
+
+假设你给最外层加了一句 `overflow-x: hidden`。滑不动了，邮箱最后几个字母也不见了。若收件人多抄错一个字符，整张卡片最重要的联系方式就没用。
+
+请给自己出一道更严格的验收题。把邮箱临时换成两倍长度，再恢复成最短的 `a@example.invalid`。长的读得完整，短的不会强制断行，三个链接按 Tab 时都有完整的焦点轮廓，才说明你真的修好了约束。
+
+```css
+/* 头像保持尺寸，右栏允许收缩，长串文字需要时换行。 */
+.avatar { flex: none; }
+.info { min-width: 0; overflow-wrap: anywhere; }
+```
+
+实际练习里头像是 `header` 下的 `b` 元素。上面的 `.avatar` 是给你移植到自己项目用的类名。别改了一个根本不存在的选择器，再用更多 CSS 去覆盖它。
+
+### 还有一条容易漏掉的规则
+
+文章里的长表格、长命令，有时值得留在一整行里。此时可以让表格或代码块自己左右滚动。用一根手指从表格中间向左划，再到正文空白处划一次，只有第一处应该能移动。
+
+把同一页切成深色再试。注意遮罩下的提示字、未选中按钮和链接焦点。样式看起来很统一，若错误提示最先消失，用户只好反复点保存。
+
 ## 让视觉层次更容易检查
 
 <FlowSteps :steps="[

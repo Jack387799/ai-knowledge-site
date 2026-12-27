@@ -4,7 +4,7 @@
 
 用刚做好的 [五秒番茄钟](/kb/02-quick-start) 当试卷。复制一个练习文件夹，里面只放 `index.html`，不要把私人项目拿来试权限。
 
-## 先别看代码，抓一次现行
+## 先别看代码，抓一次现行 {#two-buttons}
 
 <a href="/practice/two-resets.html" target="_blank" rel="noopener">打开出错的五秒钟</a>。你会看到「开始、重置、重置」。现在猜一猜，如果只能改一处，你会改哪个？
 
@@ -118,7 +118,7 @@ document.querySelector('#reset').onclick = () => {
 报告分开写实际运行的检查和建议用户补做的检查。
 ```
 
-- [Cursor 项目规则](https://cursor.com/docs/context/rules)可用 `.cursor/rules/` 下的 `.mdc` 文件。先看规则适用范围，别把任意 Markdown 文件丢进去就以为生效。
+- [Cursor 项目规则](https://cursor.com/docs/context/rules)在本次核对时以 Grok Build 名称展示。Agents Window 可用 `.cursor/rules/` 下的 `.mdc` 文件。先看规则适用范围，别把任意 Markdown 文件丢进去就以为生效。
 - [Codex 的 AGENTS.md](https://developers.openai.com/codex/guides/agents-md/) 从项目根向工作目录读取。子目录有补充说明时，一并核对。
 - [Claude Code 的项目记忆](https://code.claude.com/docs/en/memory)可以从根目录 `CLAUDE.md` 开始。
 - [TRAE IDE 的规则](https://docs.trae.cn/ide/rules)用项目里的 `.trae/rules/`。先核对自己使用的产品入口。

@@ -30,6 +30,66 @@ const codingCompare = {
 
 如果仅在第二行出错，先查定时器清理顺序。如果四行全错，先查模式选中后读取的默认时长。一次只验证一种解释。
 
+## 跟着屏幕上的三秒钟找那行漏掉的代码 {#switch-modes}
+
+<a href="/practice/intervals.html" target="_blank" rel="noopener">打开专注和休息的双模式版本</a>。点「开始」，等还剩四秒就切到休息。正常情况下，数字跳到三秒，下面一行显示「等待开始」。刻意把手从鼠标拿开，等两秒。
+
+<figure class="xp-field">
+  <a href="/images/field/break-mode.png" target="_blank" rel="noopener" aria-label="打开原图，切换到休息后停在 00:03，下方显示等待开始"><img src="/images/field/break-mode.png" width="585" height="590" alt="切换到休息后停在 00:03，下方显示等待开始" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 从正在计时的专注切过来，旧的倒计时没有追上来。</figcaption>
+</figure>
+
+现在有一个很容易漏掉的反例。专注也可以暂停在三秒，休息刚开始也是三秒。若只写「屏幕显示三秒即通过」，连模式都没切的程序也能交差。至少要同时看模式、数字、运行状态和次数。
+
+### 第一次修改，交代时间由谁保管
+
+<a href="/practice/intervals.html" download="intervals.html">下载可运行文件</a>，在编辑器里找 `duration`。原来只有一个五千毫秒。现在同一个模式名，能找到自己的初始时长。
+
+```js
+const duration = { focus: 5000, rest: 3000 }
+let mode = 'focus'
+let left = duration[mode]
+```
+
+`duration` 像印在规则纸上的时间，`left` 是这一轮还剩多少。暂停改变的是剩余量。若它顺便改了规则，下一轮就会从上次没走完的两秒开始。
+
+### 第二次修改，先让旧回调退场
+
+```js
+el('switch').onclick = () => {
+  stop()
+  mode = mode === 'focus' ? 'rest' : 'focus'
+  left = duration[mode]
+  paint()
+}
+```
+
+为什么不能直接换标题？上一次开始时已经计算好一个结束时刻。旧回调再执行一次，又会照着旧结束时刻写入剩余时间。看到「三秒闪了一下又跳回四秒」，优先检查 `stop()` 有没有走到。
+
+### 第三次修改，别把休息算成工作
+
+先让三秒休息自然走完，次数应保持为零。切回专注，再让它从五走到零。盯着次数多等一会儿，如果它还在增加，说明「到零」被反复记账。
+
+<figure class="xp-field">
+  <a href="/images/field/focus-count.png" target="_blank" rel="noopener" aria-label="打开原图，五秒专注自然结束后，数字归零，完成专注一次"><img src="/images/field/focus-count.png" width="585" height="590" alt="五秒专注自然结束后，数字归零，完成专注一次" loading="lazy" decoding="async" /></a>
+  <figcaption>操作截图 · 先完成一次休息，再完成一次专注。预期只记一次。</figcaption>
+</figure>
+
+```js
+if (!left) {
+  stop()
+  if (mode === 'focus') completed++
+}
+```
+
+把计数放在刚结束的那个分支里。绘制函数每次刷新都会被调用，它只负责把当前次数放到屏幕上。把加一写进绘制函数，点个重置都可能变成「又完成了一次」。
+
+### 最后一次，只让别人试，不给操作说明
+
+请同学「完成一轮专注，休息一下，再准备下一轮，先不要开始」。你期待看到专注、五秒、等待开始、次数一。对方若点了重置还留在休息页，先问他以为重置会做什么。
+
+这份练习只记本页次数。刷新页面后归零是已经写明的选择。想练持久化，去[学习计划练习](/kb/project-ddl-planner)，把「任务已完成」与「一次计时结束」分开保存。
+
 ## 先看懂网页/小工具的“三层结构”
 
 不管做一个多简单的应用，拆开看无非就 3 层：
