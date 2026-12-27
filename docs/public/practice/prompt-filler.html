@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>同一个空，只填一遍 · XP Studio 练习</title>
+<style>
+* { box-sizing:border-box }
+:root {
+  color-scheme:light dark;
+  --ink:#172f43; --muted:#47596b; --brand:#075f59; --accent:#1d4ed8;
+  --paper:#fff; --canvas:#f4f7fa; --tint:#e3f4ee; --line:#d0dae1; --warning:#a03816;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --ink:#eff7fa; --muted:#bfced7; --brand:#87e5cd; --accent:#a7cbff;
+    --paper:#172533; --canvas:#0f1a26; --tint:#1c403e; --line:#47596b; --warning:#ffb79d;
+  }
+}
+body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.6 system-ui,sans-serif }
+main { margin:auto; max-width:680px; padding:28px 20px; overflow-wrap:anywhere }
+header { font-size:13px; color:var(--brand); font-weight:bold; letter-spacing:1.2px }
+h1 { margin:5px 0; font:700 clamp(24px,6vw,32px)/1.35 serif }
+h2 { margin:0; font-size:19px }
+p { margin:5px 0 }
+section { background:var(--paper); border:1px solid var(--line); border-radius:17px; margin:16px 0; padding:18px }
+small, .muted { color:var(--muted); font-size:14px }
+label { font-weight:550; display:block; font-size:15px }
+input,textarea,select,button { font:inherit; color:inherit; min-width:0; max-width:100%; accent-color:var(--brand) }
+input,textarea,select {
+  background:var(--paper); border:1px solid var(--line); border-radius:9px;
+  width:100%; padding:9px; margin:4px 0 12px; min-height:44px;
+}
+textarea { display:block; resize:vertical }
+button,a {
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  border:0; padding:8px 14px; border-radius:9px; background:var(--tint); color:var(--brand);
+  font-size:15px; text-decoration:none; font-weight:650;
+}
+button.primary,a[aria-current] { background:#1d4ed8; color:white }
+button:disabled { cursor:default; background:var(--canvas); color:var(--muted) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.row,.line { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.line { justify-content:space-between; border-top:1px solid var(--line); padding:12px 0 }
+.line:last-child { padding-bottom:0 }
+.line:first-child { border:0; padding-top:0 }
+.grow { flex:1; min-width:110px }
+output { white-space:pre-wrap; display:block; margin:10px 0; border-radius:10px; padding:13px; background:var(--tint); color:var(--brand) }
+input[type=checkbox] { width:21px; min-height:21px; height:21px; margin:0 9px 0 0; flex:none }
+.check { display:flex; align-items:center; min-height:44px; cursor:pointer }
+input[type=range] { padding:0; margin:0 }
+.warn { color:var(--warning) }
+progress { display:block; width:100%; accent-color:var(--brand) }
+#status { margin-top:6px; color:var(--warning); font-weight:600 }
+@media(max-width:480px){main{padding:20px 14px} section{padding:15px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>XP STUDIO　/　模板工作台</header>
+<h1>同一个空，只填一遍</h1>
+<p class="muted">修改原文后，重名字段会保留输入。字段内容中的括号会照原样保留。</p>
+<section>
+  <label>原始模板<textarea id="source" rows="3" maxlength="1500">向【对象】解释【主题】，再举一个【主题】的例子。</textarea></label>
+  <div id="fields"></div>
+  <p id="count" class="muted"></p>
+  <output id="result"></output>
+  <button id="copy" class="primary">复制成品</button>
+</section>
+<div role="status" id="status"></div>
+<small>练习示例 · 不上传数据，不调用外部模型。</small>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+function message(text) { $('status').textContent = text }
+
+function node(tag, text, cls='') {
+  const el = document.createElement(tag)
+  el.className = cls
+  el.textContent = text
+  return el
+}
+
+async function copyText() {
+  const target = $('result')
+  try {
+    await navigator.clipboard.writeText(target.textContent)
+    message('已复制，请粘贴后核对。')
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(target)
+    const selection = getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    message('请手动复制选中的文字。')
+  }
+}
+$('copy').onclick = copyText
+
+const pattern = /【([^【】\n]+)】/g
+const values = new Map()
+function update() {
+  message('')
+  const missing = [...values.values()].filter(text => !text.trim()).length
+  $('count').textContent = values.size+' 个不同字段，剩余 '+missing+' 项'
+  const raw = $('source').value
+  const malformed = /[【】]/.test(raw.replace(pattern,'')) || [...raw.matchAll(pattern)].some(m => !m[1].trim())
+  $('copy').disabled = !raw.trim() || !!missing || malformed
+  $('result').textContent = raw.replace(pattern, (original, key) => {
+    const text = values.get(key.trim())
+    return text && text.trim() ? text : original
+  })
+  if (malformed) message('请检查空字段名或没有成对的【】。')
+}
+function rebuild() {
+  const before = new Map(values)
+  values.clear()
+  $('fields').replaceChildren()
+  for(const m of $('source').value.matchAll(pattern)) {
+    const name = m[1].trim()
+    if(!name || values.has(name)) continue
+    const field = document.createElement('input')
+    field.maxLength = 200
+    field.value = before.get(name) || ''
+    values.set(name,field.value)
+    field.oninput = () => { values.set(name,field.value); update() }
+    const label = node('label',name)
+    label.append(field)
+    $('fields').append(label)
+  }
+  update()
+}
+$('source').oninput = rebuild
+rebuild()
+</script>
+</body>
+</html>

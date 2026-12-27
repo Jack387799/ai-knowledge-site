@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>三张课表查教室 · 检索实验</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#f7f4ea; font:16px/1.65 system-ui; color:#172e39 }
+main { max-width:690px; padding:24px; margin:auto }
+h1 { font:700 26px/1.4 serif; margin:6px 0 18px }
+small { color:#395469; font-weight:600 }
+label { display:inline-flex; min-height:42px; align-items:center; gap:6px; margin-right:14px }
+select { font:inherit; color:inherit; background:white; min-height:42px; padding:4px 8px; border-radius:9px; border:1px solid #7a8e94 }
+input { width:19px; height:19px; accent-color:#006850 }
+ol { padding:0; margin:12px 0; list-style:none; display:grid; gap:7px }
+li { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; padding:10px 14px; background:#fff; border-radius:9px; border-left:5px solid #147456 }
+li.off { color:#625c53; background:#ede9df; border-color:#b5aa9a }
+li b { min-width:66px }
+li span { margin-left:auto; font-size:14px }
+output { display:block; padding:14px 16px; margin:14px 0; border-radius:10px; background:#104d43; color:white; font-weight:bold }
+</style>
+<main>
+<small>XP STUDIO　 /　资料检索实验</small>
+<h1>青松班的写作课，去哪间教室？</h1>
+<label>查询<select id="week"><option value="3">第 3 周</option><option value="6" selected>第 6 周</option><option value="9">第 9 周</option></select></label>
+<label><input type="checkbox" id="group">核对班级</label>
+<label><input type="checkbox" id="period">核对周次</label>
+<ol id="sources"></ol>
+<output id="answer" aria-live="polite"></output>
+<small>固定样本 · 所有行都是写作课。这里用条件过滤演示检索，不调用模型。</small>
+</main>
+<script>
+const rows = [
+  ['甲','青松班',1,4,'A101'],
+  ['乙','青松班',5,8,'B202'],
+  ['丙','白杨班',5,8,'C303']
+]
+function show() {
+  const week = Number(document.querySelector('#week').value)
+  const group = document.querySelector('#group').checked
+  const period = document.querySelector('#period').checked
+  const list = document.querySelector('#sources')
+  list.replaceChildren()
+  const found = []
+  for (const [ref, name, start, end, room] of rows) {
+    const reason = group && name !== '青松班' ? '班级不符' :
+      period && (week < start || week > end) ? '周次不符' : ''
+    const li = document.createElement('li')
+    li.classList.toggle('off', !!reason)
+    const b = document.createElement('b')
+    b.textContent = ref + ' · ' + room
+    const label = document.createElement('span')
+    label.textContent = reason || '保留'
+    li.append(b, name + '　' + start + '–' + end + ' 周', label)
+    list.append(li)
+    if (!reason) found.push(ref + ' · ' + room)
+  }
+  document.querySelector('#answer').textContent =
+    !found.length ? '资料没有覆盖这个周次，请补课表。' :
+    found.length > 1 ? '留下 ' + found.length + ' 条记录，不能唯一确定教室。' :
+    !group || !period ? '只剩一条，仍需核对班级和周次。' : '依据 ' + found[0] + '，第 ' + week + ' 周可按这份课表上课。'
+}
+document.onchange = show
+show()
+</script>
+</html>

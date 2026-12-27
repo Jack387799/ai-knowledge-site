@@ -3,7 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vitepress'
 import {
   apiRequest,
-  getLocalPendingMergeCount,
+  readLocalExtraFavorites,
+  readLocalPromptIds,
   isHistoryRecordingEnabled,
   readLocalHistory,
   readLocalProgress,
@@ -45,6 +46,8 @@ const profileStats = ref({
 
 const editName = ref('')
 const deletePassword = ref('')
+const loading = ref(true)
+const dataError = ref(false)
 const toast = ref('')
 const pendingLocalCount = ref(0)
 
@@ -101,20 +104,30 @@ const reviewList = computed(() => {
 })
 
 async function loadAccountData() {
+  loading.value = true
+  dataError.value = false
   historyEnabled.value = isHistoryRecordingEnabled()
-  pendingLocalCount.value = getLocalPendingMergeCount()
 
-  const u = await refreshSession(true)
+  const u = await refreshSession()
   if (!u) {
+    loading.value = false
     historyItems.value = readLocalHistory()
     return
   }
 
+  // A successful sign-in may already have merged these local backups.
+  const synced = new Set(cloudFavorites.value.map(f => f.resource_type + ':' + f.resource_id))
+  pendingLocalCount.value =
+    readLocalPromptIds().filter(id => !synced.has('prompt:' + id)).length +
+    readLocalExtraFavorites().filter(f => !synced.has(f.resource_type + ':' + f.resource_id)).length +
+    Object.keys(readLocalProgress()).filter(id => !cloudProgress.value[id]).length
   editName.value = u.displayName
   const [profRes, histRes] = await Promise.all([
     apiRequest<{ stats: typeof profileStats.value }>('/api/user/profile'),
     apiRequest<{ items: HistoryRecord[] }>('/api/history')
   ])
+  dataError.value = !profRes.ok || !histRes.ok
+  loading.value = false
   if (profRes.ok) profileStats.value = profRes.data.stats
   if (histRes.ok) historyItems.value = histRes.data.items
 }
@@ -139,7 +152,8 @@ async function removeFavorite(item: FavoriteRecord) {
 
 async function deleteHistoryItem(articleId: string) {
   if (user.value) {
-    await apiRequest(`/api/history/${encodeURIComponent(articleId)}`, { method: 'DELETE' })
+    const res = await apiRequest(`/api/history/${encodeURIComponent(articleId)}`, { method: 'DELETE' })
+    if (!res.ok) return showToast(res.message)
   }
   const next = historyItems.value.filter((h) => h.article_id !== articleId)
   historyItems.value = next
@@ -149,7 +163,8 @@ async function deleteHistoryItem(articleId: string) {
 
 async function clearAllHistory() {
   if (user.value) {
-    await apiRequest('/api/history', { method: 'DELETE' })
+    const res = await apiRequest('/api/history', { method: 'DELETE' })
+    if (!res.ok) return showToast(res.message)
   }
   historyItems.value = []
   writeLocalHistory([])
@@ -219,15 +234,18 @@ onMounted(() => {
 
 <template>
   <div class="xp-account-shell">
-    <div v-if="authLoaded && !user" class="xp-guest-box">
+    <div v-if="loading" role="status" class="xp-empty">正在读取学习记录…</div>
+    <div v-else-if="dataError" role="alert" class="xp-empty">学习记录加载不完整。<button @click="loadAccountData">重试</button></div>
+    <div v-else-if="authLoaded && !user" class="xp-guest-box">
       <h1>个人学习中心</h1>
       <p>
         当前为未登录浏览模式：你依然可以免费学习所有文章、体验数学实验室、并在本机浏览器记录收藏和学习进度。
-        登录后可将全部数据同步到云端账户。
+        登录后可合并本机收藏和学习进度。
       </p>
       <div class="xp-guest-actions">
         <a class="xp-btn-primary" href="/account/login">登录 / 注册云端同步</a>
         <a class="xp-btn-ghost" href="/kb/">继续免费学习</a>
+        <a class="xp-btn-ghost" href="/edu/study-planner">我的学习计划</a>
       </div>
 
       <h2 style="margin-top: 28px;">本机学习路线进度预览</h2>
@@ -238,7 +256,7 @@ onMounted(() => {
             <span>{{ p.done }}/{{ p.total }} 篇（{{ p.pct }}%）</span>
           </div>
           <div class="xp-bar-track"><div class="xp-bar-fill" :style="{ width: p.pct + '%' }" /></div>
-          <a class="xp-path-next" :href="p.nextItem.url">继续：{{ p.nextItem.title }} →</a>
+          <a class="xp-path-next" :href="p.nextItem.url">{{ p.done === p.total ? '重新阅读' : '继续' }}：{{ p.nextItem.title }} →</a>
         </div>
       </div>
     </div>
@@ -355,7 +373,7 @@ onMounted(() => {
               </div>
               <p class="xp-path-goal">{{ p.goal }}</p>
               <div class="xp-bar-track"><div class="xp-bar-fill" :style="{ width: p.pct + '%' }" /></div>
-              <a class="xp-path-next" :href="p.nextItem.url">继续下一篇：{{ p.nextItem.title }} →</a>
+              <a class="xp-path-next" :href="p.nextItem.url">{{ p.done === p.total ? '重新阅读' : '继续下一篇' }}：{{ p.nextItem.title }} →</a>
             </div>
           </div>
         </section>
@@ -458,7 +476,19 @@ onMounted(() => {
 .xp-inline-form { display: flex; gap: 10px; flex-wrap: wrap; }
 .danger-zone { border-color: #fecaca; }
 @media (max-width: 820px) {
-  .xp-account-grid { grid-template-columns: 1fr; }
+  .xp-account-grid { grid-template-columns: minmax(0, 1fr); gap:14px; }
+  .xp-account-nav { grid-template-columns: repeat(2,minmax(0,1fr)); gap:4px; padding:12px; }
+  .xp-account-nav .xp-user-brief { grid-column:1/-1; }
+  .xp-user-brief span { max-width:230px; white-space:nowrap; }
+  .xp-account-nav .xp-side-btn { padding:6px 8px; }
+  .xp-account-nav .xp-side-links { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; }
+  .xp-side-links a { display:inline-flex; align-items:center; min-height:42px; }
+  .xp-side-links .xp-side-logout { margin-left:auto; }
+  .xp-account-main { padding:16px; }
+  .xp-guest-box { padding:18px; }
+  .xp-guest-box h1, .xp-account-main h1 { font-size:22px; line-height:1.45; }
+  .xp-guest-box h2 { font-size:18px; }
+  .xp-guest-box p { margin:12px 0; color:var(--xp-text-2); line-height:1.75; }
   .xp-stat-grid { grid-template-columns: repeat(2, 1fr); }
   .xp-paths-grid { grid-template-columns: 1fr; }
 }

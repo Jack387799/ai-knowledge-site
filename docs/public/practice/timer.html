@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>五秒钟实验</title>
+<style>
+  body { text-align:center; padding:15vh 0; font-family:system-ui }
+  output { display:block; font-size:4rem; font-variant-numeric:tabular-nums }
+  button { padding:12px 20px; font-size:1rem }
+</style>
+<output>00:05</output>
+<button id="start">开始</button>
+<button id="pause">暂停</button>
+<button id="reset">重置</button>
+<script>
+  const duration = 5000
+  const screenTime = document.querySelector('output')
+  const startButton = document.querySelector('#start')
+  let left = duration, end = 0, timer = null
+  const two = n => String(n).padStart(2, '0')
+  function paint() {
+    const s = Math.ceil(left / 1000)
+    screenTime.textContent = two(Math.floor(s / 60)) + ':' + two(s % 60)
+  }
+  function stop() {
+    clearInterval(timer)
+    timer = null
+    startButton.disabled = false
+  }
+  function tick() {
+    left = Math.max(0, end - Date.now())
+    paint()
+    if (!left) stop()
+  }
+  startButton.onclick = () => {
+    if (timer !== null) return
+    if (!left) left = duration
+    end = Date.now() + left
+    startButton.disabled = true
+    timer = setInterval(tick, 100)
+    paint()
+  }
+  document.querySelector('#pause').onclick = () => {
+    if (timer !== null) tick()
+    stop()
+  }
+  document.querySelector('#reset').onclick = () => {
+    stop()
+    left = duration
+    paint()
+  }
+  paint()
+</script>
+</html>

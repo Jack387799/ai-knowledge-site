@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>五秒专注，三秒休息 · XP Studio 练习</title>
+<style>
+  :root { color-scheme: light dark; --ink:#153936; --bg:#f9f4e6; --paper:#fffefa; --accent:#0b655d; --tint:#dfefe8 }
+  @media (prefers-color-scheme:dark) {
+    :root { --ink:#e1f4ef; --bg:#12232b; --paper:#172f36; --accent:#8ddfc8; --tint:#214942 }
+  }
+  body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.6 system-ui,sans-serif }
+  main { max-width:420px; margin:6vh auto; padding:16px }
+  header { display:flex; align-items:center; justify-content:space-between; gap:8px }
+  h1 { font-size:21px; margin:0 }
+  section { margin:16px auto; padding:24px 16px; background:var(--paper); border-radius:24px; text-align:center }
+  #clock { font-size:clamp(50px,16vw,82px); font-weight:600; font-variant-numeric:tabular-nums; line-height:1.35; display:block }
+  #state { margin:8px 0 22px; color:var(--accent); font-weight:600 }
+  button { font:inherit; font-weight:600; cursor:pointer; min-height:46px; padding:6px 14px; border-radius:12px; border:0; color:var(--ink); background:var(--tint) }
+  #start { background:var(--accent); color:var(--paper) }
+  button:disabled { opacity:.6; cursor:default }
+  nav { display:flex; flex-wrap:wrap; justify-content:center; gap:10px }
+  footer { font-size:15px }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="mode">专注</h1>
+    <button id="switch">切到休息</button>
+  </header>
+  <section>
+    <output id="clock">00:05</output>
+    <p id="state" role="status"></p>
+    <nav aria-label="计时操作">
+      <button id="start">开始</button>
+      <button id="pause">暂停</button>
+      <button id="reset">重置</button>
+    </nav>
+  </section>
+  <footer>本页完成专注 <strong id="count">0</strong> 次。只有专注自然归零才计数。切换模式会停止这一轮，刷新清空次数。</footer>
+</main>
+<script>
+  const el = id => document.getElementById(id)
+  const duration = { focus: 5000, rest: 3000 }
+  let mode = 'focus'
+  let left = duration[mode]
+  let end = 0
+  let timer = null
+  let completed = 0
+
+  function paint() {
+    const running = timer !== null
+    const paused = !running && left > 0 && left < duration[mode]
+    el('mode').textContent = mode === 'focus' ? '专注' : '休息'
+    el('switch').textContent = mode === 'focus' ? '切到休息' : '切到专注'
+    el('clock').textContent = '00:' + String(Math.ceil(left / 1000)).padStart(2, '0')
+    el('state').textContent = running ? '计时中' : !left ? '本轮结束' : paused ? '已暂停' : '等待开始'
+    el('count').textContent = completed
+    el('start').textContent = paused ? '继续' : '开始'
+    el('start').disabled = running
+    el('pause').disabled = !running
+  }
+
+  function stop() {
+    clearInterval(timer)
+    timer = null
+  }
+  function tick() {
+    if (timer === null) return
+    left = Math.max(0, end - Date.now())
+    if (!left) {
+      stop()
+      if (mode === 'focus') completed++
+    }
+    paint()
+  }
+  function reset() {
+    stop()
+    left = duration[mode]
+    paint()
+  }
+  el('switch').onclick = () => {
+    stop()
+    mode = mode === 'focus' ? 'rest' : 'focus'
+    left = duration[mode]
+    paint()
+  }
+  el('start').onclick = () => {
+    if (timer !== null) return
+    if (!left) left = duration[mode]
+    end = Date.now() + left
+    timer = setInterval(tick, 100)
+    paint()
+  }
+  el('pause').onclick = () => {
+    tick()
+    stop()
+    paint()
+  }
+  el('reset').onclick = reset
+  paint()
+</script>
+</body>
+</html>

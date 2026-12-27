@@ -23,6 +23,7 @@ function onDocClick(e: MouseEvent) {
 function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape' && menuOpen.value) {
     menuOpen.value = false
+    rootRef.value?.querySelector<HTMLButtonElement>('.xp-nav-user-btn')?.focus()
   }
 }
 
@@ -118,7 +119,7 @@ onUnmounted(() => {
 .xp-nav-login-btn {
   display: inline-flex;
   align-items: center;
-  height: 32px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--xp-border);
@@ -140,7 +141,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
+  min-height: 40px;
   padding: 0 10px 0 4px;
   border-radius: 999px;
   border: 1px solid var(--xp-border);

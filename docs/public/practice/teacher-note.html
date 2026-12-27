@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>把评语写回一件小事 · XP Studio 练习</title>
+<style>
+* { box-sizing:border-box }
+:root {
+  color-scheme:light dark;
+  --ink:#172f43; --muted:#47596b; --brand:#075f59; --accent:#1d4ed8;
+  --paper:#fff; --canvas:#f4f7fa; --tint:#e3f4ee; --line:#d0dae1; --warning:#a03816;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --ink:#eff7fa; --muted:#bfced7; --brand:#87e5cd; --accent:#a7cbff;
+    --paper:#172533; --canvas:#0f1a26; --tint:#1c403e; --line:#47596b; --warning:#ffb79d;
+  }
+}
+body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.6 system-ui,sans-serif }
+main { margin:auto; max-width:680px; padding:28px 20px; overflow-wrap:anywhere }
+header { font-size:13px; color:var(--brand); font-weight:bold; letter-spacing:1.2px }
+h1 { margin:5px 0; font:700 clamp(24px,6vw,32px)/1.35 serif }
+h2 { margin:0; font-size:19px }
+p { margin:5px 0 }
+section { background:var(--paper); border:1px solid var(--line); border-radius:17px; margin:16px 0; padding:18px }
+small, .muted { color:var(--muted); font-size:14px }
+label { font-weight:550; display:block; font-size:15px }
+input,textarea,select,button { font:inherit; color:inherit; min-width:0; max-width:100%; accent-color:var(--brand) }
+input,textarea,select {
+  background:var(--paper); border:1px solid var(--line); border-radius:9px;
+  width:100%; padding:9px; margin:4px 0 12px; min-height:44px;
+}
+textarea { display:block; resize:vertical }
+button,a {
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  border:0; padding:8px 14px; border-radius:9px; background:var(--tint); color:var(--brand);
+  font-size:15px; text-decoration:none; font-weight:650;
+}
+button.primary,a[aria-current] { background:#1d4ed8; color:white }
+button:disabled { cursor:default; background:var(--canvas); color:var(--muted) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.row,.line { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.line { justify-content:space-between; border-top:1px solid var(--line); padding:12px 0 }
+.line:last-child { padding-bottom:0 }
+.line:first-child { border:0; padding-top:0 }
+.grow { flex:1; min-width:110px }
+output { white-space:pre-wrap; display:block; margin:10px 0; border-radius:10px; padding:13px; background:var(--tint); color:var(--brand) }
+input[type=checkbox] { width:21px; min-height:21px; height:21px; margin:0 9px 0 0; flex:none }
+.check { display:flex; align-items:center; min-height:44px; cursor:pointer }
+input[type=range] { padding:0; margin:0 }
+.warn { color:var(--warning) }
+progress { display:block; width:100%; accent-color:var(--brand) }
+#status { margin-top:6px; color:var(--warning); font-weight:600 }
+@media(max-width:480px){main{padding:20px 14px} section{padding:15px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>XP STUDIO　/　课堂观察</header>
+<h1>把评语写回一件小事</h1>
+<p class="muted">用虚构片段练习，只写能在记录里找到的行为。刷新即清空。</p>
+<section>
+  <label class="check"><input type="checkbox" value="按时交作业">按时交作业</label>
+  <label class="check"><input type="checkbox" value="在小组里解释解题步骤">在小组里解释解题步骤</label>
+  <label class="check"><input type="checkbox" value="主动订正错题">主动订正错题</label>
+  <label>能对照的事例<textarea id="case" rows="3" maxlength="200" placeholder="周三把移项前后的等式分别写给同桌看"></textarea></label>
+  <label>下一步建议（可选）<input id="next" maxlength="100" placeholder="挑一道新题，把关键一步写在旁边"></label>
+  <label>写给谁<select id="voice"><option>写给学生</option><option>教师观察记录</option></select></label>
+  <output id="result"></output>
+  <div class="row"><button class="primary" id="copy">复制草稿</button><button id="clear">清空练习</button></div>
+</section>
+<div role="status" id="status"></div>
+<small>练习示例 · 不上传数据，不调用外部模型。</small>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+function message(text) { $('status').textContent = text }
+
+async function copyText() {
+  const target = $('result')
+  try {
+    await navigator.clipboard.writeText(target.textContent)
+    message('已复制，请粘贴后核对。')
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(target)
+    const selection = getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    message('请手动复制选中的文字。')
+  }
+}
+$('copy').onclick = copyText
+
+function redraw() {
+  const facts = [...document.querySelectorAll('input:checked')].map(el => el.value)
+  const anecdote = $('case').value.trim()
+  const next = $('next').value.trim()
+  const direct = $('voice').selectedIndex===0
+  message('')
+  $('copy').disabled = !anecdote
+  if (!anecdote) {
+    $('result').textContent = (facts.length?'已记录「'+facts.join('、')+'」。':'')+'请补一件可以核对的课堂小事。'
+    return
+  }
+  const parts = []
+  if (facts.length) parts.push((direct?'我注意到你能':'观察到的行为为')+facts.join('、')+'。')
+  parts.push((direct?'记得这件小事吗？':'具体记录　')+anecdote)
+  if (next) parts.push((direct?'下一次试试这样做。':'后续建议　')+next)
+  $('result').textContent = parts.join('\n')
+}
+document.oninput = redraw
+$('clear').onclick = () => {
+  document.querySelectorAll('input[type=checkbox]').forEach(el=>el.checked=false)
+  $('case').value = $('next').value = ''
+  $('voice').selectedIndex = 0
+  redraw()
+}
+redraw()
+</script>
+</body>
+</html>

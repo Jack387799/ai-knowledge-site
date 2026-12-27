@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>两种配色的五秒钟</title>
+<style>
+  :root { --paper:#f6f4ea; --ink:#153e35; --wash:#d8e7dd }
+  :root[data-theme="dark"] { --paper:#142c2a; --ink:#edfff3; --wash:#2f534c }
+  body { text-align:center; margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 system-ui }
+  main { padding:24px 12px 36px }
+  output { display:block; margin:24px 0; font:bold 80px/1.15 system-ui; font-variant-numeric:tabular-nums }
+  button { background:var(--wash); color:inherit; border:none; border-radius:10px; padding:11px 18px; font:inherit; cursor:pointer }
+  button:disabled { opacity:.55 }
+  #start { background:var(--ink); color:var(--paper) }
+  header { display:flex; justify-content:space-between; max-width:500px; margin:auto; align-items:center }
+  p { font-size:14px; margin-bottom:0 }
+</style>
+<main>
+<header>XP STUDIO　/　专注
+  <button id="theme">切换配色</button>
+</header>
+<output>00:05</output>
+<button id="start">开始</button>
+<button id="pause">暂停</button>
+<button id="reset">重置</button>
+<p id="hint" role="status"></p>
+</main>
+<script>
+  const key = 'xp_timer_practice_theme_v1'
+  const system = window.matchMedia('(prefers-color-scheme: dark)')
+  const toggle = document.querySelector('#theme')
+  let manual = null
+  try {
+    const saved = localStorage.getItem(key)
+    if (saved === 'light' || saved === 'dark') manual = saved
+  } catch { /* 沿用系统值 */ }
+  function applyTheme() {
+    const color = manual || (system.matches ? 'dark' : 'light')
+    document.documentElement.dataset.theme = color
+    toggle.textContent = color === 'dark' ? '切到浅色' : '切到深色'
+    document.querySelector('#hint').textContent = manual ? '手动选择' : '跟随系统'
+  }
+  toggle.onclick = () => {
+    manual = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+    applyTheme()
+    try { localStorage.setItem(key, manual) }
+    catch { document.querySelector('#hint').textContent = '本次有效，未能保存' }
+  }
+  system.addEventListener('change', applyTheme)
+  applyTheme()
+
+  const duration = 5000
+  const screenTime = document.querySelector('output')
+  const startButton = document.querySelector('#start')
+  let left = duration, end = 0, timer = null
+  const two = n => String(n).padStart(2, '0')
+  function paint() {
+    const s = Math.ceil(left / 1000)
+    screenTime.textContent = two(Math.floor(s / 60)) + ':' + two(s % 60)
+  }
+  function stop() {
+    clearInterval(timer)
+    timer = null
+    startButton.disabled = false
+  }
+  function tick() {
+    left = Math.max(0, end - Date.now())
+    paint()
+    if (!left) stop()
+  }
+  startButton.onclick = () => {
+    if (timer !== null) return
+    if (!left) left = duration
+    end = Date.now() + left
+    startButton.disabled = true
+    timer = setInterval(tick, 100)
+    paint()
+  }
+  document.querySelector('#pause').onclick = () => {
+    if (timer !== null) tick()
+    stop()
+  }
+  document.querySelector('#reset').onclick = () => {
+    stop()
+    left = duration
+    paint()
+  }
+  paint()
+</script>
+</html>

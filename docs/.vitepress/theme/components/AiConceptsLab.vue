@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import PracticeDiagram, { type Exercise } from './PracticeDiagram.vue'
 import { computed, ref } from 'vue'
 
 const props = defineProps<{
   mode:
+    | Exercise
     | 'timeline'
     | 'attention'
     | 'temperature'
@@ -25,11 +27,11 @@ const props = defineProps<{
 /* 1. Timeline (6 leaps) */
 const activeJump = ref(2)
 const jumps = [
-  { num: '01', year: '2018', title: '理解语言', tag: 'BERT', change: '从“只看左边”到“同时看前后文”', analogy: '就像做完形填空，不再只看前半句，而是通读前后再填词。' },
+  { num: '01', year: '2018', title: '理解语言', tag: 'BERT', change: '从“单向读取”到“同时看前后文”', analogy: '就像做完形填空，不再只看前半句，而是通读前后再填词。' },
   { num: '02', year: '2019–20', title: '生成语言', tag: 'GPT-2/3', change: '从“理解分类”到“直接创作”', analogy: '给几个例子就能学会翻译、写诗或改写，不再针对单一任务重头训练。' },
   { num: '03', year: '2022.11', title: '对话产品', tag: 'ChatGPT', change: '从“预测下一个词”到“按人类意图对话”', analogy: '通过人类反馈对齐（RLHF），学会听懂需求并多轮追问。' },
-  { num: '04', year: '2023', title: '多模态感知', tag: 'GPT-4V / Gemini', change: '从“只懂文字”到“能看图、听音频”', analogy: '拍一张冰箱照片或报错截图，不用打字描述就能直接分析。' },
-  { num: '05', year: '2024', title: '深度推理', tag: 'o1 / R1', change: '从“一口气脱口而出”到“先想再答”', analogy: '同一位学生做难题时多给 30 分钟打草稿、验算并自我纠错。' },
+  { num: '04', year: '2023', title: '多模态感知', tag: 'GPT-4V / Gemini', change: '从处理文字到结合图像等输入', analogy: '拍一张冰箱照片或报错截图，不用打字描述就能直接分析。' },
+  { num: '05', year: '2024–25', title: '深度推理', tag: 'o1 / R1', change: '从“一口气脱口而出”到“先想再答”', analogy: '同一位学生做难题时多给 30 分钟打草稿、验算并自我纠错。' },
   { num: '06', year: '2025–26', title: 'Agent 智能体', tag: 'ReAct / MCP', change: '从“你问它答”到“它自主规划并调用工具”', analogy: '从“百科全书”升级为“能按步骤查资料、写文件、核对结果的实习生”。' }
 ]
 const curJump = computed(() => jumps[activeJump.value])
@@ -39,7 +41,7 @@ const activeTemp = ref<'0' | '0.7' | '1.5'>('0.7')
 const tempMap = {
   '0': {
     label: '0.0 · 严谨考试模式',
-    desc: '几乎每次都选概率最高的那个词，回答最稳定、保守，适合数学推导、代码与事实整理。',
+    desc: '几乎总选高概率的词，结果可能更稳定，依然会出错。',
     bars: [
       { word: '叠加', pct: 92 },
       { word: '纠缠', pct: 6 },
@@ -236,10 +238,10 @@ const activeKnowledgeMode = ref<'prompt' | 'rag' | 'finetune'>('rag')
 const knowledgeModeMap = {
   prompt: {
     title: '纯提示词（临时塞进对话框）',
-    badge: '最简单 · 零成本',
+    badge: '直接提供材料',
     analogy: '就像进考场前临时背几张小纸条。',
-    fit: '适合单份 30 页以内的合同、简历、课程大纲或单次任务规则。',
-    limit: '超过窗口容量就塞不下了，且每次新开对话都要重新上传。'
+    fit: '适合能在本轮完整提供的短材料，例如一份课程大纲。',
+    limit: '长材料可能只传入一部分。开新对话时要确认资料仍可用。'
   },
   rag: {
     title: 'RAG 知识库（先查资料再作答）',
@@ -261,10 +263,11 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
 
 <template>
   <div class="xp-lab-card">
+    <PracticeDiagram v-if="mode === 'prompt-builder' || mode === 'evidence' || mode === 'agent-loop' || mode === 'git-revert'" :key="mode" :mode="mode" />
     <!-- 1. Timeline -->
-    <div v-if="mode === 'timeline'">
+    <div v-else-if="mode === 'timeline'">
       <div class="xp-lab-head">
-        <strong>图解交互 · AI 六次关键能力跳跃（2018–2026）</strong>
+        <strong>六个能力侧面 · 年份为代表性应用时期</strong>
         <span>点击下方节点查看每次跃迁</span>
       </div>
       <div class="xp-jump-row" role="group" aria-label="AI 能力跳跃节点">
@@ -331,7 +334,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
             <text x="172" y="45" text-anchor="middle" font-size="11" fill="var(--xp-text-1)">at</text>
             <text x="232" y="45" text-anchor="middle" font-size="11" fill="var(--xp-text-1)">the</text>
             <text x="291" y="45" text-anchor="middle" font-size="11" fill="var(--xp-brand)" font-weight="700">bank</text>
-            <text x="160" y="78" text-anchor="middle" font-size="11" fill="var(--xp-brand)">所有词同时关联，直接分辨 bank 是“银行”还是“河岸”</text>
+            <text x="160" y="78" text-anchor="middle" font-size="11" fill="var(--xp-brand)">借前文判断 bank 的含义，仍可能有歧义</text>
           </svg>
         </div>
       </div>
@@ -341,7 +344,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
     <div v-else-if="mode === 'temperature'">
       <div class="xp-lab-head">
         <strong>互动演示 · Temperature（温度）如何决定 AI 稳重还是发散？</strong>
-        <span>切换温度观察下一个词的概率分布</span>
+        <span>切换温度观察候选词分布 · 教学示意值</span>
       </div>
       <div class="xp-seg-row" role="group" aria-label="Temperature 档位切换">
         <button type="button" class="xp-seg-btn" :class="{ active: activeTemp === '0' }" @click="activeTemp = '0'">0.0 严谨</button>
@@ -518,7 +521,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
     <!-- 9. C3: Verification Loop Interactive Checklist -->
     <div v-else-if="mode === 'verify-loop'">
       <div class="xp-lab-head">
-        <strong>验收交互卡 · 生成只要几秒，把关必须过三关</strong>
+        <strong>验收交互卡 · 逐项检查你的草稿</strong>
         <span>切换场景并逐项勾选自查</span>
       </div>
       <div class="xp-seg-row" role="group" aria-label="验收场景切换">
@@ -556,7 +559,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
         <span>核心价值：角色隔离与精简交接，不盲目堆数量</span>
       </div>
       <div class="xp-seg-row" style="grid-template-columns: 1fr 1fr;" role="group" aria-label="Agent 架构选择">
-        <button type="button" class="xp-seg-btn" :class="{ active: agentMode === 'single' }" @click="agentMode = 'single'">单 Agent 足够（80% 日常任务）</button>
+        <button type="button" class="xp-seg-btn" :class="{ active: agentMode === 'single' }" @click="agentMode = 'single'">单个助手</button>
         <button type="button" class="xp-seg-btn" :class="{ active: agentMode === 'multi' }" @click="agentMode = 'multi'">多 Agent 分工（复杂/高风险任务）</button>
       </div>
       <div v-if="agentMode === 'single'" class="xp-lab-detail">
@@ -577,7 +580,7 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
           <text x="390" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--xp-teal)">Agent B · 审校者</text>
           <text x="390" y="61" text-anchor="middle" font-size="10" fill="var(--xp-text-3)">独立挑刺不护短</text>
         </svg>
-        <p><strong>为什么有效：</strong>干净的“审校者”没有上一轮的思考包袱，不会替原草稿自我辩护；传递“精简交接单”也能避免上下文爆满失忆。</p>
+        <p><strong>为什么有效：</strong>另开对话可以减少旧稿的干扰。记得把原文和核查标准一起带去，只看摘要也可能漏掉关键条件。</p>
       </div>
     </div>
 
@@ -795,12 +798,12 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
     <!-- 16. Batch 1: Context Window Memory Demo -->
     <div v-else-if="mode === 'context-window'">
       <div class="xp-lab-head">
-        <strong>交互演示 · 为什么聊久了 AI 会“忘记开头说过的话”？</strong>
-        <span>拖动滑块模拟对话轮次增长</span>
+        <strong>30 格的上下文，哪些内容能留下？</strong>
+        <span>教学假设，每轮占一格，规则占六格</span>
       </div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
         <label for="xp-turn-slider" style="font-size:13.5px;font-weight:600;color:var(--xp-text-1);">
-          当前对话已进行：{{ turnCount }} 轮（系统规则固定占 6 份空间）
+          当前对话 {{ turnCount }} 轮
         </label>
         <input
           id="xp-turn-slider"
@@ -824,13 +827,13 @@ const curKnowledgeMode = computed(() => knowledgeModeMap[activeKnowledgeMode.val
       <div class="xp-lab-detail">
         <div class="xp-detail-top">
           <strong>上下文窗口占用率：{{ usedPct }}%</strong>
-          <span class="xp-detail-pill">{{ isOverflow ? '已触发遗忘：早期对话被挤出窗口' : '记忆充裕：开头约定仍清晰可见' }}</span>
+          <span class="xp-detail-pill">{{ isOverflow ? '超出 ' + (turnCount + 6 - windowCapacity) + ' 格' : '还剩 ' + (windowCapacity - turnCount - 6) + ' 格' }}</span>
         </div>
         <p v-if="!isOverflow">
-          AI 每次回答都会把“系统规则 + 前 {{ turnCount }} 轮对话 + 你的新问题”一起打包重读。现在桌子还放得下，你的要求它都记得。
+          这轮能装进全部模拟材料。请在滑块上试试 24 轮和 26 轮，找出第一次超出容量的位置。
         </p>
         <p v-else>
-          桌子已经放不下了！最早的几轮需求、你上传的参考资料会被“挤出窗口”或被强行压缩——这就是为什么改代码改到第 30 轮时，AI 突然开始“失忆”或乱改。<strong>解决办法：把关键结论总结成 5 行，新开一个对话继续。</strong>
+          这里假定优先保留新消息，最早的 {{ turnCount + 6 - windowCapacity }} 轮将被移出。实际产品还可能做摘要或选取片段，每轮占用也不同。
         </p>
       </div>
     </div>

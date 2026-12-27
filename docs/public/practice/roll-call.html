@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>同名也能点到 · 课堂点名器</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#f5f3ec; color:#183f35; font:16px/1.6 system-ui,sans-serif }
+main { max-width:680px; margin:auto; padding:26px 22px }
+h1 { font: bold 30px serif; margin:8px 0 22px }
+label,small { display:block; font-weight:650 }
+textarea { width:100%; resize:vertical; font:17px/1.65 monospace; padding:12px 18px; margin:8px 0; border:1px solid #9db7ae; border-radius:12px; color:inherit; background:#fff }
+button { min-height:46px; padding:9px 20px; font:inherit; color:white; background:#09674f; border:0; border-radius:8px }
+button:disabled { opacity:.62 }
+button:enabled { cursor:pointer }
+#again { color:inherit; background:#deebe5 }
+#status { font-weight:600; margin:12px 0 }
+#status.error { color:#ab351d }
+ul { display:flex; flex-wrap:wrap; gap:10px; padding:0; margin:12px 0 }
+li { list-style:none; color:#234c41; background:white; border-radius:10px; padding:10px 15px }
+li:last-child { background:#f9dda7 }
+</style>
+<main>
+<small>XP STUDIO　 /　课堂练习</small>
+<h1>这一轮，还有谁没点到？</h1>
+<label for="list">编号和昵称之间留一个空格</label>
+<textarea id="list" rows="3" spellcheck="false">01 小林
+02 小林
+03 小周</textarea>
+<div id="status" role="status"></div>
+<button id="pick">随机点名</button>
+<button id="again">开始下一轮</button>
+<ul id="history" aria-label="本轮抽取顺序"></ul>
+<small>修改名单会重新开始。本页只用虚构昵称，刷新即重置。</small>
+</main>
+<script>
+const list = document.querySelector('#list')
+const message = document.querySelector('#status')
+const pick = document.querySelector('#pick')
+const again = document.querySelector('#again')
+const records = document.querySelector('#history')
+let remaining = []
+function restart() {
+  records.replaceChildren()
+  remaining = []
+  const ids = new Map()
+  const rows = list.value.split('\n')
+  let error = ''
+  for (const [index, raw] of rows.entries()) {
+    if (!raw.trim()) continue
+    const [id, ...words] = raw.trim().split(/\s+/)
+    if (!words.length) { error = '第 ' + (index + 1) + ' 行缺少昵称或空格'; break }
+    if (ids.has(id)) {
+      error = '第 ' + (index + 1) + ' 行编号 ' + id + ' 与第 ' + ids.get(id) + ' 行重复'
+      break
+    }
+    ids.set(id, index + 1)
+    remaining.push({ id, name: words.join(' ') })
+  }
+  if (!remaining.length && !error) error = '请先输入名单'
+  if (error) remaining = []
+  message.classList.toggle('error', !!error)
+  message.textContent = error || '还剩 ' + remaining.length + ' 人'
+  pick.disabled = !!error
+  again.disabled = true
+}
+pick.onclick = () => {
+  if (!remaining.length) return
+  const index = Math.floor(Math.random() * remaining.length)
+  const [student] = remaining.splice(index, 1)
+  const item = document.createElement('li')
+  item.textContent = student.id + '　' + student.name
+  records.append(item)
+  pick.disabled = remaining.length === 0
+  again.disabled = !pick.disabled
+  message.textContent = pick.disabled ? '本轮结束 · 已抽 ' + records.children.length + ' 人' : '还剩 ' + remaining.length + ' 人'
+}
+again.onclick = restart
+list.oninput = restart
+restart()
+</script>
+</html>

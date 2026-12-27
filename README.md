@@ -40,7 +40,7 @@
   </picture>
 </a>
 
-打开[《从对话到智能体》](https://xpstudioai.bond/kb/01-basics)，点一下「对话产品」，再点「Agent 智能体」，看看这两步之间多了哪些能力。
+打开[《AI 会接话，怎么还会做事？》](https://xpstudioai.bond/kb/01-basics)，点一下「对话产品」，再点「Agent 智能体」，看看这两步之间多了哪些能力。
 
 延伸阅读 · [AI 辅助学习与数学教学的小例子](https://xpstudioai.bond/edu/)
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 type SceneKey = 'learn' | 'work' | 'build'
 type PromptMode = 'weak' | 'strong'
@@ -7,6 +7,15 @@ type PromptMode = 'weak' | 'strong'
 const scene = ref<SceneKey>('learn')
 const mode = ref<PromptMode>('strong')
 const copied = ref(false)
+const copyError = ref(false)
+const demo = ref<'graph' | 'ask'>('ask')
+const offset = ref(-3)
+const roots = computed(() => {
+  const distance = Math.sqrt(1 - offset.value)
+  return offset.value > 1 ? [] : offset.value === 1 ? [1] : [1 - distance, 1 + distance]
+})
+const caption = computed(() => ['没有交点', '刚好相切', '有两个交点'][roots.value.length])
+watch([scene, mode, demo], () => { copied.value = copyError.value = false })
 
 const scenes: Record<
   SceneKey,
@@ -62,14 +71,16 @@ const quickEntries = [
   { title: '数学实验室', desc: '函数导数动态演示', link: '/edu/math-lab', icon: 'chart' }
 ]
 
-async function copyStrongPrompt() {
+async function copyPrompt() {
   try {
-    await navigator.clipboard.writeText(current.value.strongPrompt)
+    await navigator.clipboard.writeText(activePromptText.value)
+    copyError.value = false
     copied.value = true
     setTimeout(() => {
       copied.value = false
     }, 1800)
   } catch {
+    copyError.value = true
     copied.value = false
   }
 }
@@ -78,37 +89,55 @@ async function copyStrongPrompt() {
 <template>
   <section class="xp-hero-wrap">
     <div class="xp-hero">
-      <div class="xp-hero-grid-bg" aria-hidden="true"></div>
       <div class="xp-hero-inner">
         <div class="xp-hero-left">
-          <div class="xp-hero-eyebrow">XP STUDIO AI · 中文学习与实践平台</div>
-          <h1 class="xp-hero-title">
-            从认识 AI，<br />
-            <span class="xp-hero-accent">到做出第一个作品。</span>
-          </h1>
-          <p class="xp-hero-subtitle">
-            从工具选择、提示词和 AI 编程，到学习提效与教师备课。通过真实案例和动手实践，一步步掌握 AI。
-          </p>
+          <div class="xp-hero-eyebrow">AI 科普 · 编程实践 · 教育实验室</div>
+          <h1 class="xp-hero-title">看懂 AI，<br /><span class="xp-hero-accent">做出第一个作品。</span></h1>
+          <p class="xp-hero-subtitle">用一句话搭一个番茄钟，拖一条曲线讲清一道题。<br />所有教程都能直接读，登录后可同步进度。</p>
           <div class="xp-hero-actions">
-            <a href="/kb/roadmap" class="xp-btn-primary">开始免费学习</a>
-            <a href="/tools/" class="xp-btn-secondary">探索 AI 工具</a>
-            <a href="/prompts/square" class="xp-hero-text-link">浏览提示词广场 →</a>
+            <a href="/kb/02-quick-start" class="xp-btn-primary">动手做番茄钟 →</a>
+            <a href="/kb/01-basics" class="xp-btn-secondary">先认识 AI</a>
           </div>
         </div>
 
         <div class="xp-hero-right">
           <div class="xp-demo-card">
-            <div class="xp-demo-head">
-              <div>
-                <span class="xp-demo-label">站内可交互示例 · 学会向 AI 提问</span>
-                <h2 class="xp-demo-title">好提示词 vs 普通提问</h2>
+            <div class="sample-tabs" role="group" aria-label="切换动手示例">
+              <button :aria-pressed="demo === 'ask'" @click="demo = 'ask'">练习提问</button>
+              <button :aria-pressed="demo === 'graph'" @click="demo = 'graph'">数学实验</button>
+            </div>
+            <template v-if="demo === 'graph'">
+              <h2 class="sample-title">拖动滑块，让它刚好碰到横轴</h2>
+              <svg viewBox="0 0 390 200" role="img" :aria-label="'抛物线与横轴' + caption">
+                <path v-for="i in 13" :key="i" :d="'M'+ (i*30-15) +' 0v200'" stroke="var(--xp-border)" opacity=".48"/>
+                <path v-for="i in 11" :key="i" :d="'M0 '+(i*18-8)+'h390'" stroke="var(--xp-border)" opacity=".48"/>
+                <path d="M0 100H390M165 0V200" stroke="var(--xp-text-3)" />
+                <g fill="var(--xp-text-2)" font-size="14">
+                  <text x="374" y="92">x</text><text x="148" y="15">y</text>
+                  <text x="149" y="118">0</text>
+
+                </g>
+                <g :transform="'translate(195 ' + (100 - 18 * (offset - 1)) + ')'">
+                  <path d="M-120 -288 Q0 288 120 -288" stroke="var(--xp-brand)" stroke-width="3.5" fill="none" />
+                  <circle r="5" fill="var(--xp-brand)" />
+                </g>
+                <circle v-for="x in roots" :key="x" :cx="165 + 30*x" cy="100" r="6" stroke="var(--xp-surface)" stroke-width="2" fill="var(--xp-amber)"/>
+              </svg>
+              <div class="equation">y = x² − 2x {{ offset === 0 ? '' : offset > 0 ? '+ ' + offset : '− ' + Math.abs(offset) }}</div>
+              <label class="dial">c = {{ offset }}<input v-model.number="offset" aria-label="平移抛物线，改变常数 c" type="range" min="-4" max="4" step=".5" /></label>
+              <div class="xp-demo-foot">
+                <span role="status">{{ caption }} · 顶点高度 {{ offset - 1 }}</span>
+                <a href="/edu/math-lab">进入数学实验室 →</a>
               </div>
+            </template>
+            <template v-else>
+            <div class="xp-demo-head">
               <div class="xp-mode-switch" role="group" aria-label="提问方式切换">
                 <button
                   type="button"
                   class="xp-mode-btn"
                   :class="{ active: mode === 'strong' }"
-                  @click="mode = 'strong'"
+                  :aria-pressed="mode === 'strong'" @click="mode = 'strong'"
                 >
                   结构化提问
                 </button>
@@ -116,7 +145,7 @@ async function copyStrongPrompt() {
                   type="button"
                   class="xp-mode-btn"
                   :class="{ active: mode === 'weak' }"
-                  @click="mode = 'weak'"
+                  :aria-pressed="mode === 'weak'" @click="mode = 'weak'"
                 >
                   普通提问
                 </button>
@@ -130,7 +159,7 @@ async function copyStrongPrompt() {
                 type="button"
                 class="xp-scene-pill"
                 :class="{ active: scene === key }"
-                @click="scene = key as SceneKey"
+                :aria-pressed="scene === key" @click="scene = key as SceneKey"
               >
                 {{ item.label }}
               </button>
@@ -144,7 +173,7 @@ async function copyStrongPrompt() {
                 <p>{{ activePromptText }}</p>
               </div>
               <div class="xp-preview-block result">
-                <span class="xp-block-tag neutral">预期效果差异</span>
+                <span class="xp-block-tag neutral">示例解读 · 非实时生成</span>
                 <p>{{ activeResultText }}</p>
               </div>
               <ul v-if="mode === 'strong'" class="xp-tip-list">
@@ -153,11 +182,13 @@ async function copyStrongPrompt() {
             </div>
 
             <div class="xp-demo-foot">
-              <button type="button" class="xp-copy-mini" @click="copyStrongPrompt">
-                {{ copied ? '已复制示例 ✓' : '复制结构化指令' }}
+              <button type="button" class="xp-copy-mini" @click="copyPrompt">
+                {{ copied ? '已复制示例 ✓' : '复制当前问法' }}
               </button>
-              <a href="/prompts/">查看提问心法教程 →</a>
+              <a href="/prompts/">学习提问技巧 →</a>
             </div>
+            <p v-if="copyError" role="status">浏览器未允许复制，请选中上方问法手动复制。</p>
+            </template>
           </div>
         </div>
       </div>
@@ -197,23 +228,6 @@ async function copyStrongPrompt() {
   border-bottom: 1px solid var(--xp-border);
   background: var(--xp-bg);
   overflow: hidden;
-}
-
-.xp-hero-grid-bg {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(28, 25, 23, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(28, 25, 23, 0.035) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse 85% 75% at 62% 38%, #000 30%, transparent 100%);
-  pointer-events: none;
-}
-
-.dark .xp-hero-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
 }
 
 .xp-hero-inner {
@@ -306,21 +320,6 @@ async function copyStrongPrompt() {
   transform: translateY(-1px);
 }
 
-.xp-hero-text-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--xp-text-2);
-  text-decoration: none;
-}
-
-.xp-hero-text-link:hover {
-  color: var(--xp-brand);
-}
-
 .xp-hero-right {
   display: flex;
   justify-content: flex-end;
@@ -328,11 +327,11 @@ async function copyStrongPrompt() {
 
 .xp-demo-card {
   width: 100%;
-  max-width: 440px;
+  max-width: 470px;
   background: var(--xp-surface);
   border: 1px solid var(--xp-border);
   border-radius: var(--xp-radius-panel);
-  box-shadow: var(--xp-shadow-md);
+  box-shadow: var(--xp-shadow-sm);
   padding: 20px 22px;
 }
 
@@ -343,20 +342,6 @@ async function copyStrongPrompt() {
   gap: 10px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--xp-border);
-}
-
-.xp-demo-label {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--xp-text-3);
-}
-
-.xp-demo-title {
-  margin: 3px 0 0;
-  font-size: 16.5px;
-  font-weight: 700;
-  color: var(--xp-text-1);
 }
 
 .xp-mode-switch {
@@ -652,5 +637,25 @@ async function copyStrongPrompt() {
   .xp-demo-card {
     padding: 16px;
   }
+}
+.sample-tabs { display:flex; gap:22px; border-bottom:1px solid var(--xp-border); }
+.sample-tabs button { font-size:14px; font-weight:600; color:var(--xp-text-3); border-bottom:2px solid transparent; }
+.sample-tabs button[aria-pressed=true] { color:var(--xp-brand); border-color:currentColor; }
+.xp-demo-card :is(button, a, input) { min-height:42px; }
+.sample-title { margin:18px 0 10px; font:700 clamp(17px,2vw,21px)/1.4 var(--xp-font-serif); }
+.xp-demo-card svg { display:block; width:100%; overflow:hidden; }
+.equation { text-align:center; font: 17px/1.5 Georgia,serif; color: var(--xp-text-1); }
+.xp-demo-foot a { display:inline-flex; align-items:center; }
+.dial { display:grid; grid-template-columns:74px 1fr; align-items:center; margin-top:8px; font:600 16px/1.4 Georgia,serif; }
+.dial input { width:100%; accent-color:var(--xp-brand); cursor:ew-resize; }
+.xp-demo-foot { padding-top:6px; margin-top:4px; font-size:13px; color:var(--xp-text-2); flex-wrap:wrap; }
+.xp-demo-head { padding:10px 0 0; border:0; }
+.xp-preview-block { background:transparent; border:0; padding:6px 0; }
+@media(max-width:640px) {
+  .xp-hero-inner { padding:24px 18px; gap:22px; }
+  .xp-hero-title { font-size:34px; margin-bottom:12px; }
+  .xp-hero-subtitle { margin-bottom:18px; font-size:15px; }
+  .xp-demo-card { padding:10px 16px 8px; }
+  .xp-hero-actions a { padding:0 16px; }
 }
 </style>

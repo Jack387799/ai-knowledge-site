@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>长邮箱换行实验 · 个人简介</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; padding:20px; background:#ebe9dd; font:16px/1.55 system-ui; color:#243e3c }
+main { max-width:430px; margin:auto }
+article { background:white; border-radius:18px; padding:20px; margin:15px 0 }
+header { display:flex; align-items:flex-start; gap:12px }
+b { display:grid; place-items:center; background:#d8eadb; flex:none; border-radius:50%; height:46px; width:46px }
+h1 { font:700 24px serif; margin:0 0 6px }
+a { color:#005e46; display:inline-flex; align-items:center; min-height:44px; margin-right:14px }
+a:focus-visible { outline:3px solid #b34c12 }
+label { display:flex; gap:10px; align-items:center; min-height:44px }
+input { width:20px; height:20px; accent-color:#09674f }
+.info { min-width:0; overflow-wrap:anywhere }
+.broken .info { min-width:auto; overflow-wrap:normal; white-space:nowrap }
+output { font-weight:650 }
+@media (prefers-color-scheme:dark) {
+  body { background:#102322; color:#eef7ee }
+  article { background:#183735 }
+  b { background:#3b604d }
+  a { color:#82e8b7 }
+}
+</style>
+<main>
+<label><input type="checkbox">复现旧样式的溢出</label>
+<article>
+<header>
+  <b>林</b>
+  <div class="info">
+    <h1>林同学</h1>
+    <span>student-with-a-long-research-name@example.invalid</span>
+  </div>
+</header>
+<p id="study">我想知道，同一道导数题换成图像来讲，学生会在哪一步改口？</p>
+<nav><a href="#study">研究</a><a href="#work">作品</a><a href="#notes">笔记</a></nav>
+<details id="work"><summary>作品</summary>函数图像探索练习</details>
+<details id="notes"><summary>笔记</summary>记录学生改变看法的瞬间。</details>
+</article>
+<output aria-live="polite"></output>
+</main>
+<script>
+function measure() {
+  const root = document.documentElement
+  document.querySelector('output').textContent =
+    '视口 ' + root.clientWidth + ' px　页面 ' + root.scrollWidth + ' px'
+}
+document.querySelector('input').onchange = event => {
+  document.querySelector('article').classList.toggle('broken', event.target.checked)
+  measure()
+}
+document.querySelectorAll('nav a').forEach(link => {
+  link.onclick = () => {
+    const target = document.querySelector(link.hash)
+    if (target.tagName === 'DETAILS') target.open = true
+  }
+})
+window.onresize = measure
+measure()
+</script>
+</html>

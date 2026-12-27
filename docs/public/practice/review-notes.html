@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>两道同名的题，分开复习 · XP Studio 练习</title>
+<style>
+* { box-sizing:border-box }
+:root {
+  color-scheme:light dark;
+  --ink:#172f43; --muted:#47596b; --brand:#075f59; --accent:#1d4ed8;
+  --paper:#fff; --canvas:#f4f7fa; --tint:#e3f4ee; --line:#d0dae1; --warning:#a03816;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --ink:#eff7fa; --muted:#bfced7; --brand:#87e5cd; --accent:#a7cbff;
+    --paper:#172533; --canvas:#0f1a26; --tint:#1c403e; --line:#47596b; --warning:#ffb79d;
+  }
+}
+body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.6 system-ui,sans-serif }
+main { margin:auto; max-width:680px; padding:28px 20px; overflow-wrap:anywhere }
+header { font-size:13px; color:var(--brand); font-weight:bold; letter-spacing:1.2px }
+h1 { margin:5px 0; font:700 clamp(24px,6vw,32px)/1.35 serif }
+h2 { margin:0; font-size:19px }
+p { margin:5px 0 }
+section { background:var(--paper); border:1px solid var(--line); border-radius:17px; margin:16px 0; padding:18px }
+small, .muted { color:var(--muted); font-size:14px }
+label { font-weight:550; display:block; font-size:15px }
+input,textarea,select,button { font:inherit; color:inherit; min-width:0; max-width:100%; accent-color:var(--brand) }
+input,textarea,select {
+  background:var(--paper); border:1px solid var(--line); border-radius:9px;
+  width:100%; padding:9px; margin:4px 0 12px; min-height:44px;
+}
+textarea { display:block; resize:vertical }
+button,a {
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  border:0; padding:8px 14px; border-radius:9px; background:var(--tint); color:var(--brand);
+  font-size:15px; text-decoration:none; font-weight:650;
+}
+button.primary,a[aria-current] { background:#1d4ed8; color:white }
+button:disabled { cursor:default; background:var(--canvas); color:var(--muted) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.row,.line { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.line { justify-content:space-between; border-top:1px solid var(--line); padding:12px 0 }
+.line:last-child { padding-bottom:0 }
+.line:first-child { border:0; padding-top:0 }
+.grow { flex:1; min-width:110px }
+output { white-space:pre-wrap; display:block; margin:10px 0; border-radius:10px; padding:13px; background:var(--tint); color:var(--brand) }
+input[type=checkbox] { width:21px; min-height:21px; height:21px; margin:0 9px 0 0; flex:none }
+.check { display:flex; align-items:center; min-height:44px; cursor:pointer }
+input[type=range] { padding:0; margin:0 }
+.warn { color:var(--warning) }
+progress { display:block; width:100%; accent-color:var(--brand) }
+#status { margin-top:6px; color:var(--warning); font-weight:600 }
+@media(max-width:480px){main{padding:20px 14px} section{padding:15px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>XP STUDIO　/　错题卡</header>
+<h1>两道同名的题，分开复习</h1>
+<p class="muted">每张卡片都有自己的编号。选择一条修改错因，比较另一条有没有跟着变。</p>
+<section>
+  <div id="list"></div>
+  <button id="new">新建错题</button>
+</section>
+<section>
+  <form id="form">
+    <h2 id="heading"></h2>
+    <label>题目或卡点<input id="title" required maxlength="180"></label>
+    <label>当时的思路<textarea id="reason" rows="2" required maxlength="300"></textarea></label>
+    <label class="check"><input type="checkbox" id="done">我已经能独立重做</label>
+    <button class="primary">保存并生成提问</button>
+  </form>
+  <output id="result"></output>
+  <button id="copy">复制提问</button>
+</section>
+<div role="status" id="status"></div>
+<small>练习记录只存当前浏览器，请用虚构数据。不同文件地址的保存行为可能不同。</small>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+function message(text) { $('status').textContent = text }
+
+function node(tag, text, cls='') {
+  const el = document.createElement(tag)
+  el.className = cls
+  el.textContent = text
+  return el
+}
+let writable = true
+
+const key = 'xp_practice_review_notes_v1'
+function read(seed) {
+  try {
+    const raw = localStorage.getItem(key)
+    if (raw === null) return seed
+    const data = JSON.parse(raw)
+    if (Array.isArray(data) && data.every(valid)) return data
+  } catch {}
+  writable = false
+  message('存储不可用或数据格式异常。本次修改只在当前页面有效。')
+  return seed
+}
+function save() {
+  if (!writable) return
+  try { localStorage.setItem(key, JSON.stringify(rows)) }
+  catch {
+    writable = false
+    message('无法保存。本次修改只在当前页面有效。')
+  }
+}
+
+async function copyText() {
+  const target = $('result')
+  try {
+    await navigator.clipboard.writeText(target.textContent)
+    message('已复制，请粘贴后核对。')
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(target)
+    const selection = getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    message('请手动复制选中的文字。')
+  }
+}
+$('copy').onclick = copyText
+
+function valid(t) {
+  return t && Number.isSafeInteger(t.id) && t.id>0 &&
+    typeof t.title==='string' && typeof t.reason==='string' && typeof t.done==='boolean'
+}
+const rows = read([
+  {id:1,title:'极限',reason:'把函数值和极限混为一谈',done:false},
+  {id:2,title:'极限',reason:'只看了右极限',done:false}
+])
+let selected
+function draw() {
+  $('list').replaceChildren()
+  for (const t of rows) {
+    const line = node('div','','line')
+    const pick = node('button','编辑 #'+t.id)
+    pick.onclick = () => select(t)
+    line.append(node('div',t.title+' · '+t.reason,'grow'),node('small',t.done?'已掌握':'复习中'),pick)
+    $('list').append(line)
+  }
+}
+function select(t) {
+  selected = t?.id
+  $('heading').textContent = selected ? '错题 #'+selected : '新建错题'
+  $('title').value = t?.title || ''
+  $('reason').value = t?.reason || ''
+  $('done').checked = t?.done || false
+  $('result').textContent = t ? '我在复习「'+t.title+'」。我的问题是「'+t.reason+
+    '」。\n先问我一个辨别条件的问题，等我回答后再用反例解释，最后出一道不带答案的同类题。' : '填好题目和思路后保存。'
+  $('copy').disabled = !t
+}
+$('new').onclick = () => { select(); $('title').focus() }
+$('form').oninput = () => {
+  $('copy').disabled = true
+  $('result').textContent = '有修改，保存后再复制。'
+}
+$('form').onsubmit = e => {
+  e.preventDefault()
+  const title = $('title').value.trim(), reason = $('reason').value.trim()
+  if(!title || !reason) return $(title?'reason':'title').focus()
+  let t = rows.find(item=>item.id===selected)
+  if(!t) {
+    t={id:rows.reduce((max,item)=>Math.max(max,item.id),0)+1}
+    rows.push(t)
+  }
+  Object.assign(t,{title,reason,done:$('done').checked})
+  save()
+  draw()
+  select(t)
+}
+draw()
+select(rows[0])
+</script>
+</body>
+</html>

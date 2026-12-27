@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>一页微积分笔记 · XP Studio 练习</title>
+<style>
+* { box-sizing:border-box }
+:root {
+  color-scheme:light dark;
+  --ink:#172f43; --muted:#47596b; --brand:#075f59; --accent:#1d4ed8;
+  --paper:#fff; --canvas:#f4f7fa; --tint:#e3f4ee; --line:#d0dae1; --warning:#a03816;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --ink:#eff7fa; --muted:#bfced7; --brand:#87e5cd; --accent:#a7cbff;
+    --paper:#172533; --canvas:#0f1a26; --tint:#1c403e; --line:#47596b; --warning:#ffb79d;
+  }
+}
+body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.6 system-ui,sans-serif }
+main { margin:auto; max-width:680px; padding:28px 20px; overflow-wrap:anywhere }
+header { font-size:13px; color:var(--brand); font-weight:bold; letter-spacing:1.2px }
+h1 { margin:5px 0; font:700 clamp(24px,6vw,32px)/1.35 serif }
+h2 { margin:0; font-size:19px }
+p { margin:5px 0 }
+section { background:var(--paper); border:1px solid var(--line); border-radius:17px; margin:16px 0; padding:18px }
+small, .muted { color:var(--muted); font-size:14px }
+label { font-weight:550; display:block; font-size:15px }
+input,textarea,select,button { font:inherit; color:inherit; min-width:0; max-width:100%; accent-color:var(--brand) }
+input,textarea,select {
+  background:var(--paper); border:1px solid var(--line); border-radius:9px;
+  width:100%; padding:9px; margin:4px 0 12px; min-height:44px;
+}
+textarea { display:block; resize:vertical }
+button,a {
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  border:0; padding:8px 14px; border-radius:9px; background:var(--tint); color:var(--brand);
+  font-size:15px; text-decoration:none; font-weight:650;
+}
+button.primary,a[aria-current] { background:#1d4ed8; color:white }
+button:disabled { cursor:default; background:var(--canvas); color:var(--muted) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.row,.line { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.line { justify-content:space-between; border-top:1px solid var(--line); padding:12px 0 }
+.line:last-child { padding-bottom:0 }
+.line:first-child { border:0; padding-top:0 }
+.grow { flex:1; min-width:110px }
+output { white-space:pre-wrap; display:block; margin:10px 0; border-radius:10px; padding:13px; background:var(--tint); color:var(--brand) }
+input[type=checkbox] { width:21px; min-height:21px; height:21px; margin:0 9px 0 0; flex:none }
+.check { display:flex; align-items:center; min-height:44px; cursor:pointer }
+input[type=range] { padding:0; margin:0 }
+.warn { color:var(--warning) }
+progress { display:block; width:100%; accent-color:var(--brand) }
+#status { margin-top:6px; color:var(--warning); font-weight:600 }
+@media(max-width:480px){main{padding:20px 14px} section{padding:15px}}
+summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<header>XP STUDIO　/　自学笔记</header>
+<h1>一页微积分笔记</h1>
+<p class="muted">搜一个词，点进一篇笔记。刷新页面，看地址栏能否带你回来。</p>
+<section>
+  <label>按标题或正文找笔记<input id="find" type="search" placeholder="试试「斜率」"></label>
+  <nav class="row" id="list" aria-label="笔记目录"></nav>
+</section>
+<section id="chapter" aria-live="polite">
+  <h2 id="topic"></h2>
+  <p id="note"></p>
+  <output id="question"></output>
+  <details id="hint"><summary>对照思路</summary><p id="answer"></p></details>
+</section>
+<div role="status" id="status"></div>
+<small>练习示例 · 不上传数据，不调用外部模型。</small>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+function message(text) { $('status').textContent = text }
+
+function node(tag, text, cls='') {
+  const el = document.createElement(tag)
+  el.className = cls
+  el.textContent = text
+  return el
+}
+
+const notes = [
+  {
+    id:'limit', title:'极限', body:'当 x 接近 1 时，x² 可以越来越接近 1。判断极限时先看附近的函数值。',
+    question:'把 x = 1 处的函数值单独改成 8，极限会变吗？',
+    answer:'仍为 1。只改了这个点，左右逼近的结果都没变。'
+  },
+  {
+    id:'slope', title:'导数', body:'函数在一点的导数给出切线的斜率。水平切线只能提示你进一步检查。',
+    question:'y = x³ 在零点的切线水平，这里有极值吗？',
+    answer:'没有。零点左侧函数值小于零，右侧大于零。'
+  },
+  {
+    id:'area', title:'定积分', body:'曲线与横轴之间的面积有正负方向，横轴下方的部分对积分作负贡献。',
+    question:'把 y = x 从 −1 积到 1，结果是多少？',
+    answer:'积分为 0。两块三角形面积都为 0.5，符号相反。'
+  }
+]
+function draw() {
+  const selected = location.hash.slice(1)
+  const q = $('find').value.trim()
+  const hits = notes.filter(n => (n.title + n.body + n.question + n.answer).includes(q))
+  const current = hits.find(n => n.id === selected) || hits[0]
+  $('list').replaceChildren()
+  $('chapter').hidden = !current
+  if (!current) return message('没有匹配，试试「切线」。')
+  if (q && current.id !== selected) {
+    try { history.replaceState(null,'','#'+current.id) }
+    catch { location.hash = current.id }
+  }
+  message(!q && selected && selected !== current.id ? '未找到指定笔记，先显示第一篇。' : '')
+  for (const item of hits) {
+    const a = node('a',item.title)
+    a.href = '#'+item.id
+    if (item === current) a.setAttribute('aria-current','page')
+    $('list').append(a)
+  }
+  $('topic').textContent = current.title
+  $('note').textContent = current.body
+  $('question').textContent = current.question
+  $('answer').textContent = current.answer
+  $('hint').open = false
+}
+$('find').oninput = draw
+window.onhashchange = () => { $('find').value=''; draw() }
+draw()
+</script>
+</body>
+</html>

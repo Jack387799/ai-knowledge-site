@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十二月的账单 · 日期边界练习</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#263949; background:#eef3f6; font:16px/1.55 system-ui; font-variant-numeric:tabular-nums }
+main { margin:auto; max-width:690px; padding:24px 18px }
+small { color:#37546b; font-weight:650 }
+h1 { font:700 26px serif; margin:10px 0 18px }
+button { min-height:44px; padding:7px 11px; border:1px solid #2b5371; font:inherit; cursor:pointer; border-radius:8px; color:#173e5a; background:white; margin:0 4px 6px 0 }
+button[aria-pressed=true] { background:#173e5a; color:#fff }
+table { border-collapse:collapse; background:white; width:100%; margin-top:10px; text-align:left; font-size:clamp(13px,3.6vw,16px) }
+th,td { border-bottom:1px solid #cedde4; padding:12px 5px }
+th { color:#465e71 }
+td:last-child { color:#92420d; font-weight:650 }
+tr.kept td:last-child { color:#065842 }
+output { display:block; padding:14px 0; font-size:21px; font-weight:700 }
+</style>
+<main>
+<small>XP STUDIO　 /　表格验算</small>
+<h1>市场部十二月一共报了多少？</h1>
+<button id="early">≤ 12 月 31 日零点</button>
+<button id="full">＜ 次年元旦零点</button>
+<table><thead><tr><th>发生时间</th><th>部门</th><th>金额</th><th>核对</th></tr></thead>
+<tbody></tbody></table>
+<output aria-live="polite"></output>
+<small>教学样例 · 浏览器逐行筛选，供核对电子表格中的公式。</small>
+</main>
+<script>
+const lines = [
+ ['2026-12-01 08:00','市场部',20],
+ ['2026-12-31 17:30','市场部',35],
+ ['2027-01-01 00:00','市场部',40],
+ ['2026-12-19 12:00','教研部',15],
+ ['2026-11-30 23:59','市场部',10]
+]
+// ISO dates use a fixed-width local YYYY-MM-DD HH:mm representation in this exercise.
+function audit(full) {
+  const tbody = document.querySelector('tbody')
+  tbody.replaceChildren()
+  document.querySelector('#early').setAttribute('aria-pressed',String(!full))
+  document.querySelector('#full').setAttribute('aria-pressed',String(full))
+  let sum = 0
+  for (const [date,team,amount] of lines) {
+    const included = date >= '2026-12-01 00:00' && (full ? date < '2027-01-01 00:00' : date <= '2026-12-31 00:00')
+    const reason = team !== '市场部' ? '其他部门' : included ? '计入' : '超出范围'
+    const tr = tbody.insertRow()
+    if (reason === '计入') { sum += amount; tr.className = 'kept' }
+    for (const item of [date,team,amount,reason]) tr.insertCell().textContent = item
+  }
+  document.querySelector('output').textContent = '合计　' + sum + ' 元'
+}
+document.querySelector('#early').onclick = () => audit(false)
+document.querySelector('#full').onclick = () => audit(true)
+audit(false)
+</script>
+</html>

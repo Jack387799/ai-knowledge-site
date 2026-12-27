@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" height="434" role="img" aria-labelledby="title">
+<title id="title">同一张截图，转发两次算几份证据？</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style>
+<rect x="0" y="0" width="760" height="434" rx="0" fill="#eaf1f1" stroke="none" stroke-width="2"/>
+<rect x="28" y="23" width="52" height="44" rx="12" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="54" y="54" font-size="23" fill="#fffbef" font-weight="600" text-anchor="middle">02</text>
+<text x="97" y="56" font-size="32" fill="#193b3b" font-weight="730" text-anchor="start">同一张截图，转发两次算几份证据？</text>
+<path d="M29 88H730" fill="none" stroke="#193b3b" stroke-width="1.8" />
+<rect x="43" y="133" width="180" height="74" rx="14" fill="#193b3b" stroke="none" stroke-width="2"/>
+<rect x="38" y="127" width="180" height="74" rx="14" fill="#cfe9dc" stroke="#193b3b" stroke-width="2.5"/>
+<text x="128" y="173" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">原始公告</text>
+<path d="M222 164H252V124H299M252 164V218H299" fill="none" stroke="#32617f" stroke-width="3" />
+<rect x="298" y="99" width="152" height="56" rx="8" fill="white" stroke="#32617f" stroke-width="2"/>
+<text x="374" y="136" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">甲转发</text>
+<rect x="298" y="191" width="152" height="56" rx="8" fill="white" stroke="#32617f" stroke-width="2"/>
+<text x="374" y="228" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">乙转发</text>
+<path d="M452 127H487V220H452M487 172H530" fill="none" stroke="#32617f" stroke-width="3" />
+<circle cx="624" cy="172" r="73" fill="#ffdfb6" stroke="#193b3b" stroke-width="2"/>
+<text x="624" y="167" font-size="35" fill="#193b3b" font-weight="600" text-anchor="middle">1 份</text>
+<text x="624" y="202" font-size="22" fill="#193b3b" font-weight="600" text-anchor="middle">原件</text>
+<rect x="43" y="281" width="180" height="55" rx="14" fill="#193b3b" stroke="none" stroke-width="2"/>
+<rect x="38" y="275" width="180" height="55" rx="14" fill="white" stroke="#193b3b" stroke-width="2.5"/>
+<text x="128" y="312" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">修订公告</text>
+<g transform="translate(262 304) ">
+<path d="M-24 0H24M13 -10L24 0L13 10" fill="none" stroke="#08735c" stroke-width="4" />
+</g>
+<rect x="302" y="275" width="402" height="58" rx="9" fill="#cfe9dc" stroke="none" stroke-width="2"/>
+<text x="503" y="312" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">只改了时间，其他字段沿用</text>
+<rect x="22" y="365" width="716" height="50" rx="11" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="380" y="399" font-size="23" fill="#fffbef" font-weight="560" text-anchor="middle">先追溯出处，再对照修订范围。转发次数不增加证据。</text>
+</svg>

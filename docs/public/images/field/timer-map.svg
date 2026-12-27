@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="760" height="434" role="img" aria-labelledby="title">
+<title id="title">倒计时暂停后，哪段时间不算？</title>
+<style>text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}path{stroke-linecap:round;stroke-linejoin:round}</style>
+<rect x="0" y="0" width="760" height="434" rx="0" fill="#f4efdf" stroke="none" stroke-width="2"/>
+<rect x="28" y="23" width="52" height="44" rx="12" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="54" y="54" font-size="23" fill="#fffbef" font-weight="600" text-anchor="middle">05</text>
+<text x="97" y="56" font-size="32" fill="#193b3b" font-weight="730" text-anchor="start">倒计时暂停后，哪段时间不算？</text>
+<path d="M29 88H730" fill="none" stroke="#193b3b" stroke-width="1.8" />
+<rect x="54" y="176" width="220" height="59" rx="8" fill="#cfe9dc" stroke="none" stroke-width="2"/>
+<rect x="274" y="176" width="150" height="59" rx="8" fill="#f8d9c4" stroke="none" stroke-width="2"/>
+<rect x="424" y="176" width="282" height="59" rx="8" fill="#cfe9dc" stroke="none" stroke-width="2"/>
+<text x="164" y="214" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">走了 2 秒</text>
+<text x="349" y="214" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">等 2 秒</text>
+<text x="565" y="214" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">再走 3 秒</text>
+<path d="M54 157v99" fill="none" stroke="#193b3b" stroke-width="3" />
+<circle cx="54" cy="157" r="6" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="77" y="137" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">开始</text>
+<text x="78" y="298" font-size="30" fill="#193b3b" font-weight="600" text-anchor="middle">00:05</text>
+<path d="M274 157v99" fill="none" stroke="#193b3b" stroke-width="3" />
+<circle cx="274" cy="157" r="6" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="274" y="137" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">暂停</text>
+<text x="274" y="298" font-size="30" fill="#193b3b" font-weight="600" text-anchor="middle">00:03</text>
+<path d="M424 157v99" fill="none" stroke="#193b3b" stroke-width="3" />
+<circle cx="424" cy="157" r="6" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="424" y="137" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">继续</text>
+<text x="424" y="298" font-size="30" fill="#193b3b" font-weight="600" text-anchor="middle">00:03</text>
+<path d="M706 157v99" fill="none" stroke="#193b3b" stroke-width="3" />
+<circle cx="706" cy="157" r="6" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="680" y="137" font-size="25" fill="#193b3b" font-weight="600" text-anchor="middle">归零</text>
+<text x="680" y="298" font-size="30" fill="#193b3b" font-weight="600" text-anchor="middle">00:00</text>
+<path d="M274 310Q349 350 424 310" fill="none" stroke="#cf603e" stroke-width="3" />
+<rect x="22" y="365" width="716" height="50" rx="11" fill="#193b3b" stroke="none" stroke-width="2"/>
+<text x="380" y="399" font-size="23" fill="#fffbef" font-weight="560" text-anchor="middle">墙上的钟走了 7 秒，计时器只扣 5 秒。暂停时留住余量。</text>
+</svg>

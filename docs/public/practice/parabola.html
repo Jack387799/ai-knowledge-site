@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>滑到零，还是抛物线吗？ · XP Studio 练习</title>
+<style>
+* { box-sizing:border-box }
+:root {
+  color-scheme:light dark;
+  --ink:#172f43; --muted:#47596b; --brand:#075f59; --accent:#1d4ed8;
+  --paper:#fff; --canvas:#f4f7fa; --tint:#e3f4ee; --line:#d0dae1; --warning:#a03816;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --ink:#eff7fa; --muted:#bfced7; --brand:#87e5cd; --accent:#a7cbff;
+    --paper:#172533; --canvas:#0f1a26; --tint:#1c403e; --line:#47596b; --warning:#ffb79d;
+  }
+}
+body { margin:0; background:var(--canvas); color:var(--ink); font:16px/1.6 system-ui,sans-serif }
+main { margin:auto; max-width:680px; padding:28px 20px; overflow-wrap:anywhere }
+header { font-size:13px; color:var(--brand); font-weight:bold; letter-spacing:1.2px }
+h1 { margin:5px 0; font:700 clamp(24px,6vw,32px)/1.35 serif }
+h2 { margin:0; font-size:19px }
+p { margin:5px 0 }
+section { background:var(--paper); border:1px solid var(--line); border-radius:17px; margin:16px 0; padding:18px }
+small, .muted { color:var(--muted); font-size:14px }
+label { font-weight:550; display:block; font-size:15px }
+input,textarea,select,button { font:inherit; color:inherit; min-width:0; max-width:100%; accent-color:var(--brand) }
+input,textarea,select {
+  background:var(--paper); border:1px solid var(--line); border-radius:9px;
+  width:100%; padding:9px; margin:4px 0 12px; min-height:44px;
+}
+textarea { display:block; resize:vertical }
+button,a {
+  cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  border:0; padding:8px 14px; border-radius:9px; background:var(--tint); color:var(--brand);
+  font-size:15px; text-decoration:none; font-weight:650;
+}
+button.primary,a[aria-current] { background:#1d4ed8; color:white }
+button:disabled { cursor:default; background:var(--canvas); color:var(--muted) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.row,.line { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.line { justify-content:space-between; border-top:1px solid var(--line); padding:12px 0 }
+.line:last-child { padding-bottom:0 }
+.line:first-child { border:0; padding-top:0 }
+.grow { flex:1; min-width:110px }
+output { white-space:pre-wrap; display:block; margin:10px 0; border-radius:10px; padding:13px; background:var(--tint); color:var(--brand) }
+input[type=checkbox] { width:21px; min-height:21px; height:21px; margin:0 9px 0 0; flex:none }
+.check { display:flex; align-items:center; min-height:44px; cursor:pointer }
+input[type=range] { padding:0; margin:0 }
+.warn { color:var(--warning) }
+progress { display:block; width:100%; accent-color:var(--brand) }
+#status { margin-top:6px; color:var(--warning); font-weight:600 }
+@media(max-width:480px){main{padding:20px 14px} section{padding:15px}}
+svg{display:block;width:100%;margin:16px auto} b{width:55px}
+</style>
+</head>
+<body>
+<main>
+<header>XP STUDIO　/　二次函数</header>
+<h1>滑到零，还是抛物线吗？</h1>
+<p class="muted">试试 a = 0，再让 b 也等于零。观察蓝线与横轴的交点。</p>
+<section>
+  <div class="row">
+    <button id="cross">两个交点</button>
+    <button id="touch">恰好相切</button>
+    <button id="miss">无实根</button>
+    <button id="flat">水平直线</button>
+  </div>
+  <svg viewBox="0 0 440 240" role="img" aria-label="函数图像，横纵轴每小格长度为一">
+    <defs>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M0 20V0H20" fill="none" stroke="var(--line)" />
+      </pattern>
+    </defs>
+    <rect width="440" height="240" fill="url(#grid)" />
+    <path d="M0 120H440 M220 0V240" stroke="var(--muted)" stroke-width="1.6" />
+    <g fill="var(--ink)"><text x="224" y="139">0</text><text x="420" y="110">x</text><text x="230" y="18">y</text></g>
+    <polyline id="curve" fill="none" stroke="var(--accent)" stroke-width="3" />
+    <g id="points" fill="var(--warning)" />
+  </svg>
+  <label class="row"><b id="av">a</b><input class="grow" type="range" min="-3" max="3" id="a" value="1"></label>
+  <label class="row"><b id="bv">b</b><input class="grow" type="range" min="-6" max="6" id="b" value="-2"></label>
+  <label class="row"><b id="cv">c</b><input class="grow" type="range" min="-6" max="6" id="c" value="0"></label>
+  <output id="result"></output>
+</section>
+<div role="status" id="status"></div>
+<small>练习示例 · 不上传数据，不调用外部模型。</small>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+function message(text) { $('status').textContent = text }
+
+function draw() {
+  const [a,b,c] = ['a','b','c'].map(id => {
+    $(id+'v').textContent = id+' = '+$(id).value
+    return Number($(id).value)
+  })
+  const f = x => a*x*x+b*x+c
+  const fmt = n => Number(n.toFixed(3))
+  const pts = []
+  for (let i=-220;i<=220;i++) pts.push((220+i)+','+(120-20*f(i/20)))
+  $('curve').setAttribute('points',pts.join(' '))
+  $('points').replaceChildren()
+  let roots = [], info
+  if (a===0) {
+    if (b===0) info = c===0 ? '与横轴重合，任意实数都是解' : '水平直线，无实数根'
+    else { info='一次函数'; roots=[-c/b] }
+  } else {
+    const x = -b/(2*a)
+    const d = b*b-4*a*c
+    info = '开口向'+(a>0?'上':'下')+'，顶点 ('+fmt(x)+', '+fmt(f(x))+')，Δ = '+d
+    if(d<0) info+='，无实数根'
+    else if(d===0) roots=[x]
+    else roots=[(-b-Math.sqrt(d))/(2*a),(-b+Math.sqrt(d))/(2*a)].sort((x,y)=>x-y)
+  }
+  for (const x of roots) {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle')
+    dot.setAttribute('cx',220+20*x)
+    dot.setAttribute('cy',120)
+    dot.setAttribute('r',5)
+    $('points').append(dot)
+  }
+  const terms = []
+  for (const [value,variable] of [[a,'x²'],[b,'x'],[c,'']]) {
+    if (!value) continue
+    const sign = value<0 ? '−' : terms.length ? '+' : ''
+    const coefficient = variable && Math.abs(value)===1 ? '' : Math.abs(value)
+    terms.push(sign+coefficient+variable)
+  }
+  $('result').textContent = 'y = '+(terms.join(' ')||'0')+'\n'+info+
+    (roots.length?'，零点 '+roots.map(fmt).join('、'):'')
+}
+for (const [id,c] of [['cross',0],['touch',1],['miss',2],['flat',2]]) {
+  $(id).onclick=()=>{
+    $('a').value=id==='flat'?0:1
+    $('b').value=id==='flat'?0:-2
+    $('c').value=c
+    draw()
+  }
+}
+document.oninput = draw
+draw()
+</script>
+</body>
+</html>

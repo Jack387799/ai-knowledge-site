@@ -1,45 +1,77 @@
-# 网站部署总览与常见故障排查
+# 从写完代码到真正上线：一套不翻车的发布总流程
 
-**一句话解释：把本地做好的网站发布到互联网，核心只涉及“本地预览 → 本地构建 → 推送 GitHub → Cloudflare Pages 自动构建 → 域名与 HTTPS”这几个环节。**
+> 作品在自己电脑屏幕上跑起来，只是走了 60% 的路；剩下决定成败的 40%，全卡在“怎么把本地文件顺顺当当送上网，让任何人点开这条网址都看到完整可用的界面”。很多人做到最后一步突然卡壳：文件怎么传？为什么别人点开图片全裂？如果将来我想加登录功能又要动哪里？这一篇帮你把从编码收尾到上线运维的散落零件串成同一条主线。
 
----
+前面我们分别啃下了打包、云托管和域名回退三个细节板块，真正自己动手把项目推向公网的时候，脑子里不需要同时背几十个概念——只要按固定顺序走完下面这几道工序就行。
 
-## 一、先分清 5 个最容易混淆的概念
+<ChatCompare
+  bad-prompt="我本地网站全写好了，怎么一步把它弄上网让别人打开？"
+  bad-result="只丢出一句“注册 Cloudflare 连上 GitHub”，没说清构建输出目录填啥、静态和带后端环境怎么选，也没有提醒验收测试与旧链接检查，传上去一堆死链和 404。"
+  good-prompt="这是我的单页工具/知识库目录。请先确认它是纯静态站点还是包含 /api/ 的混合 Worker 站点，列出构建目录、本地复检入口，以及推上 GitHub 后如何绑定自定义域名与准备回退方案。"
+  good-result="先按静态构建检查出两处图片大小写风险，明确给出 dist 目录与 Preview / Worker 区分步骤，几分钟稳稳拿到健康可分享的公网网址。"
+/>
 
-| 阶段 / 概念 | 作用与特点 | 常见误区提醒 |
-| :--- | :--- | :--- |
-| **1. 本地运行（`docs:dev`）** | 在你自己的电脑上实时预览效果 | 只有你自己能打开，关掉终端就停了 |
-| **2. 本地构建（`docs:build`）** | 把 Markdown 和 Vue 编译成纯静态 HTML/JS/CSS | 上线前必须先跑通这一步确认无语法错误 |
-| **3. GitHub 仓库** | 保存源代码和历史版本的地方 | 注意通过 `.gitignore` 排除 `node_modules` 和 `.env` |
-| **4. Cloudflare Pages** | 连接 GitHub 后自动构建并托管静态文件 | 免费计划有对应的构建次数与流量额度限制，以官网为准 |
-| **5. 默认域名 vs 自定义域名** | 部署后自带 `*.pages.dev`，也可绑定个人域名 | 部分国内网络环境下 `.pages.dev` 访问不稳定，建议绑定自有域名并按要求做好实名与解析 |
+## 交付前先对齐这 5 个高频关键词
 
----
+| 词叫什么 | 翻译成人话是啥 | 在你的上线流程里起啥作用 |
+| --- | --- | --- |
+| **静态构建（Static Build）** | 把源码和 Markdown 统一烧制成浏览器可直接读取的成套文件 | 像跑 `npm run docs:build`，把草稿变为可分发的 `dist/` |
+| **本地预览（Local Preview）** | 在本机模拟正式环境先试跑一遍成品包 | 确保离线打包成品没丢资源，不是开发热更新模式给你的假象 |
+| **GitHub 同步** | 把经过核验的干净代码传进远程仓库历史 | 云端托管平台会自动来这里取货，同时留好版本存档 |
+| **Workers / Pages 部署** | 把包好的页面（以及可选的后端 API 与数据库）挂上边缘网络 | 给全球访客分发网址、自动配置 HTTPS 与边缘访问加速 |
+| **自定义域名与回退（Domain & Rollback）** | 把难记的测试域名切换成你的正式域名，并留一套退路 | 万一新版真出了漏子，能 1 分钟瞬间拨回上一版健康线上状态 |
 
-## 二、详细操作步骤（分篇直达，不重复堆砌）
+## 实测三条必检测试门：拿站内现成页面跑一遍
 
-* **第 1 步（定位、AI 生成与本地预览）**：[定位、AI 生成与本地预览](/kb/deploy-build-local)
-* **第 2 步（GitHub 托管与 Cloudflare Pages 配置）**：[GitHub 托管与 Cloudflare Pages 部署](/kb/deploy-github-cloudflare)
-* **第 3 步（域名解析、DNS、HTTPS、更新与回滚）**：[域名解析、HTTPS、日常更新与故障回滚](/kb/deploy-domain-ops)
+上线之前千万别只顾着盯“首页还能不能打开”。一个合格的个人发布自检单，至少得摸过这四类代表性路口：
 
----
+1. **看常规正文页渲染正不正常**：文章文字字体、表格框线、折叠详情和插图能不能一块儿出来；
+2. **看单页静态实践包能不能直接点开、下载**：例如 <a href="/practice/timer.html" target="_blank" rel="noopener">timer.html（独立练习页面）</a> · <a href="/practice/timer.html" download="timer.html">下载验证</a>，以及故意拿来做排错对照的 <a href="/practice/two-resets.html" target="_blank" rel="noopener">two-resets.html（含故障标本）</a> · <a href="/practice/two-resets.html" download="two-resets.html">下载对照</a>——它们都原样放在 `public/practice/` 下，必须保证打开不缺脚本、下载拿到的不是错页 HTML；
+3. **看动态 API 还是纯静态预览**：心里有数现在试跑的端口到底是纯展示的 `preview`（只看 HTML/JS）还是连着后端 Worker 和 D1 的完整栈，别错拿没后端的端口去怪登录接口 404！
 
-## 三、部署上线 8 大高频问题排查
+| 对照方面 | 纯静态预览（`npm run docs:preview`） | 完整混合环境（`npm run cf:dev -- --local`） |
+| --- | --- | --- |
+| **读取什么产物** | 只读编译后的 `docs/.vitepress/dist/` | 同时挂载静态产物 `dist/`、后端 `worker/` 和本地隔离 D1 库 |
+| **适合查什么问题** | 文章排版、图片路径、折叠框、纯前端小工具逻辑、`.html` 跳转 | 用户注册登录、云端收藏合并、学习进度同步、个人中心与后台鉴权 |
+| **请求 `/api/health` 结果** | 返回 **404**（当成普通文件找不到） | 返回 **200 OK JSON** |
 
-| 遇到的问题 | 常见原因 | 排查与解决方法 |
-| :--- | :--- | :--- |
-| **1. 本地能打开，线上打不开** | 本地跑的是 `localhost`，线上使用的是 `.pages.dev` 默认域名（国内部分地区受限） | 检查 Cloudflare 构建状态是否为 Success，并绑定个人自定义域名 |
-| **2. 部署成功但网页一片空白** | 输出目录填错，或构建产物里资源路径与部署路径不匹配 | 核对 Cloudflare Pages 的 Output directory 是否为 `docs/.vitepress/dist`，按 `F12` 看 Console 报错 |
-| **3. 打开页面出现 404** | 访问路径拼写错误，或目录里缺少 `index.md` | 检查对应文件夹下是否有 `index.md`，以及 `config.mts` 链接是否与文件名一致 |
-| **4. 修改代码后线上网站没变化** | 忘记 `git push`、推送到了非生产分支，或浏览器本地缓存 | 确认已推送到 Production branch（`main`），在 Cloudflare 查看最新一次构建日志，并用 `Cmd+Shift+R` 强刷 |
-| **5. 域名已经解析但仍打不开** | DNS 生效延迟、新域名未完成实名认证，或 Cloudflare SSL 模式冲突 | 等待 DNS 生效；检查域名注册商实名状态；若提示重定向过多，将 SSL/TLS 改为 `Full (strict)` |
-| **6. 部分地区或网络访问较慢** | 境外静态节点跨网传输存在波动 | 先确保图片已压缩体积；若主要面向国内微信生态长期运营，后续可考虑办理 ICP 备案并迁至国内静态托管 |
-| **7. 如何修改网站内容？** | — | 在本地修改 `docs/` 下的 Markdown 或 `docs/data/` 数据文件并本地 `docs:build` 验证 |
-| **8. 如何安全地更新网站？** | — | 先在独立分支测试构建，确认无误后再合并到 `main` 并 `git push`；若线上异常可在 Cloudflare 后台一键 Rollback |
+## 准备上线前的「一页交接自检单」
 
----
+哪怕你是单人独立开发，也很值得在每次点发布上线按钮前，顺着这张四行小清单划一遍勾——如果让 AI 助手帮你整理发布记录，也让它按这个模板交差：
 
-## 参考来源
+```markdown
+## 本次上线前确认单（日期：YYYY-MM-DD）
+- [ ] 构建命令 `npm run docs:build` 0 错误通过，无新增死链提示
+- [ ] 抽查三类关键页面入口（首页、正文与图片页、/practice/ 独立小工具与下载）均正常返回 200
+- [ ] 若包含登录/保存等后端逻辑：已在本地 Worker + 测试库验证 /api/health 与核心接口，确认无敏感密钥泄露至代码仓库
+- [ ] 在 Chrome 1440px 与 390px 宽度同时过了一遍（浅色 + 深色），无横向溢出，已保留可快速回退的上一个健康版本号
+```
 
-* Cloudflare Pages 官方文档｜https://developers.cloudflare.com/pages ｜核验日期：2026-12-25
-* VitePress 官方部署指南｜https://vitepress.dev/guide/deploy ｜核验日期：2026-12-25
+顺着上面三条细分指南往深处走，每一块都有手把手的命令行截图对照：
+
+- 想彻底弄清文件打包去向与图片路径为什么老报错 → [本地构建与静态资源路径详解](/kb/deploy-build-local)
+- 准备在 GitHub 连上 Cloudflare Pages 或 Workers + D1 → [GitHub 与 Cloudflare 部署实操](/kb/deploy-github-cloudflare)
+- 买好域名、遇到无限重定向、或者想搞懂老书签 `.html` 后缀跳转和怎么安全回退 → [域名绑定、HTTPS 跳转与回退方案](/kb/deploy-domain-ops)
+
+> **关于老网址兼容的一个实用习惯**：很多人把早期网页改用 VitePress 美化网址后，喜欢开启干净 URL（把 `/kb/01-intro.html` 变成 `/kb/01-intro`）。上线后一定找个旧带 `.html` 的书签地址敲进浏览器亲自看一眼——确认站点依然会以 `307` 或服务端兼容路由稳稳把旧访客送到新地址，绝不让以前发出去分享的网址一夜废掉。
+
+## 上线排错 8 大高频疑问快速速查表
+
+| 突然遇到的怪象 | 常见真正元凶 | 五秒应对动作 |
+| --- | --- | --- |
+| **文章改完保存了，预览半天没变** | 你看的是只认 `dist` 旧包的静态预览服务，忘记重新 `build` | 重新跑一次 `npm run docs:build` 再刷新预览 |
+| **本地好端端，推上去全网图裂了** | 写了 `/public/images/...` 错误前缀，或图片文件名大小写拼得不严格 | 把路径改回以 `/images/...` 开头，核对硬盘实际字母大小写 |
+| **能正常读文章，一点登录就 404** | 打开了纯静态服务（没有跑 Workers 路由），或者 `wrangler.jsonc` 未让 Worker 优先拦截 `/api/*` | 切回完整 Worker 预览，核对 `run_worker_first` 规则 |
+| **页面打开提示“重定向次数过多”** | SSL 模式设错成了 `Flexible` 跟源站强制 HTTPS 互踢 | 将域名后台 SSL 调为 `Full (strict)` 再清浏览器缓存重试 |
+| **提示词、收藏换台电脑就全空了** | 没连账户或者没做云端同步，数据还老老实实躺在单机 `localStorage` 里 | 明确该工具是纯本地版还是已接入登录账户，不要混为一谈 |
+| **手机上点开网页左右能拽着晃** | 代码块、长网址、表格或者某张图片宽度写死了像素没做自适应 | 在 F12 调出 `390×844` 手机视口，给越界容器补上 `overflow-x: auto` 或 `max-width: 100%` |
+| **打包时报 `Invalid end tag` 错** | 混用了 Markdown 的 `::: details` 开头与 HTML 的 `</details>` 结尾 | 成对严格闭合标签，前后写法保持一致 |
+| **线上出了大错想先撤回来** | 直接盲目在线改代码可能二次改炸 | 先利用 Cloudflare Deployments 回滚老版本保住现场，再到本地分支从容用 `git revert` 修错 |
+
+<details>
+<summary>参考来源（核验日期：2026-12-25）</summary>
+
+* VitePress 官方指南：干净 URL（Clean URLs）与部署实践：https://vitepress.dev/zh/guide/routing#generating-clean-url
+* Cloudflare Workers Static Assets 与全栈路由架构：https://developers.cloudflare.com/workers/static-assets/
+
+</details>

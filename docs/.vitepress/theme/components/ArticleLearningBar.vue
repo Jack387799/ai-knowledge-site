@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useData, useRoute } from 'vitepress'
+import { useData } from 'vitepress'
+import { LEARNING_PATHS } from '../lib/learningPaths'
 import {
   apiRequest,
   isHistoryRecordingEnabled,
@@ -14,9 +15,8 @@ import {
   type ProgressStatus
 } from '../lib/api'
 
-const route = useRoute()
 const { page } = useData()
-const { user, cloudFavorites, cloudProgress, refreshCloudFavorites, refreshCloudProgress } =
+const { user, authLoaded, refreshSession, cloudFavorites, cloudProgress, refreshCloudFavorites, refreshCloudProgress } =
   useSession()
 
 const feedbackMsg = ref('')
@@ -24,13 +24,19 @@ const busy = ref(false)
 const localStatus = ref<ProgressStatus>('not_started')
 const localFav = ref(false)
 
-const isTrackableArticle = computed(() => {
-  const p = route.path.replace(/\.html$/, '')
-  if (p === '/kb/' || p === '/edu/' || p === '/agent/') return false
-  return p.startsWith('/kb/') || p.startsWith('/agent/') || p.startsWith('/edu/')
+// Use the source path so /agent and /agent/ share the learning-path ID on Workers.
+const articleId = computed(() => '/' + page.value.relativePath.replace(/(?:^|\/)index\.md$/, '/').replace(/\.md$/, ''))
+const isTrackableArticle = computed(() => /^\/(kb|agent|edu|prompts)\//.test(articleId.value))
+
+const localProgress = ref<ReturnType<typeof readLocalProgress>>({})
+const learningPath = computed(() => LEARNING_PATHS.find(path =>
+  path.items.some(item => item.id === articleId.value)
+))
+const completedCount = computed(() => {
+  const progress = user.value ? cloudProgress.value : localProgress.value
+  return learningPath.value?.items.filter(item => progress[item.id]?.status === 'completed').length || 0
 })
 
-const articleId = computed(() => route.path.replace(/\.html$/, '').replace(/\/$/, '') || '/')
 const articleTitle = computed(() => page.value?.title || articleId.value)
 
 const currentStatus = computed<ProgressStatus>(() => {
@@ -51,8 +57,8 @@ const isFavorited = computed(() => {
 
 function syncLocalState() {
   if (typeof window === 'undefined') return
-  const prog = readLocalProgress()
-  localStatus.value = prog[articleId.value]?.status || 'not_started'
+  localProgress.value = readLocalProgress()
+  localStatus.value = localProgress.value[articleId.value]?.status || 'not_started'
   const favs = readLocalExtraFavorites()
   localFav.value = favs.some(
     (f) => f.resource_type === 'article' && f.resource_id === articleId.value
@@ -89,8 +95,9 @@ async function setProgress(status: ProgressStatus) {
         updated_at: new Date().toISOString()
       }
       writeLocalProgress(map)
+      localProgress.value = map
       localStatus.value = status
-      showMsg(status === 'completed' ? '已本地标记为已完成（登录后可同步云端）' : '已本地加入待复习')
+      showMsg(status === 'completed' ? '已本地标记为已完成（登录后可同步云端）' : status === 'review' ? '已本地加入待复习' : '已改为学习中')
     }
   } finally {
     busy.value = false
@@ -162,8 +169,12 @@ async function recordVisit() {
 
   // Throttled analytics hit (at most once per session per article)
   const hitKey = `xp_hit_${articleId.value}`
-  if (!sessionStorage.getItem(hitKey)) {
+  let firstVisit = true
+  try {
+    firstVisit = !sessionStorage.getItem(hitKey)
     sessionStorage.setItem(hitKey, '1')
+  } catch { /* Storage may be restricted. */ }
+  if (firstVisit) {
     apiRequest('/api/analytics/hit', {
       method: 'POST',
       body: JSON.stringify({ metricType: 'page_view', targetKey: articleId.value })
@@ -183,7 +194,9 @@ async function recordVisit() {
   })
   writeLocalHistory(existing)
 
-  if (user.value) {
+  const id = articleId.value
+  if (!authLoaded.value) await refreshSession()
+  if (user.value && id === articleId.value) {
     apiRequest('/api/history', {
       method: 'POST',
       body: JSON.stringify({
@@ -202,8 +215,9 @@ onMounted(() => {
 })
 
 watch(
-  () => route.path,
+  articleId,
   () => {
+    feedbackMsg.value = ''
     syncLocalState()
     recordVisit()
   }
@@ -212,13 +226,17 @@ watch(
 
 <template>
   <div v-if="isTrackableArticle" class="xp-article-bar" aria-label="学习进度与收藏操作">
+    <div class="path-meter" v-if="learningPath && authLoaded">
+      <span>{{ learningPath.title }} · 已完成 {{ completedCount }}/{{ learningPath.items.length }}</span>
+      <progress :value="completedCount" :max="learningPath.items.length" :aria-label="learningPath.title + '完成篇数'" />
+    </div>
     <div class="xp-article-bar-left">
       <span class="xp-bar-label">学习记录</span>
       <button
         type="button"
         class="xp-bar-btn"
         :class="{ active: currentStatus === 'completed' }"
-        :disabled="busy"
+        :disabled="busy || !authLoaded"
         @click="setProgress(currentStatus === 'completed' ? 'in_progress' : 'completed')"
       >
         {{ currentStatus === 'completed' ? '✓ 已完成' : '标记为已完成' }}
@@ -227,7 +245,7 @@ watch(
         type="button"
         class="xp-bar-btn"
         :class="{ warn: currentStatus === 'review' }"
-        :disabled="busy"
+        :disabled="busy || !authLoaded"
         @click="setProgress(currentStatus === 'review' ? 'in_progress' : 'review')"
       >
         {{ currentStatus === 'review' ? '★ 待复习' : '加入待复习' }}
@@ -236,15 +254,18 @@ watch(
         type="button"
         class="xp-bar-btn"
         :class="{ active: isFavorited }"
-        :disabled="busy"
+        :disabled="busy || !authLoaded"
         @click="toggleFavorite"
       >
         {{ isFavorited ? '已收藏本文' : '收藏文章' }}
       </button>
     </div>
     <div class="xp-article-bar-right">
-      <span v-if="feedbackMsg" class="xp-bar-feedback">{{ feedbackMsg }}</span>
-      <a class="xp-bar-link" href="/account/?tab=learning">查看学习路线 →</a>
+      <span v-if="feedbackMsg" role="status" class="xp-bar-feedback">{{ feedbackMsg }}</span>
+      <a v-if="articleId === '/kb/roadmap'" class="xp-bar-link" href="/account/?tab=learning">查看个人进度 →</a>
+      <a v-else class="xp-bar-link" :href="learningPath ? '/kb/roadmap#path-' + learningPath.key : '/kb/roadmap'">
+        {{ learningPath ? '查看' + learningPath.shortTitle + '路线' : '查看学习路线' }} →
+      </a>
     </div>
   </div>
 </template>
@@ -252,10 +273,8 @@ watch(
 <style scoped>
 .xp-article-bar {
   margin: 26px 0 14px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--xp-border);
-  background: var(--xp-bg);
+  padding: 16px 0;
+  border-top: 2px solid var(--xp-brand);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -263,6 +282,8 @@ watch(
   flex-wrap: wrap;
 }
 
+.path-meter { flex-basis:100%; display:flex; align-items:center; gap:16px; font-size:13px; color:var(--xp-text-2); }
+.path-meter progress { min-width:48px; flex:1; height:6px; accent-color:var(--xp-brand); }
 .xp-article-bar-left {
   display: flex;
   align-items: center;
