@@ -59,6 +59,12 @@ body {
   max-width: var(--xp-article-w);
 }
 
+/* Keep VitePress's outline mounted while a pending scroll callback finishes
+   after navigating from a lesson to either full-width directory. */
+.xp-wide-page .VPDoc.has-aside > .container > .aside {
+  display: none;
+}
+
 .xp-wide-page .VPDoc .container,
 .xp-wide-page .VPDoc:not(.has-sidebar) .container,
 .xp-wide-page .VPDoc .content,

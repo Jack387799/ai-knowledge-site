@@ -1,5 +1,5 @@
 ---
-aside: false
+outline: false
 pageClass: xp-wide-page
 title: 提示词广场
 ---
